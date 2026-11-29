@@ -48,11 +48,12 @@ return {
   ["G"] = {
     function()
       -- :keepjumps
+      local count = vim.v.count
       if vim.v.register == "_" then
-        vim.api.nvim_win_set_cursor(0, { vim.fn.line("$"), vim.fn.col(".") - 1 })
+        vim.api.nvim_win_set_cursor(0, { count == 0 and vim.fn.line("$") or count, vim.fn.col(".") - 1 })
         return
       end
-      vim.cmd("normal! G")
+      vim.cmd("normal!" .. (count == 0 and "" or count) .. "G")
     end,
     "n",
     desc = "G",

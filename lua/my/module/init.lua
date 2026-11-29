@@ -35,7 +35,7 @@ function M.wrap_with_scope(scope, mod)
         return value
       end
       local config = get_module_config(submodules, k)
-      if config.scope then
+      if type(config) == "table" and config.scope then
         t[k] = M.wrap_with_scope(scope, mod[k])
         return t[k]
       end
