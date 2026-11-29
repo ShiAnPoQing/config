@@ -106,57 +106,73 @@ return {
   ["<C-i>"] = { "<C-w>", "i", desc = "Delete the part of the word before the cursor" },
   ["<C-o>"] = {
     function()
-      local esc = vim.api.nvim_replace_termcodes("<Esc>", true, false, true)
-      vim.api.nvim_feedkeys(esc .. 'veol"_c', "n", false)
+      --- <Esc>veol"_c
+      my.edit["i"].delete_to_forward_word_end()
     end,
     "i",
     desc = "Delete the part of the word after the cursor",
   },
   ["<C-S-i>"] = {
     function()
-      local esc = vim.api.nvim_replace_termcodes("<Esc>", true, false, true)
-      vim.api.nvim_feedkeys(esc .. 'vB"_c', "n", false)
+      --- <Esc>vB"_c
+      my.edit["i"].delete_to_backward_WORD_start()
     end,
     "i",
     desc = "Delete the part of the WORD before the cursor",
   },
   ["<C-S-o>"] = {
     function()
-      local esc = vim.api.nvim_replace_termcodes("<Esc>", true, false, true)
-      vim.api.nvim_feedkeys(esc .. 'vEol"_c', "n", false)
+      --- <Esc>vEol"_c
+      my.edit["i"].delete_to_forward_WORD_end()
     end,
     "i",
     desc = "Delete the part of the WORD after the cursor",
   },
   ["<C-space><C-i>"] = {
     function()
-      my.edit["i"].delete_to_prev_word_end()
+      -- '<C-o>"_dge'
+      my.edit["i"].delete_to_backward_word_end()
     end,
     "i",
     desc = "[edit]: delete to previous word end",
   },
   ["<C-space><C-o>"] = {
-    '<C-o>"_dw',
+    function()
+      -- '<C-o>"_dw'
+      my.edit["i"].delete_to_forward_word_start()
+    end,
     "i",
     desc = "[edit]: delete to next word start",
   },
   ["<C-space><C-S-i>"] = {
-    '<C-o>"_dgE',
+    function()
+      -- '<C-o>"_dgE'
+      my.edit["i"].delete_to_backward_WORD_end()
+    end,
     "i",
     desc = "[edit]: delete to previous WORD end",
   },
   ["<C-S-space><C-S-i>"] = {
-    '<C-o>"_dgE',
+    function()
+      -- '<C-o>"_dgE'
+      my.edit["i"].delete_to_backward_WORD_end()
+    end,
     "i",
     desc = "[edit]: delete to previous WORD end",
   },
   ["<C-space><C-S-O>"] = {
-    '<C-o>"_dW',
+    function()
+      -- '<C-o>"_dW'
+      my.edit["i"].delete_to_forward_WORD_start()
+    end,
     "i",
     desc = "[edit]: delete to next WORD start",
   },
   ["<C-S-space><C-S-O>"] = {
-    '<C-o>"_dW',
+    function()
+      -- '<C-o>"_dW'
+      my.edit["i"].delete_to_forward_WORD_start()
+    end,
     "i",
     desc = "[edit]: delete to next WORD start",
   },

@@ -42,36 +42,160 @@ do
 end
 
 do
-  function M.delete_to_prev_word_start() end
+  local patterns = {
+    word = {
+      pattern = [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]],
+    },
+    WORD = {
+      pattern = [[\S\+]],
+    },
+  }
 
-  function M.delete_to_prev_word_end()
-    vim.cmd.stopinsert()
-    local end_pos = vim.api.nvim_win_get_cursor(0)
-    local end_row = end_pos[1]
-    local end_col = end_pos[2]
-    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("hgel", true, false, true), "nx", false)
-    local start_pos = vim.api.nvim_win_get_cursor(0)
-    local start_row = start_pos[1]
-    local start_col = start_pos[2]
+  local function match_next_word(cursor, pattern)
+    local match = my.buf.match(0, cursor, pattern, { start_kind = "boundary", count = 1 })[1]
+    if match and match.col == cursor[2] then
+      match = my.buf.match(0, { match.row, match.end_col }, pattern, { start_kind = "boundary", count = 1 })[1]
+    end
+    return match
+  end
 
-    if start_row == end_row then
-      vim.api.nvim_buf_set_text(0, start_row - 1, start_col, start_row - 1, end_col, { "" })
-      vim.api.nvim_feedkeys("a", "n", false)
+  local function delete_to_forward_word_start(name)
+    local cursor = vim.api.nvim_win_get_cursor(0)
+    local match = match_next_word(cursor, patterns[name].pattern)
+    if not match then
+      local line = vim.api.nvim_get_current_line()
+      vim.api.nvim_set_current_line(line:sub(1, cursor[2]))
       return
     end
-
-    if end_col ~= 0 then
-      vim.api.nvim_buf_set_text(0, end_row - 1, 0, end_row - 1, end_col, { "" })
-    end
-
-    if start_col > 0 then
-      vim.api.nvim_feedkeys("a", "n", false)
+    if match.row == cursor[1] then
+      local line = vim.api.nvim_get_current_line()
+      vim.api.nvim_set_current_line(line:sub(1, cursor[2]) .. line:sub(match.col + 1))
     else
-      vim.api.nvim_feedkeys("i", "n", false)
+      local start = cursor[1] - 1
+      local end_ = match.end_row
+      local lines = vim.api.nvim_buf_get_lines(0, start, end_, true)
+      local new_line = lines[1]:sub(1, cursor[2]) .. lines[2]:sub(match.col + 1)
+      vim.api.nvim_buf_set_lines(0, start, end_, true, { new_line })
     end
   end
 
-  function M.delete_to_next_word_end() end
+  local function match_prev_word(cursor, pattern)
+    local match = my.buf.match(0, cursor, pattern, { start_kind = "boundary", count = -1 })[1]
+    if match and match.end_col == cursor[2] then
+      match = my.buf.match(0, { match.row, match.col }, pattern, { start_kind = "boundary", count = -1 })[1]
+    end
+    return match
+  end
+
+  local function delete_to_backward_word_end(name)
+    local cursor = vim.api.nvim_win_get_cursor(0)
+    local match = match_prev_word(cursor, patterns[name].pattern)
+    if not match then
+      local line = vim.api.nvim_get_current_line()
+      vim.api.nvim_set_current_line(line:sub(cursor[2] + 1))
+      vim.api.nvim_win_set_cursor(0, { cursor[1], 0 })
+      return
+    end
+    if match.row == cursor[1] then
+      local line = vim.api.nvim_get_current_line()
+      vim.api.nvim_set_current_line(line:sub(1, match.end_col) .. line:sub(cursor[2] + 1))
+      vim.api.nvim_win_set_cursor(0, { match.row, match.end_col })
+    else
+      local start = match.row - 1
+      local end_ = cursor[1]
+      local lines = vim.api.nvim_buf_get_lines(0, start, end_, true)
+      local new_line = lines[1]:sub(1, match.end_col + 1) .. lines[2]:sub(cursor[2] + 1)
+      vim.api.nvim_buf_set_lines(0, start, end_, true, { new_line })
+      vim.api.nvim_win_set_cursor(0, { match.row, match.end_col })
+    end
+  end
+
+  local function delete_to_forward_word_end(name)
+    local cursor = vim.api.nvim_win_get_cursor(0)
+    local match_word
+    if name == "word" then
+      match_word = my.win.cursor.match_word
+    elseif name == "WORD" then
+      match_word = my.win.cursor.match_WORD
+    end
+    local match = match_word(0, { count = 1, strict = false, start_kind = "boundary" })[1]
+    if not match then
+      local line = vim.api.nvim_get_current_line()
+      vim.api.nvim_set_current_line(line:sub(1, cursor[2]))
+      return
+    end
+    if match.row == cursor[1] then
+      local line = vim.api.nvim_get_current_line()
+      vim.api.nvim_set_current_line(line:sub(1, cursor[2]) .. line:sub(match.end_col + 1))
+    else
+      local start = cursor[1] - 1
+      local end_ = match.end_row
+      local lines = vim.api.nvim_buf_get_lines(0, start, end_, true)
+      local new_line = lines[1]:sub(1, cursor[2]) .. lines[2]:sub(match.end_col + 1)
+      vim.api.nvim_buf_set_lines(0, start, end_, true, { new_line })
+    end
+  end
+
+  local function delete_to_backward_word_start(name)
+    local cursor = vim.api.nvim_win_get_cursor(0)
+    local match_word
+    if name == "word" then
+      match_word = my.win.cursor.match_word
+    else
+      match_word = my.win.cursor.match_WORD
+    end
+    local match = match_word(0, { count = -1, strict = false, start_kind = "boundary" })[1]
+    if not match then
+      local line = vim.api.nvim_get_current_line()
+      vim.api.nvim_set_current_line(line:sub(cursor[2] + 1))
+      vim.api.nvim_win_set_cursor(0, { cursor[1], 0 })
+      return
+    end
+    if match.row == cursor[1] then
+      local line = vim.api.nvim_get_current_line()
+      vim.api.nvim_set_current_line(line:sub(1, match.col) .. line:sub(cursor[2] + 1))
+      vim.api.nvim_win_set_cursor(0, { match.row, match.col })
+    else
+      local start = match.row - 1
+      local end_ = cursor[1]
+      local lines = vim.api.nvim_buf_get_lines(0, start, end_, true)
+      local new_line = lines[1]:sub(1, match.col) .. lines[2]:sub(cursor[2] + 1)
+      vim.api.nvim_buf_set_lines(0, start, end_, true, { new_line })
+      vim.api.nvim_win_set_cursor(0, { match.row, match.col })
+    end
+  end
+
+  function M.delete_to_backward_word_start()
+    delete_to_backward_word_start("word")
+  end
+
+  function M.delete_to_backward_WORD_start()
+    delete_to_backward_word_start("WORD")
+  end
+
+  function M.delete_to_backward_word_end()
+    delete_to_backward_word_end("word")
+  end
+
+  function M.delete_to_backward_WORD_end()
+    delete_to_backward_word_end("WORD")
+  end
+
+  function M.delete_to_forward_word_start()
+    delete_to_forward_word_start("word")
+  end
+
+  function M.delete_to_forward_WORD_start()
+    delete_to_forward_word_start("WORD")
+  end
+
+  function M.delete_to_forward_word_end()
+    delete_to_forward_word_end("word")
+  end
+
+  function M.delete_to_forward_WORD_end()
+    delete_to_forward_word_end("WORD")
+  end
 end
 
 return M

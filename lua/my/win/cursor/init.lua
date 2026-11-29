@@ -149,9 +149,13 @@ function M.match_WORD(win, opts)
   return M.match(win, WORD_pattern, opts)
 end
 
+--- @class my.win.cursor.match_cword.Opts
+--- @field start_kind? "char"|"boundary" default "char"
+
 --- @param win integer
-function M.match_cword(win)
-  return M.match(win, word_pattern, { count = 0 })[1]
+--- @param opts? my.win.cursor.match_cword.Opts
+function M.match_cword(win, opts)
+  return M.match(win, word_pattern, { count = 0, start_kind = opts and opts.start_kind })[1]
 end
 
 --- @param win integer

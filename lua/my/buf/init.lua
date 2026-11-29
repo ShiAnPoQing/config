@@ -202,12 +202,6 @@ do
     local strict = opts.strict ~= false
     local start_kind = opts.start_kind and opts.start_kind or "char"
     validate_start_kind(start_kind)
-    local _start_col
-    if start_kind == "boundary" then
-      _start_col = start_col - 1
-    else
-      _start_col = start_col
-    end
     local ctx = {
       is_done = function()
         return #matches == count
@@ -216,11 +210,20 @@ do
     if backward then
       ctx.step = -1
       ctx.end_lnum = 1
-      ctx.is_target_match = function(line, item)
-        local col = item.byteidx
-        local end_col = col + #item.text
-        return (line == start_row and ((strict and end_col <= start_col) or (not strict and col <= _start_col)))
-          or line ~= start_row
+      if start_kind == "boundary" then
+        ctx.is_target_match = function(line, item)
+          local col = item.byteidx
+          local end_col = col + #item.text
+          return (line == start_row and ((strict and end_col <= start_col) or (not strict and col < start_col)))
+            or line ~= start_row
+        end
+      else
+        ctx.is_target_match = function(line, item)
+          local col = item.byteidx
+          local end_col = col + #item.text
+          return (line == start_row and ((strict and end_col <= start_col) or (not strict and col <= start_col)))
+            or line ~= start_row
+        end
       end
     else
       ctx.step = 1
@@ -233,18 +236,35 @@ do
             return true
           end
         end
-        ctx.is_target_match = function(line, item)
-          local col = item.byteidx
-          local end_col = col + #item.text
-          return line == start_row and col <= _start_col and end_col > start_col
+        if start_kind == "boundary" then
+          ctx.is_target_match = function(line, item)
+            local col = item.byteidx
+            local end_col = col + #item.text
+            return line == start_row and col < start_col and end_col > start_col
+          end
+        else
+          ctx.is_target_match = function(line, item)
+            local col = item.byteidx
+            local end_col = col + #item.text
+            return line == start_row and col <= start_col and end_col > start_col
+          end
         end
         ctx.end_lnum = start_row
       else
-        ctx.is_target_match = function(line, item)
-          local col = item.byteidx
-          local end_col = col + #item.text
-          return (line == start_row and ((strict and col >= _start_col) or (not strict and end_col > start_col)))
-            or line ~= start_row
+        if start_kind == "boundary" then
+          ctx.is_target_match = function(line, item)
+            local col = item.byteidx
+            local end_col = col + #item.text
+            return (line == start_row and ((strict and col >= start_col) or (not strict and end_col > start_col)))
+              or line ~= start_row
+          end
+        else
+          ctx.is_target_match = function(line, item)
+            local col = item.byteidx
+            local end_col = col + #item.text
+            return (line == start_row and ((strict and col > start_col) or (not strict and end_col > start_col)))
+              or line ~= start_row
+          end
         end
         ctx.end_lnum = vim.api.nvim_buf_line_count(buf)
       end
