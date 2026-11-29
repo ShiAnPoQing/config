@@ -47,4 +47,23 @@ my.win.cursor.motion.n
 my.win.cursor.motion.VISUAL
 my.win.cursor.motion.x
 
+==============================================================================
+my.win.scroll						*my.win.scroll*
+
+down({win}, {count})					*my.win.scroll.down()*
+
+up({win}, {count})					*my.win.scroll.up()*
+
+right({win}, {count})					*my.win.scroll.right()*
+
+left({win}, {count})					*my.win.scroll.left()*
+
+page_down({win}, {count})				*my.win.scroll.page_down()*
+
+page_up({win}, {count})					*my.win.scroll.page_up()*
+
+half_page_down({win}, {count})				*my.win.scroll.half_page_down()*
+
+half_page_up({win}, {count})				*my.win.scroll.half_page_up()*
+
 vim:tw=78:ts=8:noet:ft=help:norl:

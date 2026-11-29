@@ -1,5 +1,6 @@
 --- @class my._win
 --- @field cursor my._win.cursor
+--- @field scroll my._win.scroll
 
 local submodules = {
   cursor = {

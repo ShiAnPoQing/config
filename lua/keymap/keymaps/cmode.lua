@@ -9,74 +9,73 @@ return {
   ["<M-S-l>"] = { "<right><right><right>", "c" },
   ["<M-i>"] = {
     function()
-      require("builtin.cmdline").prev_word_start()
+      my.win.cursor.motion.COMMAND.backward_word_start()
     end,
     "c",
-    desc = "Backward to the start of word",
+    desc = "[motion]: backward word start",
   },
   ["<M-o>"] = {
     function()
-      require("builtin.cmdline").next_word_end()
+      my.win.cursor.motion.COMMAND.forward_word_end()
     end,
     "c",
-    desc = "Forword to the end of the word",
+    desc = "[motion]: forward word end",
   },
   ["<M-space><M-i>"] = {
     function()
-      require("builtin.cmdline").prev_word_end()
+      my.win.cursor.motion.COMMAND.backward_word_end()
     end,
     "c",
-    desc = "Backward to the end of word",
+    desc = "[motion]: backward word end",
   },
   ["<M-space><M-o>"] = {
     function()
-      require("builtin.cmdline").next_word_start()
+      my.win.cursor.motion.COMMAND.forward_word_start()
     end,
     "c",
-    desc = "Forword to the start of the word",
+    desc = "[motion]: forward word start",
   },
   ["<M-S-i>"] = {
     function()
-      require("builtin.cmdline").prev_WORD_start()
+      my.win.cursor.motion.COMMAND.backward_WORD_start()
     end,
     "c",
-    desc = "Backward to the start of WORD",
+    desc = "[motion]: backward WORD start",
   },
   ["<M-S-o>"] = {
     function()
-      require("builtin.cmdline").next_WORD_end()
+      my.win.cursor.motion.COMMAND.forward_WORD_end()
     end,
     "c",
-    desc = "Forword to the end of the WORD",
+    desc = "[motion]: forward WORD end",
   },
-
   ["<M-space><M-S-i>"] = {
     function()
-      require("builtin.cmdline").prev_WORD_end()
+      my.win.cursor.motion.COMMAND.backward_WORD_end()
     end,
     "c",
-    desc = "Backward to the end of WORD[count]",
+    desc = "[motion]: backward WORD end",
   },
   ["<M-space><M-S-o>"] = {
     function()
-      require("builtin.cmdline").next_WORD_start()
+      my.win.cursor.motion.COMMAND.forward_WORD_end()
     end,
     "c",
-    desc = "Forword to the start of the word[count]",
+    desc = "[motion]: forward WORD end",
   },
   ["<M-S-space><M-S-i>"] = {
     function()
-      require("builtin.cmdline").prev_WORD_end()
+      my.win.cursor.motion.COMMAND.backward_WORD_end()
     end,
     "c",
-    desc = "Backward to the end of WORD[count]",
+    desc = "[motion]: backward WORD end",
   },
   ["<M-S-space><M-S-o>"] = {
     function()
-      require("builtin.cmdline").next_WORD_start()
+      my.win.cursor.motion.COMMAND.forward_WORD_end()
     end,
     "c",
-    desc = "Forword to the start of the word[count]",
+    desc = "[motion]: forward WORD end",
   },
 
   ["<S-BS>"] = { "<Del>", "c", desc = "[edit]: delete cursor right character" },

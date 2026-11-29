@@ -1,11 +1,21 @@
+--- @class my._win.cursor.motion
+--- @field INSERT my._win.cursor.motion.INSERT
+--- @field ["i"] my.win.cursor.motion.INSERT
+--- @field COMMAND my.win.cursor.motion.COMMAND
+--- @field ['c'] my.win.cursor.motion.COMMAND
+
 --- @class my.win.cursor.motion
 --- @field INSERT my.win.cursor.motion.INSERT
 --- @field ["i"] my.win.cursor.motion.INSERT
+--- @field COMMAND my.win.cursor.motion.COMMAND
+--- @field ['c'] my.win.cursor.motion.COMMAND
 local M = my.module.defer_require("my.win.cursor.motion", {
   ["INSERT"] = {
     scope = true,
   },
   ["i"] = "INSERT",
+  ["COMMAND"] = true,
+  ["c"] = "COMMAND",
 })
 
 local function get_mode_api(name)

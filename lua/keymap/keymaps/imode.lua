@@ -53,18 +53,65 @@ return {
   ["<M-e><M-e><M-k>"] = { "<Esc>k$a", "i" },
   ["<M-w><M-w><M-j>"] = { "<C-o>j0i", "i" },
   ["<M-e><M-e><M-j>"] = { "<Esc>j$a", "i" },
-  -- stylua: ignore
-  ["<M-i>"] = { "<S-left>", "i", desc = "[motion]: backward word start", },
-  -- stylua: ignore
-  ["<M-o>"] = { "<Esc>ea", "i", desc = "[motion]: forward word end", },
-  ["<M-space><M-i>"] = { "<Esc>gea", "i", desc = "[motion]: backward word end" },
-  ["<M-space><M-o>"] = { "<S-right>", "i", desc = "[motion]: forward word start" },
-  -- stylua: ignore
-  ["<M-S-i>"] = { "<Esc>Bi", "i", desc = "[motion]: backward WORD start", },
-  ["<M-S-o>"] = { "<Esc>Ea", "i", desc = "[motion]: forward WORD end" },
-  ["<M-space><M-S-i>"] = { "<Esc>gEa", "i", desc = "[motion]: backward WORD end" },
+  ["<M-i>"] = {
+    "<S-left>",
+    "i",
+    desc = "[motion]: backward word start",
+  },
+  ["<M-o>"] = {
+    -- "<Esc>ea",
+    function()
+      my.win.cursor.motion.INSERT.forward_word_end(0)
+    end,
+    "i",
+    desc = "[motion]: forward word end",
+  },
+  ["<M-space><M-i>"] = {
+    function()
+      -- "<Esc>gea",
+      my.win.cursor.motion.INSERT.backward_word_end(0)
+    end,
+    "i",
+    desc = "[motion]: backward word end",
+  },
+  ["<M-space><M-o>"] = {
+    "<S-right>",
+    "i",
+    desc = "[motion]: forward word start",
+  },
+  ["<M-S-i>"] = {
+    -- "<Esc>Bi",
+    function()
+      my.win.cursor.motion.INSERT.backward_WORD_start(0)
+    end,
+    "i",
+    desc = "[motion]: backward WORD start",
+  },
+  ["<M-S-o>"] = {
+    -- "<Esc>Ea",
+    function()
+      my.win.cursor.motion.INSERT.forward_WORD_end(0)
+    end,
+    "i",
+    desc = "[motion]: forward WORD end",
+  },
+  ["<M-space><M-S-i>"] = {
+    function()
+      -- "<Esc>gEa",
+      my.win.cursor.motion.INSERT.backward_WORD_end(0)
+    end,
+    "i",
+    desc = "[motion]: backward WORD end",
+  },
+  ["<M-S-space><M-S-i>"] = {
+    function()
+      -- "<Esc>gEa",
+      my.win.cursor.motion.INSERT.backward_WORD_end(0)
+    end,
+    "i",
+    desc = "[motion]: backward WORD end",
+  },
   ["<M-space><M-S-o>"] = { "<C-o>W", "i", desc = "[motion]: forward WORD start" },
-  ["<M-S-space><M-S-i>"] = { "<Esc>gEa", "i", desc = "[motion]: backward WORD end" },
   ["<M-S-space><M-S-o>"] = { "<C-o>W", "i", desc = "[motion]: forward WORD start" },
 
   --- Edit

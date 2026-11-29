@@ -106,9 +106,9 @@ vim.diagnostic.handlers.underline = {
   show = function(ns, bufnr, _, opts)
     local diagnostics = {}
     for _, d in ipairs(vim.diagnostic.get(bufnr)) do
-      if not (d._tags and d._tags.unnecessary and d.severity == 4) then
-        table.insert(diagnostics, d)
-      end
+      -- if not (d._tags and d._tags.unnecessary and d.severity == 4) then
+      --   table.insert(diagnostics, d)
+      -- end
     end
     underline.show(ns, bufnr, diagnostics, opts)
   end,

@@ -1,0 +1,10 @@
+*my.keymap2.txt*
+
+==============================================================================
+my.keymap2							*my.keymap2*
+
+set({keymaps})							*my.keymap2.set()*
+
+del({keymaps})							*my.keymap2.del()*
+
+vim:tw=78:ts=8:noet:ft=help:norl:

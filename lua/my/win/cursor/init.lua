@@ -13,8 +13,10 @@
 --- @field match_WORD fun(opts?: my.buf.match.Opts): my.buf.Match[]
 --- @field match_cword fun(): my.buf.Match|nil
 --- @field match_cWORD fun(): my.buf.Match|nil
+--- @field motion my._win.cursor.motion
 
 --- @class my.win.cursor
+--- @field motion my.win.cursor.motion
 local M = my.module.defer_require("my.win.cursor", {
   motion = {
     scope = true,

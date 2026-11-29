@@ -1,3 +1,5 @@
+--- @class my._win.scroll
+
 --- @class my.win.scroll
 local M = {}
 local api = vim.api
