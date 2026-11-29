@@ -1,0 +1,79 @@
+*my.edit.txt*
+
+==============================================================================
+
+my.edit.NORMAL
+my.edit.n
+my.edit.COMMAND
+my.edit.c
+my.edit.INSERT
+my.edit.i
+
+==============================================================================
+my.edit.INSERT					*my.edit.INSERT* *my.edit.i*
+
+						*my.edit.i.delete_cword()*
+delete_cword({backward})			*my.edit.INSERT.delete_cword()*
+
+						*my.edit.i.delete_cWORD()*
+delete_cWORD({backward})			*my.edit.INSERT.delete_cWORD()*
+
+						*my.edit.i.delete_to_backward_word_start()*
+delete_to_backward_word_start()			*my.edit.INSERT.delete_to_backward_word_start()*
+
+						*my.edit.i.delete_to_backward_WORD_start()*
+delete_to_backward_WORD_start()			*my.edit.INSERT.delete_to_backward_WORD_start()*
+
+						*my.edit.i.delete_to_backward_word_end()*
+delete_to_backward_word_end()			*my.edit.INSERT.delete_to_backward_word_end()*
+
+						*my.edit.i.delete_to_backward_WORD_end()*
+delete_to_backward_WORD_end()			*my.edit.INSERT.delete_to_backward_WORD_end()*
+
+						*my.edit.i.delete_to_forward_word_start()*
+delete_to_forward_word_start()			*my.edit.INSERT.delete_to_forward_word_start()*
+
+						*my.edit.i.delete_to_forward_WORD_start()*
+delete_to_forward_WORD_start()			*my.edit.INSERT.delete_to_forward_WORD_start()*
+
+						*my.edit.i.delete_to_forward_word_end()*
+delete_to_forward_word_end()			*my.edit.INSERT.delete_to_forward_word_end()*
+
+						*my.edit.i.delete_to_forward_WORD_end()*
+delete_to_forward_WORD_end()			*my.edit.INSERT.delete_to_forward_WORD_end()*
+
+==============================================================================
+my.edit.COMMAND					*my.edit.COMMAND* *my.edit.c*
+
+						*my.edit.c.delete_cword()*
+delete_cword({backward})			*my.edit.COMMAND.delete_cword()*
+
+						*my.edit.c.delete_cWORD()*
+delete_cWORD({backward})			*my.edit.COMMAND.delete_cWORD()*
+
+						*my.edit.c.delete_to_backward_word_start()*
+delete_to_backward_word_start()			*my.edit.COMMAND.delete_to_backward_word_start()*
+
+						*my.edit.c.delete_to_backward_WORD_start()*
+delete_to_backward_WORD_start()			*my.edit.COMMAND.delete_to_backward_WORD_start()*
+
+						*my.edit.c.delete_to_backward_word_end()*
+delete_to_backward_word_end()			*my.edit.COMMAND.delete_to_backward_word_end()*
+
+						*my.edit.c.delete_to_backward_WORD_end()*
+delete_to_backward_WORD_end()			*my.edit.COMMAND.delete_to_backward_WORD_end()*
+
+						*my.edit.c.delete_to_forward_word_start()*
+delete_to_forward_word_start()			*my.edit.COMMAND.delete_to_forward_word_start()*
+
+						*my.edit.c.delete_to_forward_WORD_start()*
+delete_to_forward_WORD_start()			*my.edit.COMMAND.delete_to_forward_WORD_start()*
+
+						*my.edit.c.delete_to_forward_word_end()*
+delete_to_forward_word_end()			*my.edit.COMMAND.delete_to_forward_word_end()*
+
+						*my.edit.c.delete_to_forward_WORD_end()*
+delete_to_forward_WORD_end()			*my.edit.COMMAND.delete_to_forward_WORD_end()*
+
+
+vim:tw=78:ts=8:noet:ft=help:norl:

@@ -517,3 +517,98 @@ do
     end
   end
 end
+
+do
+  local function validate_count_type(count)
+    if type(count) == "number" then
+      return
+    end
+    vim.notify(string.format("my.search_str_from: count expected number, but got %s", type(count)))
+  end
+
+  --- @class my.search_str_from.SearchResult
+  --- @field start integer
+  --- @field end_ integer
+  --- @field text? string
+
+  --- @class my.search_str_from.Opts
+  --- @field count? integer default 1
+  --- @field strict? boolean default true
+
+  --- @param str string
+  --- @param pattern string
+  --- @param pos integer
+  --- @param opts? my.search_str_from.Opts
+  --- @return my.search_str_from.SearchResult[]
+  function my.search_str_from(str, pattern, pos, opts)
+    vim.validate("str", str, "string")
+    vim.validate("pattern", pattern, "string")
+    vim.validate("pos", pos, "number")
+    vim.validate("opts", opts, "table", true)
+    opts = opts or {}
+    local count = opts.count or 1
+    validate_count_type(count)
+    count = math.floor(count)
+    local strict = opts.strict ~= false
+    local backward = count < 0
+    count = math.abs(count)
+
+    if count == 0 then
+      return {}
+    end
+
+    local regex = vim.regex(pattern)
+    local results = {}
+
+    local insert
+    if backward then
+      insert = function(start, end_)
+        table.insert(results, {
+          start = #str - end_,
+          end_ = #str - start,
+        })
+      end
+      pos = #str - pos
+      str = str:reverse()
+    else
+      insert = function(start, end_)
+        table.insert(results, {
+          start = start,
+          end_ = end_,
+        })
+      end
+    end
+
+    --- @param s string
+    --- @param base integer
+    local function search(s, base)
+      local start, end_ = regex:match_str(s:sub(base + 1))
+      if start == nil then
+        return
+      end
+      start = start + base
+      end_ = end_ + base
+
+      if start < pos then
+        if not strict and end_ > pos then
+          goto found
+        else
+          goto next
+        end
+      else
+        goto found
+      end
+
+      ::found::
+      insert(start, end_)
+      if #results == count then
+        return
+      end
+      ::next::
+      search(s, end_)
+    end
+
+    search(str, 0)
+    return results
+  end
+end

@@ -79,137 +79,171 @@ return {
     desc = "Forword to the start of the word[count]",
   },
 
-  ["<S-BS>"] = { "<Del>", "c", desc = "Delete character after the cursor" },
+  ["<S-BS>"] = { "<Del>", "c", desc = "[edit]: delete cursor right character" },
   ["<C-bs>"] = {
     function()
-      require("builtin.cmdline").delete_cword_before()
+      my.edit["c"].delete_cword(true)
     end,
     "c",
-    desc = "Delete cword(before)",
+    desc = "[edit]: delete cword(backward)",
   },
   ["<M-BS>"] = {
     function()
-      require("builtin.cmdline").delete_cword_after()
+      my.edit["c"].delete_cword()
     end,
     "c",
-    desc = "Delete the cword(after)",
+    desc = "[edit]: delete cword(forward)",
   },
   ["<C-S-BS>"] = {
     function()
-      require("builtin.cmdline").delete_CWORD_before()
+      my.edit["c"].delete_cWORD(true)
     end,
     "c",
-    desc = "Delete the CWORD(before)",
+    desc = "[edit]: delete cWORD(backward)",
   },
   ["<M-S-BS>"] = {
     function()
-      require("builtin.cmdline").delete_CWORD_after()
+      my.edit["c"].delete_cWORD()
     end,
     "c",
-    desc = "Delete the CWORD(after)",
+    desc = "[edit]: delete cWORD(forward)",
   },
   ["<C-i>"] = {
-    -- {
-    --   --- TODO: Undo Block
-    --   function()
-    --     local esc = vim.api.nvim_replace_termcodes("<Esc>", true, false, true)
-    --     vim.api.nvim_feedkeys(esc .. 'vb"_c', "n", false)
-    --   end,
-    --   "i",
-    -- },
     "<C-w>",
     "c",
-    desc = "Delete the part of the word before the cursor",
+    desc = "[edit]: delete to backward word start",
   },
   ["<C-o>"] = {
     function()
-      require("builtin.cmdline").delete_to_next_word_end()
+      my.edit["c"].delete_to_forward_word_end()
     end,
     "c",
-    desc = "Delete the part of the word after the cursor",
+    desc = "[edit]: delete to forward word end",
   },
   ["<C-S-i>"] = {
     function()
-      require("builtin.cmdline").delete_to_prev_WORD_start()
+      my.edit["c"].delete_to_backward_WORD_start()
     end,
     "c",
-    desc = "Delete the part of the WORD before the cursor",
+    desc = "[edit]: delete to backward WORD start",
   },
   ["<C-S-o>"] = {
     function()
-      require("builtin.cmdline").delete_to_next_WORD_end()
+      my.edit["c"].delete_to_forward_WORD_end()
     end,
     "c",
-    desc = "Delete the part of the WORD after the cursor",
+    desc = "[edit]: delete to forward WORD end",
   },
   ["<C-space><C-i>"] = {
     function()
-      require("builtin.cmdline").delete_to_prev_word_end()
+      my.edit["c"].delete_to_backward_word_end()
     end,
     "c",
-    desc = "Delete up to the end of the previous word",
+    desc = "[edit]: delete to backward word end",
   },
   ["<C-space><C-o>"] = {
     function()
-      require("builtin.cmdline").delete_to_next_word_start()
+      my.edit["c"].delete_to_forward_word_start()
     end,
     "c",
-    desc = "Delete up to the start of the next word",
+    desc = "[edit]: delete to forward word start",
   },
   ["<C-space><C-S-i>"] = {
     function()
-      require("builtin.cmdline").delete_to_prev_WORD_end()
+      my.edit["c"].delete_to_backward_WORD_end()
     end,
     "c",
-    desc = "Delete up to the end of the previous WORD",
+    desc = "[edit]: delete to backward WORD end",
   },
   ["<C-S-space><C-S-i>"] = {
     function()
-      require("builtin.cmdline").delete_to_prev_WORD_end()
+      my.edit["c"].delete_to_backward_WORD_end()
     end,
     "c",
-    desc = "Delete up to the end of the previous WORD",
+    desc = "[edit]: delete to backward WORD end",
   },
   ["<C-space><C-S-O>"] = {
     function()
-      require("builtin.cmdline").delete_to_next_WORD_start()
+      my.edit["c"].delete_to_forward_WORD_start()
     end,
     "c",
-    desc = "Delete up to the start of the next WORD",
+    desc = "[edit]: delete to forward WORD start",
   },
   ["<C-S-space><C-S-O>"] = {
     function()
-      require("builtin.cmdline").delete_to_next_WORD_start()
+      my.edit["c"].delete_to_forward_WORD_start()
     end,
     "c",
-    desc = "Delete up to the start of the next WORD",
+    desc = "[edit]: delete to forward WORD start",
+  },
+  -- ["<C-space><C-u>"] = {
+  --   function()
+  --     require("builtin.cmdline").delete_to_first_character()
+  --   end,
+  --   "c",
+  --   desc = "Delete up to the first character of the current line",
+  -- },
+  -- ["<M-space><M-u>"] = {
+  --   function()
+  --     require("builtin.cmdline").delete_to_last_character()
+  --   end,
+  --   "c",
+  --   desc = "Delete up to the last character of the current line",
+  -- },
+  ["<C-space><C-h>"] = {
+    function()
+      my.edit["c"].delete_to_line_first_non_blank_character()
+    end,
+    "c",
+    desc = "[edit]: delete to first non-blank character(smart)",
+  },
+  ["<C-space><C-l>"] = {
+    function()
+      my.edit["c"].delete_to_line_last_non_blank_character()
+    end,
+    "c",
+    desc = "[edit]: delete to last non-blank character(smart)",
+  },
+  ["<C-space><C-space><C-h>"] = {
+    function()
+      my.edit["c"].delete_to_line_first_character()
+    end,
+    "c",
+    desc = "[edit]: delete to first character",
+  },
+  ["<C-space><C-space><C-l>"] = {
+    function()
+      my.edit["c"].delete_to_line_last_character()
+    end,
+    "c",
+    desc = "[edit]: delete to last character",
+  },
+  ["<C-space><C-space><C-S-h>"] = {
+    function()
+      my.edit["c"].delete_to_line_first_character()
+    end,
+    "c",
+    desc = "[edit]: delete to first character",
+  },
+  ["<C-space><C-space><C-S-l>"] = {
+    function()
+      my.edit["c"].delete_to_line_last_character()
+    end,
+    "c",
+    desc = "[edit]: delete to last character",
   },
   ["<C-u>"] = {
     function()
-      require("builtin.cmdline").delete_to_first_non_blank_character()
+      my.edit["c"].delete_to_line_first_character()
     end,
     "c",
-    desc = "Delete up to the first non-blank character of the current line",
+    desc = "[edit]: delete to first character",
   },
   ["<M-u>"] = {
     function()
-      require("builtin.cmdline").delete_to_last_non_blank_character()
+      my.edit["c"].delete_to_line_last_character()
     end,
     "c",
-    desc = "Delete up to the last non-blank character of the current line",
-  },
-  ["<C-space><C-u>"] = {
-    function()
-      require("builtin.cmdline").delete_to_first_character()
-    end,
-    "c",
-    desc = "Delete up to the first character of the current line",
-  },
-  ["<M-space><M-u>"] = {
-    function()
-      require("builtin.cmdline").delete_to_last_character()
-    end,
-    "c",
-    desc = "Delete up to the last character of the current line",
+    desc = "[edit]: delete to last character",
   },
 }

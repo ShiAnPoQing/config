@@ -1,0 +1,116 @@
+*vim.fn.txt*
+
+==============================================================================
+
+match({expr}, {pat}, [{start}[, {count}]])			*vim.fn.match()*
+	1. {expr} 为 `string`
+	  从字符串的字节索引 {start} 开始匹配 {pat}, 返回第 {count}(缺省 `1` ) 个匹配的字节索引(字节偏移量)
+	    1. 如果没有匹配返回 `-1`
+	    2. 如果匹配第一个字符返回 `0`
+	    3. 如果 {start} > strlen({expr})，则返回 `-1`
+
+	  如果 {start} < 0，则 {start} = 0
+
+	  匹配机制：当给定 {count}，在找到匹配后，下一个匹配的搜索将从下一个字符开始
+	  示例 >vim
+	  	echo match("testing", "..", 0, 2) 
+<	    结果为 1
+
+	2. {expr} 为 `table`
+	  从 |List| 的项目索引 {start} 开始匹配 {pat}, 返回第 {count}(缺省 `1`) 个匹配的项目的索引
+	    1. 如果没有匹配返回 `-1`
+	    2. 如果匹配第一个项目返回 `0`
+	    3. 如果 {start} > len({expr}) 则返回 `-1`
+
+	  如果 {start} < 0，则索引从末尾计数
+
+	  匹配机制：当给定 {count}，在找到匹配后，下一个匹配的搜索将从下一个项目中继续
+
+
+	Parameters: ~
+	  • {expr} (`string|any[]`)
+	  • {pat} (`string`)
+	  • {start} (`integer?`)
+	  • {count} (`integer?`)
+
+	Return: ~
+	  (`integer`)
+
+matchlist({expr}, {pat}, [{start}[, {count}]])		    *vim.fn.matchlist()*
+	与 |vim.fn.match()| 相同，但返回一个 |List|
+	如果没有匹配返回一个空列表
+	
+	列表中的第一项是匹配的字符串
+	后续项是子匹配
+	当可选的子匹配未匹配时，使用空字符串
+	示例 >lua
+	  vim.print(vim.fn.matchlist("acd", [[\(a\)\?\(b\)\?\(c\)\?\(.*\)]]))
+	  -- { "acd", "a", "", "c", "d", "", "", "", "", "" }
+<
+       {expr} 可以为一个 |List|，但没啥用
+
+
+	Parameters: ~
+	  • {expr} (`string|any[]`)
+	  • {pat} (`string`)
+	  • {start} (`integer?`)
+	  • {count} (`integer?`)
+
+	Return: ~
+	  (`string[]`)
+
+matchstr({expr}, {pat}, [{start}[, {count}]])		    *vim.fn.matchstr()*
+	与 |vim.fn.match()| 相同，但返回匹配的字符串
+	如果没有匹配，则返回空字符串
+
+       {expr} 可以为一个 |List|，但没啥用
+
+	示例 >lua
+	  vim.print(vim.fn.matchstr("testing", "ing"))
+	-- ing
+<
+
+	Parameters: ~
+	  • {expr} (`string|any[]`)
+	  • {pat} (`string`)
+	  • {start} (`integer?`)
+	  • {count} (`integer?`)
+
+	Return: ~
+	  (`string`)
+
+matchstrlist({list}, {pat} [, {dict}])			*vim.fn.matchstrlist()*
+	返回 {list} 中 {pat} 匹配的匹配项 |List|。
+
+	{list} 是一个字符串 |List|。
+	{pat} 与 {list} 中的每个字符串进行匹配。
+
+	每个匹配项，返回一个 |Dict|:
+	  byteidx	匹配项的起始字节索引。
+	  idx		{list} 中匹配项的索引。
+	  text		匹配的字符串
+	  submatches	子匹配列表。
+	仅当 {dict} 中的 "submatches" 设置为 `v:true` 时才存在。
+
+	示例 >vim
+	    echo matchstrlist(['tik tok'], '\<\k\+\>')
+<		    `[{'idx': 0, 'byteidx': 0, 'text': 'tik'}, {'idx': 0, 'byteidx': 4, 'text': 'tok'}]` >vim
+	    echo matchstrlist(['a', 'b'], '\<\k\+\>')
+<		    `[{'idx': 0, 'byteidx': 0, 'text': 'a'}, {'idx': 1, 'byteidx': 0, 'text': 'b'}]`
+	示例 >vim
+	    echo matchstrlist(['acd'], '\(a\)\?\(b\)\?\(c\)\?\(.*\)',
+					\ #{submatches: v:true})
+<		    `[{'idx': 0, 'byteidx': 0, 'text': 'acd', 'submatches': ['a', '', 'c', 'd', '', '', '', '', '']}]`
+	如果未找到子匹配，则返回空字符串。
+
+	Parameters: ~
+	  • {list} (`string[]`)
+	  • {pat} (`string`)
+	  • {dict} (`table?`)
+	    • submatches: (`boolean`, default: false) 是否包含子匹配信息
+
+	Return: ~
+	  (`table[]`)
+
+
+vim:tw=78:ts=8:noet:ft=help:norl:
