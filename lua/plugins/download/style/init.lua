@@ -124,7 +124,7 @@ return {
           --     vim.api.nvim_ui_send("\27]112\27\\")
           --   end,
           -- })
-          vim.api.nvim_set_hl(0, "Normal", { bg = "NONE", fg = colors.names.fg})
+          -- vim.api.nvim_set_hl(0, "Normal", { bg = "NONE", fg = colors.names.fg})
         end,
       })
       -- require("paradox.utils").set_surface_hsl(100, 30)

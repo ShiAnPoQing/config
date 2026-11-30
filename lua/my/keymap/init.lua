@@ -14,14 +14,15 @@ local M = vim._defer_require("my.keymap", {
 function M.set(modes, lhs, rhs, opts)
   vim.validate("lhs", lhs, { "string", "table" })
   lhs = type(lhs) == "table" and lhs or { lhs } --[[@as table<string>]]
+  local trans = true
   if opts then
-    local trans = opts.trans ~= false
-    if trans then
-      for i, v in ipairs(lhs) do
-        lhs[i] = M.key.translate(v)
-      end
-    end
+    trans = opts.trans ~= false
     opts.trans = nil
+  end
+  if trans then
+    for i, v in ipairs(lhs) do
+      lhs[i] = M.key.translate(v)
+    end
   end
   vim.keymap.set(modes, lhs, rhs, opts)
 end

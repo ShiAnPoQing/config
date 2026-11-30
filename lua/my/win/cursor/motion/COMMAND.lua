@@ -12,9 +12,27 @@ function M.line_first_character() end
 
 function M.line_last_character() end
 
-function M.line_first_non_blank_character() end
+function M.line_first_non_blank_character()
+  local cmdline, pos = get_cmdline_and_cmdpos()
+  local _, new_pos = cmdline:find("^%s*[^%s]")
+  if not new_pos or new_pos == pos then
+    pos = 1
+  else
+    pos = new_pos
+  end
+  vim.fn.setcmdline(cmdline, pos)
+end
 
-function M.line_last_non_blank_character() end
+function M.line_last_non_blank_character()
+  local cmdline, pos = get_cmdline_and_cmdpos()
+  local new_pos = cmdline:find("[^%s]%s*$")
+  if not new_pos or new_pos + 1 == pos then
+    pos = #cmdline + 1
+  else
+    pos = new_pos + 1
+  end
+  vim.fn.setcmdline(cmdline, pos)
+end
 
 local patterns = {
   word = [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]],

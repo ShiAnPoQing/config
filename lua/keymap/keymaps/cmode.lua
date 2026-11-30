@@ -7,6 +7,30 @@ return {
   ["<M-S-j>"] = { "<down><down><down>", "c" },
   ["<M-S-k>"] = { "<up><up><up>", "c" },
   ["<M-S-l>"] = { "<right><right><right>", "c" },
+  ["<M-space><M-h>"] = {
+    function()
+      my.win.cursor.motion.COMMAND.line_first_non_blank_character()
+    end,
+    "c",
+    desc = "[motion]: first non-blank character",
+  },
+  ["<M-space><M-l>"] = {
+    function()
+      my.win.cursor.motion.COMMAND.line_last_non_blank_character()
+    end,
+    "c",
+    desc = "[motion]: last non-blank character",
+  },
+  ["<M-space><M-space><M-l>"] = {
+    "<End>",
+    "c",
+    desc = "[motion]: <end>",
+  },
+  ["<M-space><M-space><M-h>"] = {
+    "<Home>",
+    "c",
+    desc = "[motion]: <home>",
+  },
   ["<M-i>"] = {
     function()
       my.win.cursor.motion.COMMAND.backward_word_start()

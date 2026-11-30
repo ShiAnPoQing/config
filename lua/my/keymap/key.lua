@@ -172,7 +172,7 @@ if vim.env.TERM == "xterm-ghostty" or vim.env.TERM == "tmux-256color" then
   M.set("<c-0>", "<F18>")
   M.set("<c-bs>", "<F17>")
   M.set("<m-space>", "<C-esc>")
-  M.set("<c-space>", "<C-esc><C-esc>")
+  M.set("<c-space>", "<S-esc>")
 end
 
 return M

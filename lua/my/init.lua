@@ -458,7 +458,10 @@ do
   --- @param hooks {leave_pre?: fun(ev: vim.api.keyset.create_autocmd.callback_args), leave?: fun(ev: vim.api.keyset.create_autocmd.callback_args), enter?: fun(ev: vim.api.keyset.create_autocmd.callback_args), changed?: fun(ev: vim.api.keyset.create_autocmd.callback_args)}
   local function on_cmdline_once(hooks)
     vim.api.nvim_create_autocmd("CmdlineEnter", {
-      callback = function()
+      callback = function(ev)
+        if type(hooks.enter) == "function" then
+          hooks.enter(ev)
+        end
         local leaves = {}
         if type(hooks.leave) == "function" then
           table.insert(leaves, hooks.leave)
@@ -496,6 +499,43 @@ do
     })
   end
 
+  local function re_visual()
+    vim.cmd("normal! gv")
+  end
+
+  local need_re_visual_cmds = { "ls", "buffers" }
+
+  local function x_input_command()
+    local cmdline
+    local leave_pre = function()
+      cmdline = vim.fn.getcmdline()
+      vim.v.errmsg = ""
+    end
+
+    local leave = function()
+      local had_exec = not vim.v.event.abort
+      vim.schedule(function()
+        if vim.v.errmsg ~= "" then
+          re_visual()
+          return
+        end
+        if had_exec then
+          local cmd_info = vim.api.nvim_parse_cmd(cmdline)
+          if vim.list_contains(need_re_visual_cmds, cmd_info.cmd) then
+            re_visual()
+            return
+          end
+        end
+      end)
+    end
+
+    on_cmdline_once({
+      leave_pre = leave_pre,
+      leave = leave,
+    })
+    vim.api.nvim_feedkeys(":", "n", false)
+  end
+
   function my.input_command()
     local mode = vim.api.nvim_get_mode().mode
     if mode == "i" then
@@ -508,12 +548,7 @@ do
       })
       vim.api.nvim_feedkeys(vim.keycode("<C-o>:"), "n", false)
     elseif vim.list_contains({ "v", "V", "" }, mode) then
-      on_cmdline_once({
-        leave = function()
-          vim.cmd("normal! gv")
-        end,
-      })
-      vim.api.nvim_feedkeys(":", "n", false)
+      x_input_command()
     end
   end
 end
