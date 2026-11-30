@@ -207,3 +207,7 @@ end
 --     col = 0,
 --   })
 -- end, 2000)
+
+-- vim.keymap.set("n", "<C-7>", function()
+--   my.win.scroll.half_page_right(0, 1)
+-- end)

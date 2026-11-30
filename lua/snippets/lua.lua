@@ -293,14 +293,53 @@ local snippets = {
     trig = "fun",
     regTrig = true,
   }, {
-    t("function "),
-    i(1),
-    t("("),
-    i(2),
-    t(")"),
-    t({ "", "\t" }),
-    i(3),
-    t({ "", "end" }),
+    d(1, function()
+      local node = vim.treesitter.get_node()
+      local field_func = sn(1, {
+        t("function"),
+        t("()"),
+        t({ "", "\t" }),
+        i(1),
+        t({ "", "end," }),
+      })
+      local param_func = sn(1, {
+        t("function"),
+        t("()"),
+        t({ "", "\t" }),
+        i(1),
+        t({ "", "end" }),
+      })
+      local func = sn(1, {
+        t("function "),
+        i(1),
+        t("("),
+        i(2),
+        t(")"),
+        t({ "", "\t" }),
+        i(3),
+        t({ "", "end" }),
+      })
+      if not node then
+        return func
+      end
+      local node_type = node:type()
+      if node_type == "table_constructor" then
+        return field_func
+      end
+      if node_type == "identifier" then
+        node = node:parent()
+        node_type = node:type()
+        if node_type == "field" then
+          node = node:parent()
+          if node:type() == "table_constructor" then
+            return field_func
+          end
+        elseif node_type == "arguments" then
+          return param_func 
+        end
+      end
+      return func
+    end),
   }),
   s("lc", {
     t("local "),

@@ -422,44 +422,58 @@ return {
   },
   --- scroll
   ["<C-k>"] = {
-    "<Cmd>lua my.scroll.down()<Cr>",
+    function()
+      my.win.scroll.down(0, vim.v.count1)
+    end,
     { "n", "x", "i" },
-    desc = "Scroll [count] line down(cursor follow)",
+    desc = "[scroll]: [count] down",
   },
   ["<C-j>"] = {
-    "<Cmd>lua my.scroll.up()<Cr>",
+    function()
+      my.win.scroll.up(0, vim.v.count1)
+    end,
     { "n", "x", "i" },
-    desc = "Scroll [count] line up(cursor follow)",
+    desc = "[scroll]: [count] up",
   },
   ["<C-l>"] = {
-    "<Cmd>lua my.scroll.right()<Cr>",
+    function()
+      my.win.scroll.right(0, vim.v.count1 * 2)
+    end,
     { "n", "x", "i" },
-    desc = "Scroll [count] col right(cursor follow)",
+    desc = "[scroll]: [count] right",
   },
   ["<C-h>"] = {
     {
-      "<Cmd>lua my.scroll.left()<Cr>",
+      function()
+        my.win.scroll.left(0, vim.v.count1 * 2)
+      end,
       { "n", "x" },
     },
     {
       "<Cmd>lua my.scroll.left()<Cr>",
       "i",
     },
-    desc = "Scroll [count] col left(cursor follow)",
+    desc = "[scroll]: [count] left",
   },
   ["<C-u>"] = {
-    "<Cmd>lua my.scroll.half_page_up()<Cr>",
+    function()
+      my.win.scroll.half_page_up(0, vim.v.count1)
+    end,
     { "n", "x" },
-    desc = "Scroll [count] half page up",
+    desc = "[scroll]: [count] half page up",
   },
   ["<C-d>"] = {
-    "<Cmd>lua my.scroll.half_page_down()<Cr>",
+    function()
+      my.win.scroll.half_page_down(0, vim.v.count1)
+    end,
     { "n", "x" },
-    desc = "Scroll [count] half page down",
+    desc = "[scroll]: [count] half page down",
   },
   ["<C-S-k>"] = {
     {
-      "<Cmd>lua my.scroll.page_up()<Cr>",
+      function()
+        my.win.scroll.page_up(0, vim.v.count1)
+      end,
       { "n", "x" },
     },
     {
@@ -468,11 +482,13 @@ return {
       end,
       "i",
     },
-    desc = "Scroll [count] page up",
+    desc = "[scroll]: [count] page up",
   },
   ["<C-S-j>"] = {
     {
-      "<Cmd>lua my.scroll.page_down()<Cr>",
+      function()
+        my.win.scroll.page_down(0, vim.v.count1)
+      end,
       { "n", "x" },
     },
     {
@@ -481,39 +497,53 @@ return {
       end,
       "i",
     },
-    desc = "Scroll [count] page down",
+    desc = "[scroll]: [count] page down",
+  },
+  ["<C-S-l>"] = {
+    function()
+      my.win.scroll.page_right(0, vim.v.count1)
+    end,
+    "n",
+    desc = "[scroll]: [count] page right",
+  },
+  ["<C-S-h>"] = {
+    function()
+      my.win.scroll.page_left(0, vim.v.count1)
+    end,
+    "n",
+    desc = "[scroll]: [count] page left",
   },
   ["<space><C-j>"] = {
     function()
       my.wo.scroll_only = not my.wo.scroll_only
-      my.scroll.up()
+      my.win.scroll.up(0, vim.v.count1)
     end,
     { "n", "x" },
-    desc = "Scroll [count] line up(toggle cursor follow)",
+    desc = "[scorll]: [count] up(only scroll)",
   },
   ["<space><C-k>"] = {
     function()
       my.wo.scroll_only = not my.wo.scroll_only
-      my.scroll.down()
+      my.win.scroll.down(0, vim.v.count1)
     end,
     { "n", "x" },
-    desc = "Scroll [count] line down(toggle cursor follow)",
+    desc = "[scroll]: [count] down(only scroll)",
   },
   ["<space><C-l>"] = {
     function()
       my.wo.scroll_only = not my.wo.scroll_only
-      my.scroll.right()
+      my.win.scroll.right(0, vim.v.count1)
     end,
     { "n", "x" },
-    desc = "Scroll [count] col right(toggle cursor follow)",
+    desc = "[scroll]: [count] right(only scroll)",
   },
   ["<space><C-h>"] = {
     function()
       my.wo.scroll_only = not my.wo.scroll_only
-      my.scroll.left()
+      my.win.scroll.left(0, vim.v.count1)
     end,
     { "n", "x" },
-    desc = "Scroll [count] col left(toggle cursor follow)",
+    desc = "[scroll]: [count] left(only scroll)",
   },
   ["gi"] = {
     function()
