@@ -1,14 +1,16 @@
 --- @class my._win.scroll
---- @field down fun(count)
 --- @field up fun(count)
+--- @field down fun(count)
 --- @field left fun(count)
 --- @field right fun(count)
+--- @field page_up fun(count)
 --- @field page_down fun(count)
---- @field page_upp fun(count)
---- @field half_page_down fun(count)
+--- @field page_left fun(count)
+--- @field page_right fun(count)
 --- @field half_page_up fun(count)
---- @field half_page_right fun(count)
+--- @field half_page_down fun(count)
 --- @field half_page_left fun(count)
+--- @field half_page_right fun(count)
 
 --- @class my.win.scroll
 local M = {}
@@ -121,84 +123,152 @@ function M.left(win, count)
   end)
 end
 
-local function get_scroll_page_down_view(win, count)
+local function get_row_start_vcol(win, start_row, start_vcol, height, target_row)
+  if height <= 1 then
+    return start_vcol
+  end
+
+  local prev = api.nvim_win_text_height(win, {
+    start_row = start_row,
+    start_vcol = start_vcol,
+    max_height = height - 1,
+  })
+
+  return prev.end_row == target_row and prev.end_vcol or 0
+end
+
+local function compute_view_col(win, view, old_view, cursor_vcol, cursor_text_height, cursor_pos)
+  local old_row_start =
+    get_row_start_vcol(win, old_view.topline - 1, old_view.skipcol, cursor_text_height, old_view.lnum - 1)
+  local new_row_start = get_row_start_vcol(win, view.topline - 1, view.skipcol, cursor_text_height, view.lnum - 1)
+
+  local function get_relative_virtcol()
+    local relative_vcol = cursor_vcol - 1 - old_row_start
+    return new_row_start + relative_vcol + 1
+  end
+
+  local virtcol
+  if old_row_start ~= 0 then
+    virtcol = get_relative_virtcol()
+  else
+    if new_row_start ~= 0 then
+      -- local relative_vcol = cursor_vcol - 1 - old_row_start
+      -- if relative_vcol > view.curswant then
+      --   vim.print("hao")
+      --   virtcol = math.min(new_row_start + relative_vcol, cursor_pos.end_vcol) + 1
+      -- else
+      --   virtcol = view.curswant + 1
+      -- end
+      virtcol = get_relative_virtcol()
+    else
+      virtcol = view.curswant + 1
+    end
+  end
+
+  return fn.virtcol2col(win, view.lnum, virtcol) - 1
+end
+
+local function scroll_down(win, get_height)
   local wininfo = fn.getwininfo(win)[1]
   local endline = fn.line("$")
   if endline == wininfo.botline then
     return
   end
-  local line = fn.line(".")
-  local scroll_line_count = math.min(count * wininfo.height, endline - line)
   local view = fn.winsaveview()
-  view.topline = view.topline + scroll_line_count
-  view.lnum = view.lnum + scroll_line_count
-  if is_none_virtualedit() then
-    view.col = fn.virtcol2col(win, view.lnum, view.curswant + 1) - 1
-  else
-    local virtcol = fn.virtcol(".") --[[@as integer]]
-    local col = fn.virtcol2col(win, view.lnum, virtcol)
-    view.col = col - 1
-    view.coladd = virtcol - fn.virtcol({ view.lnum, col })
-  end
-  return view
+  local topline = view.topline
+  local skipcol = view.skipcol
+  local lnum = view.lnum
+  local cursor_vcol = fn.virtcol(".")
+
+  --- [[topline, curline], endline]
+  local total_text_height = api.nvim_win_text_height(win, {
+    start_vcol = skipcol,
+    start_row = topline - 1,
+    end_row = endline - 1,
+  }).all
+  -- --- [topline, curline]
+  local cursor_text_height = api.nvim_win_text_height(win, {
+    start_row = topline - 1,
+    start_vcol = skipcol,
+    end_row = lnum - 1,
+    end_vcol = cursor_vcol --[[@as integer]],
+  }).all
+  -- --- +1 because max_height includes the starting screen row.
+  local scroll_text_height = math.min(
+    math.floor(get_height(api.nvim_win_get_height(win))),
+    total_text_height - cursor_text_height
+  ) + 1
+  local top_pos = api.nvim_win_text_height(win, {
+    start_row = topline - 1,
+    start_vcol = skipcol,
+    max_height = scroll_text_height,
+  })
+  view.topline = top_pos.end_row + 1
+  view.skipcol = top_pos.end_vcol
+  local cursor_pos = api.nvim_win_text_height(win, {
+    start_row = view.topline - 1,
+    start_vcol = view.skipcol,
+    max_height = cursor_text_height,
+  })
+  view.lnum = cursor_pos.end_row + 1
+  view.col = compute_view_col(win, view, {
+    topline = topline,
+    skipcol = skipcol,
+    lnum = lnum,
+  }, cursor_vcol, cursor_text_height, cursor_pos)
+  view.coladd = 0
+  fn.winrestview(view)
 end
 
---- @param win integer
---- @param count integer
-function M.page_down(win, count)
-  vim.validate("win", win, "number")
-  vim.validate("count", count, "number")
-  count = math.floor(count)
-  win = win == 0 and vim.api.nvim_get_current_win() or win
-  api.nvim_win_call(win, function()
-    local view = get_scroll_page_down_view(win, count)
-    if not view then
-      return
-    end
-    fn.winrestview(view)
-  end)
-end
-
-local function get_scroll_page_up_view(win, count)
-  local wininfo = fn.getwininfo(win)[1]
-  if wininfo.topline == 1 then
+local function scroll_up(win, get_height)
+  local view = fn.winsaveview()
+  if view.topline == 1 then
     return
   end
-  local scroll_line_count = math.min(count * wininfo.height, wininfo.topline - 1)
-  local view = fn.winsaveview()
-  view.topline = view.topline - scroll_line_count
-  view.lnum = view.lnum - scroll_line_count
-  if is_none_virtualedit() then
-    view.col = fn.virtcol2col(win, view.lnum, view.curswant + 1) - 1
-  else
-    local virtcol = fn.virtcol(".") --[[@as integer]]
-    local col = fn.virtcol2col(win, view.lnum, virtcol)
-    view.col = col - 1
-    view.coladd = virtcol - fn.virtcol({ view.lnum, col })
-  end
-  return view
-end
-
---- @param win integer
---- @param count integer
-function M.page_up(win, count)
-  vim.validate("win", win, "number")
-  vim.validate("count", count, "number")
-  count = math.floor(count)
-  win = win == 0 and api.nvim_get_current_win() or win
-  api.nvim_win_call(win, function()
-    local view = get_scroll_page_up_view(win, count)
-    if not view then
-      return
-    end
-    fn.winrestview(view)
-  end)
+  local topline = view.topline
+  local skipcol = view.skipcol
+  local cursor_vcol = fn.virtcol(".")
+  local lnum = view.lnum
+  --- [[1, topline]]
+  local total_text_height = api.nvim_win_text_height(win, {
+    start_row = 0,
+    end_row = topline - 1,
+    end_vcol = 0,
+  }).all
+  --- [topline, curline]
+  local cursor_text_height = api.nvim_win_text_height(win, {
+    start_row = topline - 1,
+    start_vcol = skipcol,
+    end_row = lnum - 1,
+    end_vcol = fn.virtcol(".") --[[@as integer]],
+  }).all
+  local scroll_text_height = math.min(math.floor(get_height(api.nvim_win_get_height(win))), total_text_height - 1)
+  local target_text_height = total_text_height - scroll_text_height + 1
+  local top = api.nvim_win_text_height(win, {
+    start_row = 0,
+    max_height = target_text_height,
+  })
+  view.topline = top.end_row + 1
+  view.skipcol = top.end_vcol
+  local cursor_pos = api.nvim_win_text_height(win, {
+    start_row = view.topline - 1,
+    start_vcol = view.skipcol,
+    max_height = cursor_text_height,
+  })
+  view.lnum = cursor_pos.end_row + 1
+  view.col = compute_view_col(win, view, {
+    topline = topline,
+    skipcol = skipcol,
+    lnum = lnum,
+  }, cursor_vcol, cursor_text_height, cursor_pos)
+  view.coladd = 0
+  fn.winrestview(view)
 end
 
 local old_virtualedit
 
 local function create_scroll_augroup()
-  return vim.api.nvim_create_augroup("my.win.scroll", { clear = true })
+  return api.nvim_create_augroup("my.win.scroll", { clear = true })
 end
 
 local function set_virtualedit()
@@ -210,8 +280,9 @@ local function set_virtualedit()
     old_virtualedit = nil
     return
   end
+
   vim.o.virtualedit = "all"
-  vim.api.nvim_create_autocmd("CursorMoved", {
+  api.nvim_create_autocmd("CursorMoved", {
     group = group,
     callback = function()
       if old_virtualedit == vim.o.virtualedit then
@@ -220,8 +291,8 @@ local function set_virtualedit()
         return true
       end
 
-      local line = vim.api.nvim_get_current_line()
-      local virtcol = vim.fn.virtcol(".")
+      local line = api.nvim_get_current_line()
+      local virtcol = fn.virtcol(".")
       if virtcol <= #line then
         create_scroll_augroup()
         vim.o.virtualedit = old_virtualedit
@@ -230,7 +301,7 @@ local function set_virtualedit()
       end
     end,
   })
-  vim.api.nvim_create_autocmd("OptionSet", {
+  api.nvim_create_autocmd("OptionSet", {
     group = group,
     pattern = "virtualedit",
     callback = function()
@@ -241,17 +312,63 @@ end
 
 local function scroll_left(win, get_width)
   set_virtualedit()
-  local virt_col = fn.virtcol(".")
-  local wininfo = fn.getwininfo(api.nvim_get_current_win())[1]
+  local wininfo = fn.getwininfo(win)[1]
   if wininfo.leftcol == 0 then
     return
   end
   local width = wininfo.width - wininfo.textoff
-  local scroll_cel_count = math.min(get_width(width), wininfo.leftcol)
+  local scroll_cel_count = math.min(math.floor(get_width(width)), wininfo.leftcol)
   local view = fn.winsaveview()
   view.leftcol = view.leftcol - scroll_cel_count
+  local virtcol = fn.virtcol(".") - scroll_cel_count
+  local col = fn.virtcol2col(win, view.lnum, virtcol)
+  local col_virtcol = fn.virtcol({ view.lnum, col })
+  view.col = col - 1
+  view.coladd = virtcol - col_virtcol
   fn.winrestview(view)
-  vim.api.nvim_win_set_cursor(win, { view.lnum, virt_col - scroll_cel_count - 1 })
+end
+
+local function scroll_right(win, get_width)
+  set_virtualedit()
+  local wininfo = fn.getwininfo(win)[1]
+  local width = wininfo.width - wininfo.textoff
+  local scroll_count = math.floor(get_width(width))
+  local view = fn.winsaveview()
+  view.leftcol = view.leftcol + scroll_count
+  local virtcol = fn.virtcol(".") + scroll_count
+  local col = fn.virtcol2col(win, view.lnum, virtcol)
+  local col_virtcol = fn.virtcol({ view.lnum, col })
+  view.col = col - 1
+  view.coladd = virtcol - col_virtcol
+  fn.winrestview(view)
+end
+
+--- @param win integer
+--- @param count integer
+function M.page_down(win, count)
+  vim.validate("win", win, "number")
+  vim.validate("count", count, "number")
+  count = math.floor(count)
+  win = win == 0 and api.nvim_get_current_win() or win
+  api.nvim_win_call(win, function()
+    scroll_down(win, function(height)
+      return count * height
+    end)
+  end)
+end
+
+--- @param win integer
+--- @param count integer
+function M.page_up(win, count)
+  vim.validate("win", win, "number")
+  vim.validate("count", count, "number")
+  count = math.floor(count)
+  win = win == 0 and api.nvim_get_current_win() or win
+  api.nvim_win_call(win, function()
+    scroll_up(win, function(height)
+      return count * height
+    end)
+  end)
 end
 
 --- @param win integer
@@ -260,22 +377,12 @@ function M.page_left(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
   count = math.floor(count)
+  win = win == 0 and api.nvim_get_current_win() or win
   api.nvim_win_call(win, function()
     scroll_left(win, function(width)
       return count * width
     end)
   end)
-end
-
-local function scroll_right(get_width)
-  set_virtualedit()
-  local wininfo = fn.getwininfo(api.nvim_get_current_win())[1]
-  local width = wininfo.width - wininfo.textoff
-  local scroll_cel_count = get_width(width)
-  local view = fn.winsaveview()
-  view.leftcol = view.leftcol + scroll_cel_count
-  view.col = view.col + scroll_cel_count
-  fn.winrestview(view)
 end
 
 --- @param win integer
@@ -284,8 +391,9 @@ function M.page_right(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
   count = math.floor(count)
+  win = win == 0 and api.nvim_get_current_win() or win
   api.nvim_win_call(win, function()
-    scroll_right(function(width)
+    scroll_right(win, function(width)
       return count * width
     end)
   end)
@@ -298,18 +406,9 @@ function M.half_page_down(win, count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   api.nvim_win_call(win, function()
-    local wininfo = fn.getwininfo(api.nvim_get_current_win())[1]
-    local endline = fn.line("$")
-    if endline == wininfo.botline then
-      return
-    end
-    local line = fn.line(".")
-    local scroll_line_count = math.min(math.floor((count * wininfo.height) / 2), endline - line)
-    local view = fn.winsaveview()
-    view.topline = view.topline + scroll_line_count
-    view.lnum = view.lnum + scroll_line_count
-    view.col = view.curswant
-    fn.winrestview(view)
+    scroll_down(win, function(height)
+      return (count * height) / 2
+    end)
   end)
 end
 
@@ -320,16 +419,9 @@ function M.half_page_up(win, count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   api.nvim_win_call(win, function()
-    local wininfo = fn.getwininfo(api.nvim_get_current_win())[1]
-    if wininfo.topline == 1 then
-      return
-    end
-    local scroll_line_count = math.min(math.floor((count * wininfo.height) / 2), wininfo.topline - 1)
-    local view = fn.winsaveview()
-    view.topline = view.topline - scroll_line_count
-    view.lnum = view.lnum - scroll_line_count
-    view.col = view.curswant
-    fn.winrestview(view)
+    scroll_up(win, function(height)
+      return (count * height) / 2
+    end)
   end)
 end
 
@@ -341,7 +433,7 @@ function M.half_page_left(win, count)
   count = math.floor(count)
   api.nvim_win_call(win, function()
     scroll_left(win, function(width)
-      return math.floor((count * width) / 2)
+      return (count * width) / 2
     end)
   end)
 end
@@ -354,9 +446,18 @@ function M.half_page_right(win, count)
   count = math.floor(count)
   api.nvim_win_call(win, function()
     scroll_right(function(width)
-      return math.floor((count * width) / 2)
+      return (count * width) / 2
     end)
   end)
 end
 
 return M
+
+-- if is_none_virtualedit() then
+--   view.col = fn.virtcol2col(win, view.lnum, view.curswant + 1) - 1
+-- else
+--   local virtcol = fn.virtcol(".") --[[@as integer]]
+--   local col = fn.virtcol2col(win, view.lnum, virtcol)
+--   view.col = col - 1
+--   view.coladd = virtcol - fn.virtcol({ view.lnum, col })
+-- end

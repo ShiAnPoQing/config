@@ -13,7 +13,7 @@ match({expr}, {pat}, [{start}[, {count}]])			*vim.fn.match()*
 
 	  匹配机制：当给定 {count}，在找到匹配后，下一个匹配的搜索将从下一个字符开始
 	  示例 >vim
-	  	echo match("testing", "..", 0, 2) 
+	  	echo match("testing", "..", 0, 2)
 <	    结果为 1
 
 	2. {expr} 为 `table`
@@ -39,7 +39,7 @@ match({expr}, {pat}, [{start}[, {count}]])			*vim.fn.match()*
 matchlist({expr}, {pat}, [{start}[, {count}]])		    *vim.fn.matchlist()*
 	与 |vim.fn.match()| 相同，但返回一个 |List|
 	如果没有匹配返回一个空列表
-	
+
 	列表中的第一项是匹配的字符串
 	后续项是子匹配
 	当可选的子匹配未匹配时，使用空字符串
@@ -111,6 +111,61 @@ matchstrlist({list}, {pat} [, {dict}])			*vim.fn.matchstrlist()*
 
 	Return: ~
 	  (`table[]`)
+
+==============================================================================
+
+winsaveview()						*vim.fn.winsaveview()*
+      返回一个 |Dictionary|，包含恢复当前窗口视图所需的信息。
+      使用 |vim.fn.winrestview()| 来恢复使用
+
+      这不会保存折叠信息。使用 'foldenable' 临时关闭折叠，以便在移动时不会打开折叠
+
+      Return: ~
+	*vim.fn.winsaveview.ret* :
+	  • lnum	光标行号(1-based)
+	  • col		光标列(0-based)(字节偏移量)
+	  • coladd	用于 'virtualedit' 的光标列偏移量(1-based)
+	  • curswant	垂直移动的列(0-based)，
+			在 |$| 命令之后，它将是一个非常大的数字，等于 |v:maxcol|
+	  • topline	窗口中的第一行
+	  • topfill	填充行，仅在 diff 模式下
+	  • leftcol	显示的第一列；仅当 'wrap' 关闭时使用
+	  • skipcol	跳过的列
+
+      示例 >lua
+	local view = vim.fn.winsaveview()
+	local virtcol = vim.fn.virtcol(".")
+	local virtcol_col = vim.fn.virtcol2col(vim.api.nvim_get_current_win(), view.lnum, virtcol)
+	local col_virtcol = vim.fn.virtcol({ view.lnum, view.col + 1 })
+	local coladd = virtcol - col_virtcol
+	vim.print(view.coladd == coladd)
+<
+
+winrestview({dict})					*vim.fn.winrestview()*
+	使用 |vim.fn.winsaveview()| 返回的 |vim.fn.winsaveview.ret|，
+	来恢复当前窗口的视图
+
+	{dirt} 不必包含 |vim.fn.winsaveview.ret| 的所有值。
+	如果缺少某些值，则不会恢复这些设置
+	示例: >vim
+	  call winrestview({'curswant': 4})
+<
+	这只会将光标的 curswant 值（垂直移动时光标想要移动到的列）设置为第 5 列（是的，是 5），
+	而所有其他设置将保持不变。
+	如果您手动设置光标位置，这很有用
+
+	如果您更改了值，结果将不可预测。
+	如果窗口大小发生更改，结果将不会相同。
+
+	Parameters: ~
+	  • {dict}  (`vim.fn.winrestview.dict`)
+
+	Return: ~
+	  (any)
+
+virtcol({expr} [, {list} [, {winid}]])			      *vim.fn.virtcol()*
+	返回给定 {expr} 文件位置的虚拟(屏幕)列
+	即，该位置处字符结束前，该行部分所占用的屏幕单元格总数
 
 
 vim:tw=78:ts=8:noet:ft=help:norl:

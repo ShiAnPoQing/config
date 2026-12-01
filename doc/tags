@@ -151,9 +151,13 @@ my.win.cursor.motion	my.win.txt	/*my.win.cursor.motion*
 my.win.scroll	my.win.txt	/*my.win.scroll*
 my.win.scroll.down()	my.win.txt	/*my.win.scroll.down()*
 my.win.scroll.half_page_down()	my.win.txt	/*my.win.scroll.half_page_down()*
+my.win.scroll.half_page_left()	my.win.txt	/*my.win.scroll.half_page_left()*
+my.win.scroll.half_page_right()	my.win.txt	/*my.win.scroll.half_page_right()*
 my.win.scroll.half_page_up()	my.win.txt	/*my.win.scroll.half_page_up()*
 my.win.scroll.left()	my.win.txt	/*my.win.scroll.left()*
 my.win.scroll.page_down()	my.win.txt	/*my.win.scroll.page_down()*
+my.win.scroll.page_left()	my.win.txt	/*my.win.scroll.page_left()*
+my.win.scroll.page_right()	my.win.txt	/*my.win.scroll.page_right()*
 my.win.scroll.page_up()	my.win.txt	/*my.win.scroll.page_up()*
 my.win.scroll.right()	my.win.txt	/*my.win.scroll.right()*
 my.win.scroll.up()	my.win.txt	/*my.win.scroll.up()*
@@ -176,6 +180,9 @@ vim.fn.matchlist()	vim.fn.txt	/*vim.fn.matchlist()*
 vim.fn.matchstr()	vim.fn.txt	/*vim.fn.matchstr()*
 vim.fn.matchstrlist()	vim.fn.txt	/*vim.fn.matchstrlist()*
 vim.fn.txt	vim.fn.txt	/*vim.fn.txt*
+vim.fn.winrestview()	vim.fn.txt	/*vim.fn.winrestview()*
+vim.fn.winsaveview()	vim.fn.txt	/*vim.fn.winsaveview()*
+vim.fn.winsaveview.ret	vim.fn.txt	/*vim.fn.winsaveview.ret*
 vim.validate()	neovim.lua.txt	/*vim.validate()*
 virtual-line-break	line-break.txt	/*virtual-line-break*
 write-update-diff.txt	write-update-diff.txt	/*write-update-diff.txt*
