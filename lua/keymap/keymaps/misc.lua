@@ -478,6 +478,7 @@ return {
     },
     {
       function()
+        -- my.win.scroll.page_down(0, vim.v.count1)
         my.scroll.i_scroll_page_up()
       end,
       "i",
@@ -493,6 +494,7 @@ return {
     },
     {
       function()
+        -- my.win.scroll.page_down(0, vim.v.count1)
         my.scroll.i_scroll_page_down()
       end,
       "i",
