@@ -17,21 +17,6 @@ local M = {}
 local api = vim.api
 local fn = vim.fn
 
---- @return boolean
-local function is_none_virtualedit()
-  ---@diagnostic disable-next-line: param-type-mismatch
-  local virtualedit = vim.opt.virtualedit:get() --[[@as table<string>]]
-  if #virtualedit == 0 then
-    return true
-  end
-  for _, value in ipairs(virtualedit) do
-    if value == "none" or value == "NONE" then
-      return true
-    end
-  end
-  return false
-end
-
 --- @param win integer
 --- @param count integer
 function M.down(win, count)
@@ -123,51 +108,6 @@ function M.left(win, count)
   end)
 end
 
-local function get_row_start_vcol(win, start_row, start_vcol, height, target_row)
-  if height <= 1 then
-    return start_vcol
-  end
-
-  local prev = api.nvim_win_text_height(win, {
-    start_row = start_row,
-    start_vcol = start_vcol,
-    max_height = height - 1,
-  })
-
-  return prev.end_row == target_row and prev.end_vcol or 0
-end
-
-local function compute_view_col(win, view, old_view, cursor_vcol, cursor_text_height, cursor_pos)
-  local old_row_start =
-    get_row_start_vcol(win, old_view.topline - 1, old_view.skipcol, cursor_text_height, old_view.lnum - 1)
-  local new_row_start = get_row_start_vcol(win, view.topline - 1, view.skipcol, cursor_text_height, view.lnum - 1)
-
-  local function get_relative_virtcol()
-    local relative_vcol = cursor_vcol - 1 - old_row_start
-    return new_row_start + relative_vcol + 1
-  end
-
-  local virtcol
-  if old_row_start ~= 0 then
-    virtcol = get_relative_virtcol()
-  else
-    if new_row_start ~= 0 then
-      -- local relative_vcol = cursor_vcol - 1 - old_row_start
-      -- if relative_vcol > view.curswant then
-      --   vim.print("hao")
-      --   virtcol = math.min(new_row_start + relative_vcol, cursor_pos.end_vcol) + 1
-      -- else
-      --   virtcol = view.curswant + 1
-      -- end
-      virtcol = get_relative_virtcol()
-    else
-      virtcol = view.curswant + 1
-    end
-  end
-
-  return fn.virtcol2col(win, view.lnum, virtcol) - 1
-end
-
 local function scroll_down(win, get_height)
   local wininfo = fn.getwininfo(win)[1]
   local endline = fn.line("$")
@@ -179,44 +119,63 @@ local function scroll_down(win, get_height)
   local skipcol = view.skipcol
   local lnum = view.lnum
   local cursor_vcol = fn.virtcol(".")
-
-  --- [[topline, curline], endline]
   local total_text_height = api.nvim_win_text_height(win, {
     start_vcol = skipcol,
     start_row = topline - 1,
     end_row = endline - 1,
   }).all
-  -- --- [topline, curline]
   local cursor_text_height = api.nvim_win_text_height(win, {
     start_row = topline - 1,
     start_vcol = skipcol,
     end_row = lnum - 1,
     end_vcol = cursor_vcol --[[@as integer]],
   }).all
-  -- --- +1 because max_height includes the starting screen row.
-  local scroll_text_height = math.min(
-    math.floor(get_height(api.nvim_win_get_height(win))),
-    total_text_height - cursor_text_height
-  ) + 1
+  local scroll_text_height =
+    math.min(math.floor(get_height(api.nvim_win_get_height(win))), total_text_height - cursor_text_height)
   local top_pos = api.nvim_win_text_height(win, {
+    start_row = topline - 1,
+    start_vcol = skipcol,
+    max_height = scroll_text_height + 1,
+  })
+  local new_topline = top_pos.end_row + 1
+  local top_prev_pos = api.nvim_win_text_height(win, {
     start_row = topline - 1,
     start_vcol = skipcol,
     max_height = scroll_text_height,
   })
-  view.topline = top_pos.end_row + 1
-  view.skipcol = top_pos.end_vcol
+  local new_skipcol = top_prev_pos.end_row == new_topline - 1 and top_prev_pos.end_vcol or 0
   local cursor_pos = api.nvim_win_text_height(win, {
-    start_row = view.topline - 1,
-    start_vcol = view.skipcol,
+    start_row = new_topline - 1,
+    start_vcol = new_skipcol,
     max_height = cursor_text_height,
   })
-  view.lnum = cursor_pos.end_row + 1
-  view.col = compute_view_col(win, view, {
-    topline = topline,
-    skipcol = skipcol,
-    lnum = lnum,
-  }, cursor_vcol, cursor_text_height, cursor_pos)
-  view.coladd = 0
+  local new_lnum = cursor_pos.end_row + 1
+  vim.cmd("normal! " .. new_lnum .. "G")
+  local new_cursor_text_height
+  local new_virtcol = fn.virtcol(".") --[[@as integer]]
+  if new_topline == new_lnum and new_virtcol < new_skipcol then
+    new_cursor_text_height = -api.nvim_win_text_height(win, {
+      start_row = new_topline - 1,
+      start_vcol = new_virtcol - 1,
+      end_row = new_lnum - 1,
+      end_vcol = new_skipcol,
+    }).all + 1
+  else
+    new_cursor_text_height = api.nvim_win_text_height(win, {
+      start_row = new_topline - 1,
+      start_vcol = new_skipcol,
+      end_row = new_lnum - 1,
+      end_vcol = new_virtcol,
+    }).all
+  end
+  if new_cursor_text_height < cursor_text_height then
+    vim.cmd("normal! " .. (cursor_text_height - new_cursor_text_height) .. "gj")
+  elseif new_cursor_text_height > cursor_text_height then
+    vim.cmd("normal! " .. (new_cursor_text_height - cursor_text_height) .. "gk")
+  end
+  view = fn.winsaveview()
+  view.topline = new_topline
+  view.skipcol = new_skipcol
   fn.winrestview(view)
 end
 
@@ -225,43 +184,72 @@ local function scroll_up(win, get_height)
   if view.topline == 1 then
     return
   end
+  local cursor_vcol = fn.virtcol(".")
   local topline = view.topline
   local skipcol = view.skipcol
-  local cursor_vcol = fn.virtcol(".")
   local lnum = view.lnum
   --- [[1, topline]]
   local total_text_height = api.nvim_win_text_height(win, {
     start_row = 0,
     end_row = topline - 1,
-    end_vcol = 0,
+    end_vcol = skipcol,
   }).all
-  --- [topline, curline]
+  -- --- [topline, curline]
   local cursor_text_height = api.nvim_win_text_height(win, {
     start_row = topline - 1,
     start_vcol = skipcol,
     end_row = lnum - 1,
-    end_vcol = fn.virtcol(".") --[[@as integer]],
+    end_vcol = cursor_vcol --[[@as integer]],
   }).all
-  local scroll_text_height = math.min(math.floor(get_height(api.nvim_win_get_height(win))), total_text_height - 1)
-  local target_text_height = total_text_height - scroll_text_height + 1
+  local scroll_text_height = math.min(math.floor(get_height(api.nvim_win_get_height(win))), total_text_height)
+  local target_text_height = total_text_height - scroll_text_height
   local top = api.nvim_win_text_height(win, {
     start_row = 0,
-    max_height = target_text_height,
+    max_height = target_text_height + 1,
   })
-  view.topline = top.end_row + 1
-  view.skipcol = top.end_vcol
+  local new_topline = top.end_row + 1
+  local new_skipcol
+  if target_text_height == 0 then
+    new_skipcol = 0
+  else
+    local top_prev_pos = api.nvim_win_text_height(win, {
+      start_row = 0,
+      max_height = target_text_height,
+    })
+    new_skipcol = top_prev_pos.end_row == new_topline - 1 and top_prev_pos.end_vcol or 0
+  end
   local cursor_pos = api.nvim_win_text_height(win, {
-    start_row = view.topline - 1,
-    start_vcol = view.skipcol,
+    start_row = new_topline - 1,
+    start_vcol = new_skipcol,
     max_height = cursor_text_height,
   })
-  view.lnum = cursor_pos.end_row + 1
-  view.col = compute_view_col(win, view, {
-    topline = topline,
-    skipcol = skipcol,
-    lnum = lnum,
-  }, cursor_vcol, cursor_text_height, cursor_pos)
-  view.coladd = 0
+  local new_lnum = cursor_pos.end_row + 1
+  vim.cmd("normal! " .. new_lnum .. "G")
+  local new_cursor_text_height
+  local new_virtcol = fn.virtcol(".") --[[@as integer]]
+  if new_topline == new_lnum and new_virtcol < new_skipcol then
+    new_cursor_text_height = -api.nvim_win_text_height(win, {
+      start_row = new_topline - 1,
+      start_vcol = new_virtcol - 1,
+      end_row = new_lnum - 1,
+      end_vcol = new_skipcol,
+    }).all + 1
+  else
+    new_cursor_text_height = api.nvim_win_text_height(win, {
+      start_row = new_topline - 1,
+      start_vcol = new_skipcol,
+      end_row = new_lnum - 1,
+      end_vcol = new_virtcol,
+    }).all
+  end
+  if new_cursor_text_height < cursor_text_height then
+    vim.cmd("normal! " .. (cursor_text_height - new_cursor_text_height) .. "gj")
+  elseif new_cursor_text_height > cursor_text_height then
+    vim.cmd("normal! " .. (new_cursor_text_height - cursor_text_height) .. "gk")
+  end
+  view = fn.winsaveview()
+  view.topline = new_topline
+  view.skipcol = new_skipcol
   fn.winrestview(view)
 end
 
