@@ -156,6 +156,9 @@ function M.left(win, count)
   end)
 end
 
+--- @param win integer
+--- @param text_height integer
+--- @return integer, integer
 local function scroll_up_compute_topline(win, text_height)
   local topline_pos = api.nvim_win_text_height(win, {
     start_row = 0,
@@ -175,6 +178,11 @@ local function scroll_up_compute_topline(win, text_height)
   return topline, skipcol
 end
 
+--- @param win integer
+--- @param old_topline integer
+--- @param old_skipcol integer
+--- @param text_height integer
+--- @return integer, integer
 local function scroll_down_compute_topline(win, old_topline, old_skipcol, text_height)
   local topline_pos = api.nvim_win_text_height(win, {
     start_row = old_topline - 1,
@@ -191,30 +199,38 @@ local function scroll_down_compute_topline(win, old_topline, old_skipcol, text_h
   return topline, skipcol
 end
 
-local function update_cursor(win, new_cursor_pos, new_topline, new_skipcol, topline_to_curline_text_height)
-  local new_lnum = new_cursor_pos.end_row + 1
+--- @param win integer
+--- @param new_topline integer
+--- @param new_skipcol integer
+--- @param topline_to_curline_text_height integer
+local function update_cursor(win, new_topline, new_skipcol, topline_to_curline_text_height)
+  local new_lnum = api.nvim_win_text_height(win, {
+    start_row = new_topline - 1,
+    start_vcol = new_skipcol,
+    max_height = topline_to_curline_text_height,
+  }).end_row + 1
   vim.cmd("normal! " .. new_lnum .. "G")
-  local new_cursor_text_height
+  local new_topline_to_curline_text_height
   local new_virtcol = fn.virtcol(".") --[[@as integer]]
   if new_topline == new_lnum and new_virtcol < new_skipcol then
-    new_cursor_text_height = -api.nvim_win_text_height(win, {
+    new_topline_to_curline_text_height = -api.nvim_win_text_height(win, {
       start_row = new_topline - 1,
       start_vcol = new_virtcol - 1,
       end_row = new_lnum - 1,
       end_vcol = new_skipcol,
     }).all + 1
   else
-    new_cursor_text_height = api.nvim_win_text_height(win, {
+    new_topline_to_curline_text_height = api.nvim_win_text_height(win, {
       start_row = new_topline - 1,
       start_vcol = new_skipcol,
       end_row = new_lnum - 1,
       end_vcol = new_virtcol,
     }).all
   end
-  if new_cursor_text_height < topline_to_curline_text_height then
-    vim.cmd("normal! " .. (topline_to_curline_text_height - new_cursor_text_height) .. "gj")
-  elseif new_cursor_text_height > topline_to_curline_text_height then
-    vim.cmd("normal! " .. (new_cursor_text_height - topline_to_curline_text_height) .. "gk")
+  if new_topline_to_curline_text_height < topline_to_curline_text_height then
+    vim.cmd("normal! " .. (topline_to_curline_text_height - new_topline_to_curline_text_height) .. "gj")
+  elseif new_topline_to_curline_text_height > topline_to_curline_text_height then
+    vim.cmd("normal! " .. (new_topline_to_curline_text_height - topline_to_curline_text_height) .. "gk")
   end
 end
 
@@ -228,11 +244,16 @@ local function scroll_down(win, get_height)
     return
   end
 
+  local mode = vim.api.nvim_get_mode().mode
+  -- if mode == "i" then
+  --   return
+  -- end
+
   local view = fn.winsaveview()
   local old_topline = view.topline
   local old_skipcol = view.skipcol
   local old_lnum = view.lnum
-  local old_cursor_vcol = fn.virtcol(".")
+  local old_cursor_vcol = fn.virtcol(".") --[[@as integer]]
 
   local topline_to_endline_text_height = api.nvim_win_text_height(win, {
     start_vcol = old_skipcol,
@@ -243,19 +264,14 @@ local function scroll_down(win, get_height)
     start_row = old_topline - 1,
     start_vcol = old_skipcol,
     end_row = old_lnum - 1,
-    end_vcol = old_cursor_vcol --[[@as integer]],
+    end_vcol = old_cursor_vcol,
   }).all
   local scroll_text_height = math.min(
     math.floor(get_height(api.nvim_win_get_height(win))),
     topline_to_endline_text_height - topline_to_curline_text_height
   )
   local new_topline, new_skipcol = scroll_down_compute_topline(win, old_topline, old_skipcol, scroll_text_height)
-  local new_cursor_pos = api.nvim_win_text_height(win, {
-    start_row = new_topline - 1,
-    start_vcol = new_skipcol,
-    max_height = topline_to_curline_text_height,
-  })
-  update_cursor(win, new_cursor_pos, new_topline, new_skipcol, topline_to_curline_text_height)
+  update_cursor(win, new_topline, new_skipcol, topline_to_curline_text_height)
   view = fn.winsaveview()
   view.topline = new_topline
   view.skipcol = new_skipcol
@@ -289,12 +305,7 @@ local function scroll_up(win, get_height)
     math.min(math.floor(get_height(api.nvim_win_get_height(win))), firstline_to_topline_text_height)
   local target_text_height = firstline_to_topline_text_height - scroll_text_height
   local new_topline, new_skipcol = scroll_up_compute_topline(win, target_text_height)
-  local new_cursor_pos = api.nvim_win_text_height(win, {
-    start_row = new_topline - 1,
-    start_vcol = new_skipcol,
-    max_height = topline_to_curline_text_height,
-  })
-  update_cursor(win, new_cursor_pos, new_topline, new_skipcol, topline_to_curline_text_height)
+  update_cursor(win, new_topline, new_skipcol, topline_to_curline_text_height)
   view = fn.winsaveview()
   view.topline = new_topline
   view.skipcol = new_skipcol
@@ -303,6 +314,7 @@ end
 
 local old_virtualedit
 
+--- @return integer
 local function create_scroll_augroup()
   return api.nvim_create_augroup("my.win.scroll", { clear = true })
 end

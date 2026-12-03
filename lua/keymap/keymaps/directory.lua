@@ -14,19 +14,19 @@
 -- lmap / lnoremap  |    -   |   @    |    @    |   -    |   -    |    -     |    -     |    @     |
 ---------------------------------------------------------------------------------------------------+
 return {
-  ["<leader>cd"] = { "<cmd>" .. my.command.constants.Cd .. "<CR>", "n", desc = "Change directory to file(Global)" },
+  ["<leader>cd"] = { "<cmd>Cd<CR>", "n", desc = "Change directory to file(Global)" },
   ["<leader>tcd"] = {
-    "<cmd>" .. my.command.constants.Tcd .. "<CR>",
+    "<cmd>Tcd<CR>",
     "n",
     desc = "Change directory to file(Current Tabpage)",
   },
   ["<leader>lcd"] = {
-    "<cmd>" .. my.command.constants.Lcd .. "<CR>",
+    "<cmd>Lcd<CR>",
     "n",
     desc = "Change directory to file(Current Window)",
   },
   ["<leader>bcd"] = {
-    "<cmd>" .. my.command.constants.Bcd .. "<CR>",
+    "<cmd>Bcd<CR>",
     "n",
     desc = "Change directory to file(Current Buffer)",
   },

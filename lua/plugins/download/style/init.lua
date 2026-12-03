@@ -102,7 +102,6 @@ return {
           end
           local BlinkCmpMenu = vim.api.nvim_get_hl(0, { name = "BlinkCmpMenu", link = false })
           vim.api.nvim_set_hl(0, "BlinkCmpMenuBackground", { fg = BlinkCmpMenu.bg, bg = BlinkCmpMenu.bg })
-
           -- local normal_hl = vim.api.nvim_get_hl(0, {
           --   name = "Normal",
           -- })
@@ -127,10 +126,10 @@ return {
           -- vim.api.nvim_set_hl(0, "Normal", { bg = "NONE", fg = colors.names.fg})
         end,
       })
-      -- require("paradox.utils").set_surface_hsl(100, 30)
+      require("paradox.utils").set_surface_hsl(230, 30)
       -- require("paradox.utils").set_surface_hsl(40, 15)
       -- require("paradox.utils").set_surface_hsl(230, 10)
-      require("paradox.utils").set_hue_hsl(230, 80)
+      -- require("paradox.utils").set_hue_hsl(230, 80)
       -- require("paradox.utils").set_surface_hsl(200, 10)
       -- require("paradox.utils").offset_hue_hsl(30, 20)
       local time = tonumber(os.date("%H"))

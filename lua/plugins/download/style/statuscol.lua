@@ -34,7 +34,7 @@ return {
         if level > prev_line_level then
           fold_start_icon = level == 1 and "┌" or "┬"
         elseif level <= prev_line_level then
-          fold_start_icon = "┝"
+          fold_start_icon = "├"
         end
       end
 

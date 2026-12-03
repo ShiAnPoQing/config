@@ -16,7 +16,7 @@ local function get_filetype_completion()
 end
 
 --- bd 命令的增强版本，支持按文件类型删除缓冲区
-my.command.define("FILETYPE_BDELETE", "Fbd", function(ev)
+my.command.create("Fbd", function(ev)
   local filetypes = ev.fargs
   local buffer_list = vim.api.nvim_list_bufs()
   local deleted_message
@@ -41,7 +41,7 @@ end, {
 })
 
 --- bd 命令的增强版本，支持按文件名模式删除缓冲区
-my.command.define("GLOB_BDELETE", "Gbd", function(ev)
+my.command.create("Gbd", function(ev)
   local buffer_list = vim.api.nvim_list_bufs()
   local lpegs = {}
   local deleted_message
@@ -71,7 +71,7 @@ end, {
 })
 
 -- bd 命令的增强版本，支持按文件名正则表达式删除缓冲区
-my.command.define("REGEX_BDELETE", "Rbd", function(ev)
+my.command.create("Rbd", function(ev)
   local buffer_list = vim.api.nvim_list_bufs()
   local deleted_message
   --- @type vim.regex[]
@@ -99,7 +99,7 @@ end, {
   bang = true,
 })
 
-my.command.define("FILETYPE_BNEXT", "Fbn", function(ev)
+my.command.create("Fbn", function(ev)
   local filetype = ev.args
   local count = ev.count
   local buffer_list = vim.api.nvim_list_bufs()
@@ -131,7 +131,7 @@ end, {
   complete = get_filetype_completion,
 })
 
-my.command.define("FILETYPE_BPREVIOUS", "Fbp", function(ev)
+my.command.create("Fbp", function(ev)
   local filetype = ev.args
   local count = ev.count
   local buffer_list = vim.api.nvim_list_bufs()
@@ -167,7 +167,7 @@ end, {
 --- :Fls
 --- :Fls {filetype1} {filetype2} ...
 
-my.command.define("FILETYPE_LS", "Fls", function(ev)
+my.command.create("Fls", function(ev)
   local bang = ev.bang
   local cmd = "ls" .. (bang and "!" or "")
 
@@ -210,7 +210,7 @@ end, {
   complete = get_filetype_completion,
 })
 
-my.command.define("REGEX_LS", "Rls", function(ev)
+my.command.create("Rls", function(ev)
   local bang = ev.bang
   local cmd = "ls" .. (bang and "!" or "")
   --- @type vim.regex[]
@@ -264,7 +264,7 @@ end, {
   bang = true,
 })
 
-my.command.define("GLOB_LS", "Gls", function(ev)
+my.command.create("Gls", function(ev)
   local bang = ev.bang
   local cmd = "ls" .. (bang and "!" or "")
   local lpegs = {}

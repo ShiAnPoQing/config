@@ -2,6 +2,8 @@
 --- @class my.b: vim.var_accessor
 --- @class my.w: vim.var_accessor
 --- @class my.t: vim.var_accessor
+--- @class my.v
+--- @field in_global_cmd true|nil
 
 --- @class my
 --- @field [-1] my
@@ -17,10 +19,12 @@
 --- @field motion my.motion
 --- @field edit my.edit
 --- @field util my.util
---- @field option my.option
+--- @field private option my.option
+--- @field private var my.var
 --- @field atom my.atom
 --- @field lsp my.lsp
 --- @field g my.g
+--- @field v my.v
 --- @field b my.b
 --- @field w my.w
 --- @field t my.t
@@ -43,6 +47,7 @@ _G.my = _G.my
       end,
     }),
   }
+
 my._submodules = {
   command = true,
   keymap = true,
@@ -51,6 +56,7 @@ my._submodules = {
   multicursor = true,
   operator = true,
   option = true,
+  var = true,
   util = true,
   env = true,
   scroll = true,
@@ -141,30 +147,7 @@ setmetatable(my, {
 })
 
 do
-  --- @param scope string
-  --- @param handle? false|integer
-  --- @param opts { setvar: fun(scope: string, handle:any, k: any, v: any): any; getvar: fun(scope: string, handle:any, k: any): any }
-  --- @return vim.var_accessor
-  local function make_dict_accessor(scope, handle, opts)
-    vim.validate("scope", scope, "string")
-    local mt = {}
-    --- @param k string
-    --- @param v any
-    function mt.__newindex(_, k, v)
-      return opts.setvar(scope, handle, k, v)
-    end
-
-    --- @param k string|integer
-    function mt.__index(_, k)
-      if handle == nil and type(k) == "number" then
-        return make_dict_accessor(scope, k, opts)
-      end
-      return opts.getvar(scope, handle, k)
-    end
-    return setmetatable({}, mt)
-  end
-
-  local opts = {
+  local var_accessor = {
     setvar = function(scope, handle, k, v)
       if handle then
         local vars = vim[scope][handle].my or {}
@@ -192,12 +175,16 @@ do
     end,
   }
 
-  my.g = make_dict_accessor("g", false, opts)
-  my.b = make_dict_accessor("b", nil, opts)
-  my.w = make_dict_accessor("w", nil, opts)
-  my.t = make_dict_accessor("t", nil, opts)
+  local predefined_var_accessor = {
+    setvar = function(_, _, k, v)
+      return my.var.set(k, v, true)
+    end,
+    getvar = function(_, _, k)
+      return my.var.get(k)
+    end,
+  }
 
-  local _opts = {
+  local option_accessor = {
     setvar = function(scope, handle, k, v)
       return my.option.set(scope, handle, k, v)
     end,
@@ -205,9 +192,72 @@ do
       return my.option.get(scope, handle, k)
     end,
   }
-  my.go = make_dict_accessor("g", false, _opts)
-  my.bo = make_dict_accessor("b", nil, _opts)
-  my.wo = make_dict_accessor("w", nil, _opts)
+
+  local scopes = {
+    ["go"] = option_accessor,
+    ["bo"] = option_accessor,
+    ["wo"] = option_accessor,
+    ["g"] = var_accessor,
+    ["b"] = var_accessor,
+    ["w"] = var_accessor,
+    ["t"] = var_accessor,
+    ["v"] = predefined_var_accessor,
+  }
+
+  --- @param scope string
+  --- @param handle any
+  --- @param k any
+  --- @param v any
+  --- @return boolean|nil
+  function my._setvar(scope, handle, k, v)
+    if not scopes[scope] then
+      return false
+    end
+    return scopes[scope].setvar(scope, handle, k, v)
+  end
+
+  --- @param scope string
+  --- @param handle? false|integer
+  --- @param k any
+  --- @return any
+  function my._getvar(scope, handle, k)
+    if not scopes[scope] then
+      return
+    end
+    return scopes[scope].getvar(scope, handle, k)
+  end
+
+  --- @param scope string
+  --- @param handle? false|integer
+  --- @return vim.var_accessor
+  local function make_dict_accessor(scope, handle)
+    vim.validate("scope", scope, "string")
+    local mt = {}
+    --- @param k string
+    --- @param v any
+    function mt.__newindex(_, k, v)
+      return my._setvar(scope, handle, k, v)
+    end
+
+    --- @param k string|integer
+    function mt.__index(_, k)
+      if handle == nil and type(k) == "number" then
+        return make_dict_accessor(scope, k)
+      end
+      return my._getvar(scope, handle, k)
+    end
+    return setmetatable({}, mt)
+  end
+
+  my.g = make_dict_accessor("g", false)
+  my.b = make_dict_accessor("b", nil)
+  my.w = make_dict_accessor("w", nil)
+  my.t = make_dict_accessor("t", nil)
+
+  my.go = make_dict_accessor("g", false)
+  my.bo = make_dict_accessor("b", nil)
+  my.wo = make_dict_accessor("w", nil)
+  my.v = make_dict_accessor("v", false)
 end
 
 do

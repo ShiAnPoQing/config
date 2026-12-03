@@ -1,4 +1,4 @@
---- @class my.option
+--- @class (private) my.option
 local M = vim._defer_require("my.option", {})
 
 local option_specs = {

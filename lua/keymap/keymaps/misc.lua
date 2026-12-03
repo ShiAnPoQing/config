@@ -55,13 +55,13 @@ return {
     { "i", "s" },
     desc = "Input command",
   },
-  [":"] = {
-    function()
-      my.input_command()
-    end,
-    "x",
-    desc = "Input command",
-  },
+  -- [":"] = {
+  --   function()
+  --     my.input_command()
+  --   end,
+  --   "x",
+  --   desc = "Input command",
+  -- },
   ["0<esc>"] = {
     function()
       local actions = {}
@@ -420,7 +420,8 @@ return {
     "n",
     desc = "Clear registers",
   },
-  --- scroll
+
+  --- Scroll
   ["<C-k>"] = {
     function()
       my.win.scroll.down(0, vim.v.count1)
@@ -478,8 +479,7 @@ return {
     },
     {
       function()
-        -- my.win.scroll.page_down(0, vim.v.count1)
-        my.scroll.i_scroll_page_up()
+        my.win.scroll.page_up(0, 1)
       end,
       "i",
     },
@@ -494,8 +494,7 @@ return {
     },
     {
       function()
-        -- my.win.scroll.page_down(0, vim.v.count1)
-        my.scroll.i_scroll_page_down()
+        my.win.scroll.page_down(0, 1)
       end,
       "i",
     },

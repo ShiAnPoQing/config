@@ -1,6 +1,6 @@
 --- new tab help
 
-my.command.define("TAB_HELP", "Thelp", function(ev)
+my.command.create("Thelp", function(ev)
   vim.cmd("tab help" .. (ev.bang and "! " or " ") .. ev.args)
 end, {
   nargs = "?",
@@ -9,7 +9,7 @@ end, {
   bar = true,
 })
 
-my.command.define("TAB_H", "Th", function(ev)
+my.command.create("Th", function(ev)
   vim.cmd("tab help" .. (ev.bang and "! " or " ") .. ev.args)
 end, {
   nargs = "?",
@@ -19,7 +19,7 @@ end, {
 })
 
 --- vertical help
-my.command.define("VERTICAL_HELP", "Vhelp", function(ev)
+my.command.create("Vhelp", function(ev)
   vim.cmd("vert help" .. (ev.bang and "! " or " ") .. ev.args)
 end, {
   nargs = "?",
@@ -28,7 +28,7 @@ end, {
   bar = true,
 })
 
-my.command.define("VERTICAL_H", "Vh", function(ev)
+my.command.create("Vh", function(ev)
   vim.cmd("vert help" .. (ev.bang and "! " or " ") .. ev.args)
 end, {
   nargs = "?",
@@ -36,7 +36,6 @@ end, {
   bang = true,
   bar = true,
 })
-
 
 --- @param ev vim.api.keyset.create_user_command.command_args
 local cwindow_help_cmd = function(ev)
@@ -64,5 +63,5 @@ local cwindow_help_cmd_opts = {
   bar = true,
 }
 
-my.command.define("HELP", "Help", cwindow_help_cmd, cwindow_help_cmd_opts)
-my.command.define("H", "H", cwindow_help_cmd, cwindow_help_cmd_opts)
+my.command.create("Help", cwindow_help_cmd, cwindow_help_cmd_opts)
+my.command.create("H", cwindow_help_cmd, cwindow_help_cmd_opts)

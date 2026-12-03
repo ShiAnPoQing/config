@@ -1,21 +1,45 @@
 --- @class my._win.cursor.motion
+--- @field NORMAL my._win.cursor.motion.NORMAL
+--- @field ["n"] my._win.cursor.motion.NORMAL
+--- @field VISUAL my._win.cursor.motion.VISUAL
+--- @field ["x"] my._win.cursor.motion.VISUAL
 --- @field INSERT my._win.cursor.motion.INSERT
---- @field ["i"] my.win.cursor.motion.INSERT
+--- @field ["i"] my._win.cursor.motion.INSERT
 --- @field COMMAND my.win.cursor.motion.COMMAND
 --- @field ['c'] my.win.cursor.motion.COMMAND
+--- @field SELECT my._win.cursor.motion.SELECT
+--- @field ['s'] my._win.cursor.motion.SELECT
 
 --- @class my.win.cursor.motion
+--- @field NORMAL my.win.cursor.motion.NORMAL
+--- @field ["n"] my.win.cursor.motion.NORMAL
+--- @field VISUAL my.win.cursor.motion.VISUAL
+--- @field ["x"] my.win.cursor.motion.VISUAL
 --- @field INSERT my.win.cursor.motion.INSERT
 --- @field ["i"] my.win.cursor.motion.INSERT
 --- @field COMMAND my.win.cursor.motion.COMMAND
 --- @field ['c'] my.win.cursor.motion.COMMAND
+--- @field SELECT my.win.cursor.motion.SELECT
 local M = my.module.defer_require("my.win.cursor.motion", {
+  ["NORMAL"] = {
+    scope = true,
+  },
+  ["n"] = "NORMAL",
+  ["VISUAL"] = {
+    scope = true,
+  },
+  ["x"] = "VISUAL",
   ["INSERT"] = {
     scope = true,
   },
   ["i"] = "INSERT",
+  ["SELECT"] = {
+    scope = true,
+  },
+  ["s"] = "SELECT",
   ["COMMAND"] = true,
   ["c"] = "COMMAND",
+  _shared = true,
 })
 
 local function get_mode_api(name)

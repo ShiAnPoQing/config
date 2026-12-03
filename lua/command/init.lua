@@ -176,7 +176,7 @@
 --   end,
 -- })
 
-my.command.define("Put", "Put", function(args)
+my.command.create("Put", function(args)
   local result = vim.api.nvim_exec2(args.args, { output = true })
   vim.api.nvim_put(vim.split(result.output, "\n", { plain = true }), "l", args.bang and true or false, false)
 end, {
@@ -185,28 +185,31 @@ end, {
   complete = "command",
 })
 
-my.command.define("Bcd", "Bcd", function()
+my.command.create("Bcd", function()
   local path = vim.fn.expand("%:p:h")
   if path ~= nil and vim.uv.fs_stat(path) then
     vim.cmd.bcd(path)
     vim.api.nvim_echo({ { "cwd: " .. vim.fn.getcwd(), "Normal" } }, true, {})
   end
 end)
-my.command.define("Cd", "Cd", function()
+
+my.command.create("Cd", function()
   local path = vim.fn.expand("%:p:h")
   if path ~= nil and vim.uv.fs_stat(path) then
     vim.cmd.cd(path)
     vim.api.nvim_echo({ { "cwd: " .. vim.fn.getcwd(), "Normal" } }, true, {})
   end
 end)
-my.command.define("Tcd", "Tcd", function()
+
+my.command.create("Tcd", function()
   local path = vim.fn.expand("%:p:h")
   if path ~= nil and vim.uv.fs_stat(path) then
     vim.cmd.tcd(path)
     vim.api.nvim_echo({ { "cwd: " .. vim.fn.getcwd(), "Normal" } }, true, {})
   end
 end)
-my.command.define("Lcd", "Lcd", function()
+
+my.command.create("Lcd", function()
   local path = vim.fn.expand("%:p:h")
   if path ~= nil and vim.uv.fs_stat(path) then
     vim.cmd.lcd(path)
@@ -216,3 +219,49 @@ end)
 
 require("command.commands.buffer")
 require("command.commands.help")
+
+vim.keymap.set("n", "<Plug>(InsertCascading)", "<Cmd>lua _insert_cmd_cascading()<CR>")
+
+local insert_text
+local cascade_count = 0
+
+_G._insert_cmd_cascading = function()
+  cascade_count = cascade_count + 1
+  local current_cascade_count = cascade_count
+  local cursor = vim.api.nvim_win_get_cursor(0)
+  vim.api.nvim_buf_set_lines(0, cursor[1], cursor[1], false, { insert_text })
+  vim.schedule(function()
+    if cascade_count ~= current_cascade_count then
+      return
+    end
+    insert_text = nil
+    my.multicursor.clear(0, 0, -1)
+  end)
+end
+
+vim.api.nvim_create_user_command("Insert", function()
+  if my.v.in_global_cmd then
+    vim.cmd("normal! Q")
+    local group = vim.api.nvim_create_augroup("my.insert_cmd", { clear = true })
+    vim.api.nvim_create_autocmd("CmdAtom", {
+      group = group,
+      callback = function()
+        vim.ui.input({ prompt = ">" }, function(input)
+          if not input or input == "" then
+            my.multicursor.clear(0, 0, -1)
+            return
+          end
+          insert_text = input
+          vim.api.nvim_feedkeys(vim.keycode("<Plug>(InsertCascading)"), "nt", false)
+        end)
+        return true
+      end,
+    })
+  end
+end, {})
+
+my.command.proxy.create("global", function(cmd_info)
+  my.var.set("in_global_cmd", true)
+  vim.api.nvim_cmd(cmd_info)
+  my.var.set("in_global_cmd", nil)
+end)

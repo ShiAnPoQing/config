@@ -237,7 +237,6 @@ function M.setup()
   --       --
   --       --   vim.lsp.buf_request(0, "callHierarchy/incomingCalls", { item = item }, function(err2, result2, ctx2, _)
   --       --     if err2 then
-  --       --       vim.notify("incomingCalls error: " .. err2.message, vim.log.levels.ERROR)
   --       --       return
   --       --     end
   --       --     vim.print(result2)
