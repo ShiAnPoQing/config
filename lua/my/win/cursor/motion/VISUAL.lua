@@ -3,6 +3,6 @@
 --- @class my.win.cursor.motion.VISUAL
 local M = {}
 
-function M.backward_paragraph_end() end
+function M.paragraph_end() end
 
 return M

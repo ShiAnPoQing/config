@@ -1,3 +1,5 @@
+vim.keymap.set("n", "<Plug>(ssss)", "<cmd>lua my.win.cursor.motion.INSERT.WORD_end(0, 1)<cr>")
+
 return {
   ["<M-j>"] = { "<down>", "i", desc = "[motion]: <down>" },
   ["<M-k>"] = { "<up>", "i", desc = "[motion]: <up>" },
@@ -61,7 +63,7 @@ return {
   ["<M-o>"] = {
     -- "<Esc>ea",
     function()
-      my.win.cursor.motion.INSERT.forward_word_end(0)
+      my.win.cursor.motion.INSERT.word_end(0, 1)
     end,
     "i",
     desc = "[motion]: forward word end",
@@ -69,7 +71,7 @@ return {
   ["<M-space><M-i>"] = {
     function()
       -- "<Esc>gea",
-      my.win.cursor.motion.INSERT.backward_word_end(0)
+      my.win.cursor.motion.INSERT.word_end(0, -1)
     end,
     "i",
     desc = "[motion]: backward word end",
@@ -82,15 +84,14 @@ return {
   ["<M-S-i>"] = {
     -- "<Esc>Bi",
     function()
-      my.win.cursor.motion.INSERT.backward_WORD_start(0)
+      my.win.cursor.motion.INSERT.WORD_start(0, -1)
     end,
     "i",
     desc = "[motion]: backward WORD start",
   },
   ["<M-S-o>"] = {
-    -- "<Esc>Ea",
     function()
-      my.win.cursor.motion.INSERT.forward_WORD_end(0)
+      my.win.cursor.motion.INSERT.WORD_end(0, 1)
     end,
     "i",
     desc = "[motion]: forward WORD end",
@@ -98,7 +99,7 @@ return {
   ["<M-space><M-S-i>"] = {
     function()
       -- "<Esc>gEa",
-      my.win.cursor.motion.INSERT.backward_WORD_end(0)
+      my.win.cursor.motion.INSERT.WORD_end(0, -1)
     end,
     "i",
     desc = "[motion]: backward WORD end",
@@ -106,7 +107,7 @@ return {
   ["<M-S-space><M-S-i>"] = {
     function()
       -- "<Esc>gEa",
-      my.win.cursor.motion.INSERT.backward_WORD_end(0)
+      my.win.cursor.motion.INSERT.WORD_end(0, -1)
     end,
     "i",
     desc = "[motion]: backward WORD end",

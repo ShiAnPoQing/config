@@ -9,17 +9,17 @@ return {
   ["<M-S-l>"] = { "<right><right><right>", "c" },
   ["<M-space><M-h>"] = {
     function()
-      my.win.cursor.motion.COMMAND.line_first_non_blank_character()
+      my.win.cursor.motion.COMMAND.non_blank_line_start()
     end,
     "c",
-    desc = "[motion]: first non-blank character",
+    desc = "[motion]: non-blank line start",
   },
   ["<M-space><M-l>"] = {
     function()
-      my.win.cursor.motion.COMMAND.line_last_non_blank_character()
+      my.win.cursor.motion.COMMAND.non_blank_line_end()
     end,
     "c",
-    desc = "[motion]: last non-blank character",
+    desc = "[motion]: non-blank line end",
   },
   ["<M-space><M-space><M-l>"] = {
     "<End>",
@@ -33,70 +33,70 @@ return {
   },
   ["<M-i>"] = {
     function()
-      my.win.cursor.motion.COMMAND.backward_word_start()
+      my.win.cursor.motion.COMMAND.word_start(-1)
     end,
     "c",
     desc = "[motion]: backward word start",
   },
   ["<M-o>"] = {
     function()
-      my.win.cursor.motion.COMMAND.forward_word_end()
+      my.win.cursor.motion.COMMAND.word_end(1)
     end,
     "c",
     desc = "[motion]: forward word end",
   },
   ["<M-space><M-i>"] = {
     function()
-      my.win.cursor.motion.COMMAND.backward_word_end()
+      my.win.cursor.motion.COMMAND.word_end(-1)
     end,
     "c",
     desc = "[motion]: backward word end",
   },
   ["<M-space><M-o>"] = {
     function()
-      my.win.cursor.motion.COMMAND.forward_word_start()
+      my.win.cursor.motion.COMMAND.word_start(1)
     end,
     "c",
     desc = "[motion]: forward word start",
   },
   ["<M-S-i>"] = {
     function()
-      my.win.cursor.motion.COMMAND.backward_WORD_start()
+      my.win.cursor.motion.COMMAND.WORD_start(-1)
     end,
     "c",
     desc = "[motion]: backward WORD start",
   },
   ["<M-S-o>"] = {
     function()
-      my.win.cursor.motion.COMMAND.forward_WORD_end()
+      my.win.cursor.motion.COMMAND.WORD_end(1)
     end,
     "c",
     desc = "[motion]: forward WORD end",
   },
   ["<M-space><M-S-i>"] = {
     function()
-      my.win.cursor.motion.COMMAND.backward_WORD_end()
+      my.win.cursor.motion.COMMAND.WORD_end(-1)
     end,
     "c",
     desc = "[motion]: backward WORD end",
   },
   ["<M-space><M-S-o>"] = {
     function()
-      my.win.cursor.motion.COMMAND.forward_WORD_end()
+      my.win.cursor.motion.COMMAND.WORD_end(1)
     end,
     "c",
     desc = "[motion]: forward WORD end",
   },
   ["<M-S-space><M-S-i>"] = {
     function()
-      my.win.cursor.motion.COMMAND.backward_WORD_end()
+      my.win.cursor.motion.COMMAND.WORD_end(-1)
     end,
     "c",
     desc = "[motion]: backward WORD end",
   },
   ["<M-S-space><M-S-o>"] = {
     function()
-      my.win.cursor.motion.COMMAND.forward_WORD_end()
+      my.win.cursor.motion.COMMAND.WORD_end(1)
     end,
     "c",
     desc = "[motion]: forward WORD end",

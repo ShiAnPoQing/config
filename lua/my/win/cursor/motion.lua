@@ -51,9 +51,9 @@ local function get_mode_api(name)
 end
 
 --- @param win integer
-function M.line_last_character(win)
+function M.line_end(win)
   vim.validate("win", win, "number")
-  local api = get_mode_api("line_last_character")
+  local api = get_mode_api("line_end")
   if not api then
     return
   end
@@ -61,9 +61,9 @@ function M.line_last_character(win)
 end
 
 --- @param win integer
-function M.line_last_non_blank_character(win)
+function M.non_blank_line_end(win)
   vim.validate("win", win, "number")
-  local api = get_mode_api("line_last_non_blank_character")
+  local api = get_mode_api("non_blank_line_end")
   if not api then
     return
   end
@@ -71,9 +71,9 @@ function M.line_last_non_blank_character(win)
 end
 
 --- @param win integer
-function M.line_first_character(win)
+function M.line_start(win)
   vim.validate("win", win, "number")
-  local api = get_mode_api("line_first_character")
+  local api = get_mode_api("line_start")
   if not api then
     return
   end
@@ -81,21 +81,9 @@ function M.line_first_character(win)
 end
 
 --- @param win integer
-function M.line_first_non_blank_character(win)
+function M.non_blank_line_start(win)
   vim.validate("win", win, "number")
-  local api = get_mode_api("line_first_non_blank_character")
-  if not api then
-    return
-  end
-  api(win)
-end
-
---- @param win integer
---- @param count integer
-function M.forward_word_start(win, count)
-  vim.validate("win", win, "number")
-  vim.validate("count", count, "number")
-  local api = get_mode_api("forward_word_start")
+  local api = get_mode_api("non_blank_line_start")
   if not api then
     return
   end
@@ -104,86 +92,50 @@ end
 
 --- @param win integer
 --- @param count integer
-function M.forward_WORD_start(win, count)
+function M.word_start(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
-  local api = get_mode_api("forward_WORD_start")
+  local api = get_mode_api("word_start")
   if not api then
     return
   end
-  api(win)
+  api(win, count)
 end
 
 --- @param win integer
 --- @param count integer
-function M.forward_word_end(win, count)
+function M.WORD_start(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
-  local api = get_mode_api("forward_word_end")
+  local api = get_mode_api("WORD_start")
   if not api then
     return
   end
-  api(win)
+  api(win, count)
 end
 
 --- @param win integer
 --- @param count integer
-function M.forward_WORD_end(win, count)
+function M.word_end(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
-  local api = get_mode_api("forward_WORD_end")
+  local api = get_mode_api("word_end")
   if not api then
     return
   end
-  api(win)
+  api(win, count)
 end
 
 --- @param win integer
 --- @param count integer
-function M.backward_word_start(win, count)
+function M.WORD_end(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
-  local api = get_mode_api("backward_word_start")
+  local api = get_mode_api("WORD_end")
   if not api then
     return
   end
-  api(win)
-end
-
---- @param win integer
---- @param count integer
-function M.backward_WORD_start(win, count)
-  vim.validate("win", win, "number")
-  vim.validate("count", count, "number")
-  local api = get_mode_api("backward_WORD_start")
-  if not api then
-    return
-  end
-  api(win)
-end
-
---- @param win integer
---- @param count integer
-function M.backward_word_end(win, count)
-  vim.validate("win", win, "number")
-  vim.validate("count", count, "number")
-  local api = get_mode_api("backward_word_end")
-  if not api then
-    return
-  end
-  api(win)
-end
-
---- @param win integer
---- @param count integer
-function M.backward_WORD_end(win, count)
-  vim.validate("win", win, "number")
-  vim.validate("count", count, "number")
-  local api = get_mode_api("backward_WORD_end")
-  if not api then
-    return
-  end
-  api(win)
+  api(win, count)
 end
 
 return M

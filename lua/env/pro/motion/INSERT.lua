@@ -32,36 +32,4 @@ function M.first_non_blank()
   )
 end
 
-function M.backward_word_start()
-  vim.api.nvim_feedkeys(vim.keycode("<S-left>"), "n", false)
-end
-
-function M.forward_word_start()
-  vim.api.nvim_feedkeys(vim.keycode("<S-right>"), "n", false)
-end
-
-function M.backward_word_end()
-  vim.api.nvim_feedkeys(vim.keycode("<Esc>gea"), "n", false)
-end
-
-function M.forward_word_end()
-  vim.api.nvim_feedkeys(vim.keycode("<Esc>ea"), "n", false)
-end
-
-function M.backward_WORD_start()
-  vim.api.nvim_feedkeys(vim.keycode("<Esc>Bi"), "n", false)
-end
-
-function M.forward_WORD_start()
-  vim.api.nvim_feedkeys(vim.keycode("<C-o>W"), "n", false)
-end
-
-function M.backward_WORD_end()
-  vim.api.nvim_feedkeys(vim.keycode("<Esc>gEa"), "n", false)
-end
-
-function M.forward_WORD_end()
-  vim.api.nvim_feedkeys(vim.keycode("<Esc>Ea"), "n", false)
-end
-
 return M

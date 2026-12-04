@@ -305,6 +305,24 @@ do
     match(start_row)
     return matches
   end
+
+  --- @param buf integer Buffer id, or `0` for current buffer
+  --- @param start [integer, integer] 匹配起始位置 `(1, 0)-based`
+  --- see `my.buf.match.Opts.start_kind`
+  --- @param opts? my.buf.match.Opts
+  --- @return my.buf.Match[]
+  function M.search_word(buf, start, opts)
+    return my.buf.match(buf, start, [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], opts)
+  end
+
+  --- @param buf integer Buffer id, or `0` for current buffer
+  --- @param start [integer, integer] 匹配起始位置 `(1, 0)-based`
+  --- see `my.buf.match.Opts.start_kind`
+  --- @param opts? my.buf.match.Opts
+  --- @return my.buf.Match[]
+  function M.search_WORD(buf, start, opts)
+    return my.buf.match(buf, start, [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], opts)
+  end
 end
 
 do

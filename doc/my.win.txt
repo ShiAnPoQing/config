@@ -40,12 +40,39 @@ match_cWORD({win})					*my.win.cursor.match_cWORD()*
 ==============================================================================
 my.win.cursor.motion					*my.win.cursor.motion*
 
-my.win.cursor.motion.INSERT
-my.win.cursor.motion.i
+my.win.cursor.motion
 my.win.cursor.motion.NORMAL
 my.win.cursor.motion.n
 my.win.cursor.motion.VISUAL
 my.win.cursor.motion.x
+my.win.cursor.motion.INSERT
+my.win.cursor.motion.i
+my.win.cursor.motion.SELECT
+my.win.cursor.motion.s
+my.win.cursor.motion.COMMAND
+my.win.cursor.motion.c
+my.win.cursor.motion.OPERATOR
+my.win.cursor.motion.o
+
+word_start({win}, {count})		*my.win.cursor.motion.word_start()*
+
+word_end({win}, {count})		*my.win.cursor.motion.word_end()*
+
+WORD_start({win}, {count})		*my.win.cursor.motion.WORD_start()*
+
+WORD_end({win}, {count})		*my.win.cursor.motion.WORD_end()*
+
+line_start({win}, {count})		*my.win.cursor.motion.line_start()*
+
+line_end({win}, {count})		*my.win.cursor.motion.line_end()*
+
+non_blank_line_start({win}, {count})	*my.win.cursor.motion.non_blank_line_start()*
+
+non_blank_line_end({win}, {count})	*my.win.cursor.motion.non_blank_line_end()*
+
+paragraph_start({win}, {count})		*my.win.cursor.motion.paragraph_start()*
+
+paragraph_end({win}, {count})		*my.win.cursor.motion.paragraph_end()*
 
 ==============================================================================
 my.win.scroll						*my.win.scroll*

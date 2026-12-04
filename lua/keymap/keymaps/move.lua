@@ -120,43 +120,55 @@ return {
   ["<space>n"] = { "M", { "n", "x", "o" } },
   ["<space>k"] = {
     {
-      "<cmd>lua my.motion.NORMAL.backward_paragraph_start()<cr>",
+      function()
+        my.win.cursor.motion.NORMAL.paragraph_start(0, -vim.v.count1)
+      end,
       { "n", "x" },
     },
     {
       "<cmd>lua my.motion.OPERATOR.backward_paragraph_start()<cr>",
       "o",
     },
+    desc = "[motion]: backward paragraph start",
   },
   ["<space>j"] = {
     {
-      "<cmd>lua my.motion.NORMAL.forward_paragraph_end()<cr>",
+      function()
+        my.win.cursor.motion.NORMAL.paragraph_end(0, vim.v.count1)
+      end,
       { "n", "x" },
     },
     {
       "<cmd>lua my.motion.OPERATOR.forward_paragraph_end()<cr>",
       "o",
     },
+    desc = "[motion]: forward paragraph end",
   },
   ["<space><space>k"] = {
     {
-      "<cmd>lua my.motion.NORMAL.backward_paragraph_end()<cr>",
+      function()
+        my.win.cursor.motion.NORMAL.paragraph_end(0, -vim.v.count1)
+      end,
       { "n", "x" },
     },
     {
       "<cmd>lua my.motion.OPERATOR.backward_paragraph_end()<cr>",
       "o",
     },
+    desc = "[motion]: backward paragraph end",
   },
   ["<space><space>j"] = {
     {
-      "<cmd>lua my.motion.NORMAL.forward_paragraph_start()<cr>",
+      function()
+        my.win.cursor.motion.NORMAL.paragraph_start(0, vim.v.count1)
+      end,
       { "n", "x" },
     },
     {
       "<cmd>lua my.motion.OPERATOR.forward_paragraph_start()<cr>",
       "o",
     },
+    desc = "[motion]: forward paragraph start",
   },
   -- ["<space><M-h>"] = { "I", "n" },
   -- ["<space><M-l>"] = { "A", "n" },

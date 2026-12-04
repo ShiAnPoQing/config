@@ -92,9 +92,9 @@ function M.create(name, cmd, opts)
   end
   local data = { cmd = cmd }
   if opts.win then
-    my.w[opts.win] = data
+    my.w[opts.win][name] = data
   elseif opts.buf then
-    my.b[opts.buf] = data
+    my.b[opts.buf][name] = data
   else
     my.g[name] = data
   end

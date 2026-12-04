@@ -207,3 +207,9 @@ my.atom.marco.enable()
 -- --     col = 0,
 -- --   })
 -- -- end, 2000)
+
+-- vim.api.nvim_create_autocmd("CmdAtom", {
+--   callback = function(ev)
+--     vim.print(ev.data)
+--   end,
+-- })
