@@ -10,7 +10,7 @@
 --- @class my.keymap2.set.Modes: my.keymap2.set.Opts
 --- @field [integer] my.keymap2.set.Mode
 
---- @alias my.keymap2.set.Rhs string|fun()
+--- @alias my.keymap2.set.Rhs string|fun(): any
 
 --- @alias my.keymap2.set.Mode string|my.keymap2.set.Modes
 

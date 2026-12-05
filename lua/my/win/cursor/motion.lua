@@ -9,6 +9,8 @@
 --- @field ['c'] my.win.cursor.motion.COMMAND
 --- @field SELECT my._win.cursor.motion.SELECT
 --- @field ['s'] my._win.cursor.motion.SELECT
+--- @field OPERATOR my._win.cursor.motion.OPERATOR
+--- @field ['o'] my._win.cursor.motion.OPERATOR
 
 --- @class my.win.cursor.motion
 --- @field NORMAL my.win.cursor.motion.NORMAL
@@ -20,6 +22,9 @@
 --- @field COMMAND my.win.cursor.motion.COMMAND
 --- @field ['c'] my.win.cursor.motion.COMMAND
 --- @field SELECT my.win.cursor.motion.SELECT
+--- @field ['s'] my.win.cursor.motion.SELECT
+--- @field OPERATOR my.win.cursor.motion.OPERATOR
+--- @field ['o'] my.win.cursor.motion.OPERATOR
 local M = my.module.defer_require("my.win.cursor.motion", {
   ["NORMAL"] = {
     scope = true,
@@ -39,6 +44,10 @@ local M = my.module.defer_require("my.win.cursor.motion", {
   ["s"] = "SELECT",
   ["COMMAND"] = true,
   ["c"] = "COMMAND",
+  ["OPERATOR"] = {
+    scope = true,
+  },
+  ["o"] = "OPERATOR",
   _shared = true,
 })
 

@@ -123,7 +123,7 @@ return {
       function()
         my.win.cursor.motion.NORMAL.paragraph_start(0, -vim.v.count1)
       end,
-      { "n", "x" },
+      "n",
     },
     {
       "<cmd>lua my.motion.OPERATOR.backward_paragraph_start()<cr>",
@@ -136,7 +136,7 @@ return {
       function()
         my.win.cursor.motion.NORMAL.paragraph_end(0, vim.v.count1)
       end,
-      { "n", "x" },
+      "n",
     },
     {
       "<cmd>lua my.motion.OPERATOR.forward_paragraph_end()<cr>",
@@ -149,7 +149,7 @@ return {
       function()
         my.win.cursor.motion.NORMAL.paragraph_end(0, -vim.v.count1)
       end,
-      { "n", "x" },
+      "n",
     },
     {
       "<cmd>lua my.motion.OPERATOR.backward_paragraph_end()<cr>",
@@ -162,7 +162,7 @@ return {
       function()
         my.win.cursor.motion.NORMAL.paragraph_start(0, vim.v.count1)
       end,
-      { "n", "x" },
+      "n",
     },
     {
       "<cmd>lua my.motion.OPERATOR.forward_paragraph_start()<cr>",
@@ -173,24 +173,6 @@ return {
   -- ["<space><M-h>"] = { "I", "n" },
   -- ["<space><M-l>"] = { "A", "n" },
 
-  ["<M-space><M-h>"] = {
-    {
-      "<cmd>lua my.motion.first_non_blank()<cr>",
-      "c",
-    },
-    { "<C-G>^<C-G>", "s" },
-    desc = "Move to the first non-blank character",
-  },
-  ["<M-space><M-l>"] = {
-    {
-      "<cmd>lua my.motion.last_non_blank()<cr>",
-      "c",
-    },
-    { "<C-G>g_<C-G>", "s" },
-    desc = "Move to the last non-blank character",
-  },
-  ["<M-space><M-space><M-l>"] = { "<End>", "c" },
-  ["<M-space><M-space><M-h>"] = { "<Home>", "c" },
   ["<space>H"] = {
     {
       function()

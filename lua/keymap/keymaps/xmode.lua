@@ -1,4 +1,35 @@
 return {
+  --- Motion
+  ["<space>j"] = {
+    function()
+      my.win.cursor.motion.VISUAL.paragraph_end(0, vim.v.count1)
+    end,
+    "x",
+    desc = "[motion]: forward paragraph end",
+  },
+  ["<space><space>k"] = {
+    function()
+      my.win.cursor.motion.VISUAL.paragraph_end(0, -vim.v.count1)
+    end,
+    "x",
+    desc = "[motion]: backward paragraph end",
+  },
+  ["<space>k"] = {
+    function()
+      my.win.cursor.motion.VISUAL.paragraph_start(0, -vim.v.count1)
+    end,
+    "x",
+    desc = "[motion]: backward paragraph start",
+  },
+  ["<space><space>j"] = {
+    function()
+      my.win.cursor.motion.VISUAL.paragraph_start(0, vim.v.count1)
+    end,
+    "x",
+    desc = "[motion]: forward paragraph start",
+  },
+
+  -- Operator
   ["Y"] = {
     function()
       return my.operator.yank()

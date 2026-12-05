@@ -1,7 +1,8 @@
---- @class my.win.cursor.motion._shared
+--- @class (private) my.win.cursor.motion._shared
 local M = {}
 
 --- @param start_line integer
+--- @return integer|nil
 local function find_backward_paragraph_end(start_line)
   if start_line == 1 then
     return
@@ -35,6 +36,7 @@ local function find_backward_paragraph_end(start_line)
 end
 
 --- @param count integer|nil
+--- @return integer|nil
 function M.find_backward_paragraph_end(count, start_line)
   count = count or 1
   start_line = start_line or vim.fn.line(".")
@@ -50,6 +52,7 @@ function M.find_backward_paragraph_end(count, start_line)
 end
 
 --- @param start_line integer
+--- @return integer|nil
 local function find_forward_paragraph_end(start_line)
   local buf_line_count = vim.api.nvim_buf_line_count(0)
   if start_line == buf_line_count then
@@ -81,6 +84,7 @@ local function find_forward_paragraph_end(start_line)
 end
 
 --- @param count integer|nil
+--- @return integer|nil
 function M.find_forward_paragraph_end(count, start_line)
   count = count or 1
   start_line = start_line or vim.fn.line(".")
@@ -126,6 +130,8 @@ local function find_backward_paragraph_start(start_line)
 end
 
 --- @param count integer|nil
+--- @param start_line integer
+--- @return integer|nil
 function M.find_backward_paragraph_start(count, start_line)
   count = count or 1
   start_line = start_line or vim.fn.line(".")
@@ -141,6 +147,7 @@ function M.find_backward_paragraph_start(count, start_line)
 end
 
 --- @param start_line integer
+--- @return integer|nil
 local function find_forward_paragraph_start(start_line)
   local buf_line_count = vim.api.nvim_buf_line_count(0)
   if start_line == buf_line_count then
@@ -174,6 +181,7 @@ local function find_forward_paragraph_start(start_line)
 end
 
 --- @param count integer|nil
+--- @return integer|nil
 function M.find_forward_paragraph_start(count)
   count = count or 1
   local start_line = vim.fn.line(".")

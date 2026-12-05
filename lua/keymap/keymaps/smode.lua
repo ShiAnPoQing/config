@@ -1,4 +1,5 @@
 return {
+  --- Motion
   ["<M-j>"] = { "<down>", "s" },
   ["<M-k>"] = { "<up>", "s" },
   ["<M-h>"] = { "<left>", "s" },
@@ -7,6 +8,16 @@ return {
   ["<M-S-j>"] = { "<down><down><down>", "s", desc = "3*<down>" },
   ["<M-S-k>"] = { "<up><up><up>", "s", desc = "3*<up>" },
   ["<M-S-l>"] = { "<right><right><right>", "s", desc = "3*<right>" },
+  ["<M-space><M-h>"] = {
+    "<C-G>^<C-G>",
+    "s",
+    desc = "[motion]: first non-blank character",
+  },
+  ["<M-space><M-l>"] = {
+    "<C-G>g_<C-G>",
+    "s",
+    desc = "[motion]: last non-blank character",
+  },
   ["<M-space><M-space><M-l>"] = { "<End>", "s" },
   ["<M-space><M-space><M-h>"] = { "<Home>", "s" },
 

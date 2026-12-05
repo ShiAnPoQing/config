@@ -3,6 +3,7 @@ local M = {}
 function M.setup()
   local paths = {
     -- "test",
+    "nmode",
     "buffer",
     "delete",
     "directory",

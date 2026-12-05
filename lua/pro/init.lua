@@ -1,41 +1,31 @@
 local id = my.env.register("env.pro")
 my.env.set(id)
 
-my.keymap.set("n", "i", "<cmd>lua my.motion.NORMAL.backward_word_start()<cr>")
 my.keymap.set("x", "i", "<cmd>lua my.motion.VISUAL.backward_word_start()<cr>")
 my.keymap.set("o", "i", "<cmd>lua my.motion.OPERATOR.backward_word_start()<cr>")
 
-my.keymap.set("n", "o", "<cmd>lua my.motion.NORMAL.forward_word_end()<cr>")
 my.keymap.set("x", "o", "<cmd>lua my.motion.VISUAL.forward_word_end()<cr>")
 my.keymap.set("o", "o", "<cmd>lua my.motion.OPERATOR.forward_word_end()<cr>")
 
-my.keymap.set("n", "<space>i", "<cmd>lua my.motion.NORMAL.backward_word_end()<cr>")
 my.keymap.set("x", "<space>i", "<cmd>lua my.motion.VISUAL.backward_word_end()<cr>")
 my.keymap.set("o", "<space>i", "<cmd>lua my.motion.OPERATOR.backward_word_end()<cr>")
 
-my.keymap.set("n", "<space>o", "<cmd>lua my.motion.NORMAL.forward_word_start()<cr>")
 my.keymap.set("x", "<space>o", "<cmd>lua my.motion.VISUAL.forward_word_start()<cr>")
 my.keymap.set("o", "<space>o", "<cmd>lua my.motion.OPERATOR.forward_word_start()<cr>")
 
-my.keymap.set("n", "I", "<cmd>lua my.motion.NORMAL.backward_WORD_start()<cr>")
 my.keymap.set("x", "I", "<cmd>lua my.motion.VISUAL.backward_WORD_start()<cr>")
 my.keymap.set("o", "I", "<cmd>lua my.motion.OPERATOR.backward_WORD_start()<cr>")
 
-my.keymap.set("n", "O", "<cmd>lua my.motion.NORMAL.forward_WORD_end()<cr>")
 my.keymap.set("x", "O", "<cmd>lua my.motion.VISUAL.forward_WORD_end()<cr>")
 my.keymap.set("o", "O", "<cmd>lua my.motion.OPERATOR.forward_WORD_end()<cr>")
 
-my.keymap.set("n", "<space>I", "<cmd>lua my.motion.NORMAL.backward_WORD_end()<cr>")
 my.keymap.set("x", "<space>I", "<cmd>lua my.motion.VISUAL.backward_WORD_end()<cr>")
 my.keymap.set("o", "<space>I", "<cmd>lua my.motion.OPERATOR.backward_WORD_end()<cr>")
-my.keymap.set("n", "<S-space>I", "<cmd>lua my.motion.NORMAL.backward_WORD_end()<cr>")
 my.keymap.set("x", "<S-space>I", "<cmd>lua my.motion.VISUAL.backward_WORD_end()<cr>")
 my.keymap.set("o", "<S-space>I", "<cmd>lua my.motion.OPERATOR.backward_WORD_end()<cr>")
 
-my.keymap.set("n", "<space>O", "<cmd>lua my.motion.NORMAL.forward_WORD_start()<cr>")
 my.keymap.set("x", "<space>O", "<cmd>lua my.motion.VISUAL.forward_WORD_start()<cr>")
 my.keymap.set("o", "<space>O", "<cmd>lua my.motion.OPERATOR.forward_WORD_start()<cr>")
-my.keymap.set("n", "<S-space>O", "<cmd>lua my.motion.NORMAL.forward_WORD_start()<cr>")
 my.keymap.set("x", "<S-space>O", "<cmd>lua my.motion.VISUAL.forward_WORD_start()<cr>")
 my.keymap.set("o", "<S-space>O", "<cmd>lua my.motion.OPERATOR.forward_WORD_start()<cr>")
 
@@ -82,15 +72,10 @@ my.keymap.set("x", "<bs>", "c")
 my.keymap.set("o", "<bs>", "<esc>")
 my.keymap.set("s", "<bs>", " <bs>")
 
-my.keymap.set("n", "<M-l>", "la")
-my.keymap.set("n", "<M-h>", "hi")
-my.keymap.set("n", "<M-L>", "3la")
-my.keymap.set("n", "<M-H>", "3hi")
-
 my.keymap.set("n", "<M-space><M-h>", "<cmd>lua my.insert.NORMAL.first_non_blank()<cr>")
 my.keymap.set("n", "<M-space><M-l>", "<cmd>lua my.insert.NORMAL.last_non_blank()<cr>")
 
 my.keymap.set("n", "<M-space><M-space><M-h>", "<Home>i")
 my.keymap.set("n", "<M-space><M-space><M-l>", "<End>a")
 
-my.keymap.set("n", "@", "<cmd>lua my.macro._repeat()<cr>")
+-- my.keymap.set("n", "@", "<cmd>lua my.macro._repeat()<cr>")
