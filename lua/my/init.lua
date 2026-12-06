@@ -313,7 +313,7 @@ do
     end
     local pattern = WORD and [[\S\+]] or [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]
     local cursor = vim.api.nvim_win_get_cursor(0)
-    local matches = my.buf.match(0, cursor, pattern, { count = 2, strict = false })
+    local matches = my.buf.search(0, pattern, cursor, { count = 2, strict = false, start_kind = "byte_index" })
     local cword_match = matches[1]
     local nword_match = matches[2]
     if not nword_match then
@@ -343,7 +343,7 @@ do
     end
     local pattern = WORD and [[\S\+]] or [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]
     local cursor = vim.api.nvim_win_get_cursor(0)
-    local matches = my.buf.match(0, cursor, pattern, { count = -2, strict = false })
+    local matches = my.buf.search(0, pattern, cursor, { count = -2, strict = false, start_kind = "byte_index" })
     local cword_match = matches[1]
     local nword_match = matches[2]
     if not nword_match then
@@ -611,21 +611,21 @@ do
     vim.notify(string.format("my.search_str_from: count expected number, but got %s", type(count)))
   end
 
-  --- @class my.search_str_from.SearchResult
+  --- @class my.search_str.Result
   --- @field start integer
   --- @field end_ integer
   --- @field text? string
 
-  --- @class my.search_str_from.Opts
+  --- @class my.search_str.Opts
   --- @field count? integer default 1
   --- @field strict? boolean default true
 
   --- @param str string
   --- @param pattern string
   --- @param pos integer
-  --- @param opts? my.search_str_from.Opts
-  --- @return my.search_str_from.SearchResult[]
-  function my.search_str_from(str, pattern, pos, opts)
+  --- @param opts? my.search_str.Opts
+  --- @return my.search_str.Result[]
+  function my.search_str(str, pattern, pos, opts)
     vim.validate("str", str, "string")
     vim.validate("pattern", pattern, "string")
     vim.validate("pos", pos, "number")

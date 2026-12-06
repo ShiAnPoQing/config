@@ -8,7 +8,7 @@ do
     local pattern = cWORD and [[\(\s\+\)\|\(\S\+\)]] or [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)\|\(\s\+\)]]
     local cursor = vim.api.nvim_win_get_cursor(0)
     local cword_match =
-      my.buf.match(0, cursor, pattern, { count = backward and -1 or 1, strict = false, start_kind = "boundary" })[1]
+      my.buf.search(0, pattern, cursor, { count = backward and -1 or 1, strict = false, start_kind = "byte_offset" })[1]
     if not cword_match then
       return
     end
@@ -52,9 +52,9 @@ do
   }
 
   local function match_next_word(cursor, pattern)
-    local match = my.buf.match(0, cursor, pattern, { start_kind = "boundary", count = 1 })[1]
+    local match = my.buf.search(0, pattern, cursor, { start_kind = "byte_offset", count = 1 })[1]
     if match and match.col == cursor[2] then
-      match = my.buf.match(0, { match.row, match.end_col }, pattern, { start_kind = "boundary", count = 1 })[1]
+      match = my.buf.search(0, pattern, { match.row, match.end_col }, { start_kind = "byte_offset", count = 1 })[1]
     end
     return match
   end
@@ -80,9 +80,9 @@ do
   end
 
   local function match_prev_word(cursor, pattern)
-    local match = my.buf.match(0, cursor, pattern, { start_kind = "boundary", count = -1 })[1]
+    local match = my.buf.search(0, pattern, cursor, { start_kind = "byte_offset", count = -1 })[1]
     if match and match.end_col == cursor[2] then
-      match = my.buf.match(0, { match.row, match.col }, pattern, { start_kind = "boundary", count = -1 })[1]
+      match = my.buf.search(0, pattern, { match.row, match.col }, { start_kind = "byte_offset", count = -1 })[1]
     end
     return match
   end
@@ -114,11 +114,11 @@ do
     local cursor = vim.api.nvim_win_get_cursor(0)
     local match_word
     if name == "word" then
-      match_word = my.win.cursor.match_word
+      match_word = my.win.cursor.search_word
     elseif name == "WORD" then
-      match_word = my.win.cursor.match_WORD
+      match_word = my.win.cursor.search_WORD
     end
-    local match = match_word(0, { count = 1, strict = false, start_kind = "boundary" })[1]
+    local match = match_word(0, { count = 1, strict = false, start_kind = "byte_offset" })[1]
     if not match then
       local line = vim.api.nvim_get_current_line()
       vim.api.nvim_set_current_line(line:sub(1, cursor[2]))
@@ -140,11 +140,11 @@ do
     local cursor = vim.api.nvim_win_get_cursor(0)
     local match_word
     if name == "word" then
-      match_word = my.win.cursor.match_word
+      match_word = my.win.cursor.search_word
     else
-      match_word = my.win.cursor.match_WORD
+      match_word = my.win.cursor.search_WORD
     end
-    local match = match_word(0, { count = -1, strict = false, start_kind = "boundary" })[1]
+    local match = match_word(0, { count = -1, strict = false, start_kind = "byte_offset" })[1]
     if not match then
       local line = vim.api.nvim_get_current_line()
       vim.api.nvim_set_current_line(line:sub(cursor[2] + 1))

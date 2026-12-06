@@ -1,18 +1,18 @@
 --- @class my._win.cursor
---- @field at_match fun(pattern: string): boolean
---- @field at_match_start fun(pattern: string): boolean
---- @field at_match_end fun(pattern: string): boolean
+--- @field at_pattern fun(pattern: string): boolean
+--- @field at_pattern_start fun(pattern: string): boolean
+--- @field at_pattern_end fun(pattern: string): boolean
 --- @field at_word fun(): boolean
 --- @field at_word_start fun(): boolean
 --- @field at_word_end fun(): boolean
 --- @field at_WORD fun(): boolean
 --- @field at_WORD_start fun(): boolean
 --- @field at_WORD_end fun(): boolean
---- @field match fun(pattern: string, opts?: my.buf.match.Opts): my.buf.Match[]
---- @field match_word fun(opts?: my.buf.match.Opts): my.buf.Match[]
---- @field match_WORD fun(opts?: my.buf.match.Opts): my.buf.Match[]
---- @field match_cword fun(): my.buf.Match|nil
---- @field match_cWORD fun(): my.buf.Match|nil
+--- @field search fun(pattern: string, opts?: my.buf.search.Opts): my.buf.search.Result[]
+--- @field search_word fun(opts?: my.buf.search.Opts): my.buf.search.Result[]
+--- @field search_WORD fun(opts?: my.buf.search.Opts): my.buf.search.Result[]
+--- @field search_cword fun(): my.buf.search.Result|nil
+--- @field search_cWORD fun(): my.buf.search.Result|nil
 --- @field motion my._win.cursor.motion
 
 --- @class my.win.cursor
@@ -26,7 +26,7 @@ local M = my.module.defer_require("my.win.cursor", {
 --- @param win integer
 --- @param pattern string
 --- @return boolean
-function M.at_match(win, pattern)
+function M.at_pattern(win, pattern)
   vim.validate("win", win, "number")
   vim.validate("pattern", pattern, "string")
   return vim.api.nvim_win_call(win, function()
@@ -46,7 +46,7 @@ end
 --- @param win integer
 --- @param pattern string
 --- @return boolean
-function M.at_match_start(win, pattern)
+function M.at_pattern_start(win, pattern)
   vim.validate("win", win, "number")
   vim.validate("pattern", pattern, "string")
   return vim.api.nvim_win_call(win, function()
@@ -70,7 +70,7 @@ end
 --- @param win integer
 --- @param pattern string
 --- @return boolean
-function M.at_match_end(win, pattern)
+function M.at_pattern_end(win, pattern)
   vim.validate("win", win, "number")
   vim.validate("pattern", pattern, "string")
   return vim.api.nvim_win_call(win, function()
@@ -95,74 +95,74 @@ local WORD_pattern = [[\S\+]]
 --- @param win integer
 --- @return boolean
 function M.at_word(win)
-  return M.at_match(win, word_pattern)
+  return M.at_pattern(win, word_pattern)
 end
 
 --- @param win integer
 --- @return boolean
 function M.at_word_start(win)
-  return M.at_match_start(win, word_pattern)
+  return M.at_pattern_start(win, word_pattern)
 end
 
 --- @param win integer
 --- @return boolean
 function M.at_word_end(win)
-  return M.at_match_end(win, word_pattern)
+  return M.at_pattern_end(win, word_pattern)
 end
 
 --- @param win integer
 --- @return boolean
 function M.at_WORD(win)
-  return M.at_match(win, WORD_pattern)
+  return M.at_pattern(win, WORD_pattern)
 end
 
 --- @param win integer
 --- @return boolean
 function M.at_WORD_start(win)
-  return M.at_match_start(win, WORD_pattern)
+  return M.at_pattern_start(win, WORD_pattern)
 end
 
 --- @param win integer
 --- @return boolean
 function M.at_WORD_end(win)
-  return M.at_match_end(win, WORD_pattern)
+  return M.at_pattern_end(win, WORD_pattern)
 end
 
 --- @param win integer
 --- @param pattern string
---- @param opts? my.buf.match.Opts
---- @return my.buf.Match[]
-function M.match(win, pattern, opts)
+--- @param opts? my.buf.search.Opts
+--- @return my.buf.search.Result[]
+function M.search(win, pattern, opts)
   vim.validate("win", win, "number")
-  return my.buf.match(vim.api.nvim_win_get_buf(win), vim.api.nvim_win_get_cursor(win), pattern, opts)
+  return my.buf.search(vim.api.nvim_win_get_buf(win), pattern, vim.api.nvim_win_get_cursor(win), opts)
 end
 
 --- @param win integer
---- @param opts? my.buf.match.Opts
---- @return my.buf.Match[]
-function M.match_word(win, opts)
-  return M.match(win, word_pattern, opts)
+--- @param opts? my.buf.search.Opts
+--- @return my.buf.search.Result[]
+function M.search_word(win, opts)
+  return M.search(win, word_pattern, opts)
 end
 
 --- @param win integer
---- @param opts? my.buf.match.Opts
---- @return my.buf.Match[]
-function M.match_WORD(win, opts)
-  return M.match(win, WORD_pattern, opts)
+--- @param opts? my.buf.search.Opts
+--- @return my.buf.search.Result[]
+function M.search_WORD(win, opts)
+  return M.search(win, WORD_pattern, opts)
 end
 
---- @class my.win.cursor.match_cword.Opts
---- @field start_kind? "char"|"boundary" default "char"
+--- @class my.win.cursor.search_cword.Opts
+--- @field start_kind? "byte_index"|"byte_offset" default "byte_offset"
 
 --- @param win integer
---- @param opts? my.win.cursor.match_cword.Opts
-function M.match_cword(win, opts)
-  return M.match(win, word_pattern, { count = 0, start_kind = opts and opts.start_kind })[1]
+--- @param opts? my.win.cursor.search_cword.Opts
+function M.search_cword(win, opts)
+  return M.search(win, word_pattern, { count = 0, start_kind = opts and opts.start_kind })[1]
 end
 
 --- @param win integer
-function M.match_cWORD(win)
-  return M.match(win, WORD_pattern, { count = 0 })[1]
+function M.search_cWORD(win)
+  return M.search(win, WORD_pattern, { count = 0 })[1]
 end
 
 return M

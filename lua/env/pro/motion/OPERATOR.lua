@@ -18,10 +18,10 @@ local M = {}
 local pattern = {
   word = {
     match_prev = function()
-      return my.win.cursor.match_word(0, { count = -1 })[1]
+      return my.win.cursor.search_word(0, { count = -1 })[1]
     end,
     match_next = function()
-      return my.win.cursor.match_word(0, { count = 1 })[1]
+      return my.win.cursor.search_word(0, { count = 1 })[1]
     end,
     at_match_start = function()
       return my.win.cursor.at_word_start(0)
@@ -32,10 +32,10 @@ local pattern = {
   },
   WORD = {
     match_prev = function()
-      return my.win.cursor.match_WORD(0, { count = -1 })[1]
+      return my.win.cursor.search_WORD(0, { count = -1 })[1]
     end,
     match_next = function()
-      return my.win.cursor.match_WORD(0, { count = 1 })[1]
+      return my.win.cursor.search_WORD(0, { count = 1 })[1]
     end,
     at_match_start = function()
       return my.win.cursor.at_WORD_start(0)

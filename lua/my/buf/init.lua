@@ -1,7 +1,7 @@
 --- @class my._buf
 --- @field mcursor my._buf.mcursor
 --- @field trim_lines fun(start: integer, end_:integer, opts: my.buf.trim_lines.Opts)
---- @field match fun(start: [integer, integer], pattern: integer, opts: my.buf.match.Opts): my.buf.Match[]
+--- @field match fun(start: [integer, integer], pattern: integer, opts: my.buf.search.Opts): my.buf.search.Result[]
 
 local submodules = {
   mcursor = {
@@ -143,24 +143,27 @@ do
   local function validate_start_kind(kind)
     if type(kind) ~= "string" then
       vim.notify(
-        string.format('my.buf.match: "opts.start_kind" must be one of "char"|"boundary", but got type %s', type(kind)),
+        string.format(
+          'my.buf.match: "opts.start_kind" must be one of "byte_index"|"byte_offset", but got type %s',
+          type(kind)
+        ),
         vim.log.levels.ERROR
       )
     end
-    if not vim.list_contains({ "char", "boundary" }, kind) then
+    if not vim.list_contains({ "byte_index", "byte_offset" }, kind) then
       vim.notify(
-        string.format('my.buf.match: "opts.start_kind" must be one of "char"|"boundary", but got %s', kind),
+        string.format('my.buf.match: "opts.start_kind" must be one of "byte_index"|"byte_offset", but got %s', kind),
         vim.log.levels.ERROR
       )
     end
   end
 
-  --- @class my.buf.match.Opts
+  --- @class my.buf.search.Opts
   --- @field strict? boolean default true
   --- @field count? integer default 1
-  --- @field start_kind? "char"|"boundary" default "char"
+  --- @field start_kind? "byte_index"|"byte_offset" default "byte_offset"
 
-  --- @class my.buf.Match
+  --- @class my.buf.search.Result
   --- @field row integer 1-based
   --- @field col integer 0-based
   --- @field end_row integer
@@ -170,25 +173,25 @@ do
   --- 在 buffer 中按 Vim pattern 查找匹配，从 start 位置字符开始，返回长度最多 count 的匹配数组
   ---
   --- @param buf integer Buffer id, or `0` for current buffer
-  --- @param start [integer, integer] 匹配起始位置 `(1, 0)-based`
-  --- see `my.buf.match.Opts.start_kind`
   --- @param pattern string Vim pattern
-  --- @param opts? my.buf.match.Opts Optional parameters:
+  --- @param start [integer, integer] 匹配起始位置 `(1, 0)-based`
+  --- see `my.buf.search.Opts.start_kind`
+  --- @param opts? my.buf.search.Opts Optional parameters:
   --- - count: (integer, default: 1) 指定匹配的方向与至多返回的匹配数，
   --- 正数代表向前匹配,
   --- 负数代表向后匹配,
   --- 0 代表仅匹配起始字符所在的 match，至多返回一个匹配数
   --- - strict: (boolean, default: true)
-  --- - start_kind: ("char"|"boundary", default: "char") 决定 start 位置类型
-  ---     - "char" 代表 start 是字符位置
-  ---     - "boundary" 代表 start 是字符边界位置
-  --- @return my.buf.Match[] # 无匹配时返回空数组
+  --- - start_kind: ("byte_offset"|"byte_index", default: "byte_offset") 决定 start 位置类型
+  ---     - "byte_index" 代表 start 是字符位置
+  ---     - "byte_offset" 代表 start 是字符边界位置
+  --- @return my.buf.search.Result[] # 无匹配时返回空数组
   --- - row: (integer) 匹配的起始 row 1-based
   --- - col: (integer) 匹配的起始 col 0-based start_inclusive
   --- - end_row: (integer) 匹配的结束 row 1-based
   --- - end_col: (integer) 匹配的结束 col 0-based end-exclusive
   --- - text: (string) 匹配的文本
-  function M.match(buf, start, pattern, opts)
+  function M.search(buf, pattern, start, opts)
     vim.validate("buf", buf, "number")
     vim.validate("start", start, "table")
     vim.validate("start[1]", start[1], "number")
@@ -200,13 +203,13 @@ do
     local start_row = math.floor(start[1])
     local start_col = math.floor(start[2])
     buf_validate_position(buf, start_row, start_col)
-    --- @type  my.buf.Match[]
+    --- @type  my.buf.search.Result[]
     local matches = {}
     local count = normalize_count(opts.count)
     local backward = count < 0
     count = math.abs(count)
     local strict = opts.strict ~= false
-    local start_kind = opts.start_kind and opts.start_kind or "char"
+    local start_kind = opts.start_kind and opts.start_kind or "byte_offset"
     validate_start_kind(start_kind)
     local ctx = {
       is_done = function()
@@ -216,7 +219,7 @@ do
     if backward then
       ctx.step = -1
       ctx.end_lnum = 1
-      if start_kind == "boundary" then
+      if start_kind == "byte_offset" then
         ctx.is_target_match = function(line, item)
           local col = item.byteidx
           local end_col = col + #item.text
@@ -242,7 +245,7 @@ do
             return true
           end
         end
-        if start_kind == "boundary" then
+        if start_kind == "byte_offset" then
           ctx.is_target_match = function(line, item)
             local col = item.byteidx
             local end_col = col + #item.text
@@ -257,7 +260,7 @@ do
         end
         ctx.end_lnum = start_row
       else
-        if start_kind == "boundary" then
+        if start_kind == "byte_offset" then
           ctx.is_target_match = function(line, item)
             local col = item.byteidx
             local end_col = col + #item.text
@@ -314,20 +317,20 @@ do
 
   --- @param buf integer Buffer id, or `0` for current buffer
   --- @param start [integer, integer] 匹配起始位置 `(1, 0)-based`
-  --- see `my.buf.match.Opts.start_kind`
-  --- @param opts? my.buf.match.Opts
-  --- @return my.buf.Match[]
+  --- see `my.buf.search.Opts.start_kind`
+  --- @param opts? my.buf.search.Opts
+  --- @return my.buf.search.Result[]
   function M.search_word(buf, start, opts)
-    return my.buf.match(buf, start, [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], opts)
+    return my.buf.search(buf, [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], start, opts)
   end
 
   --- @param buf integer Buffer id, or `0` for current buffer
   --- @param start [integer, integer] 匹配起始位置 `(1, 0)-based`
   --- see `my.buf.match.Opts.start_kind`
-  --- @param opts? my.buf.match.Opts
-  --- @return my.buf.Match[]
+  --- @param opts? my.buf.search.Opts
+  --- @return my.buf.search.Result[]
   function M.search_WORD(buf, start, opts)
-    return my.buf.match(buf, start, [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], opts)
+    return my.buf.search(buf, [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], start, opts)
   end
 end
 

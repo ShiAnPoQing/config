@@ -20,7 +20,7 @@ do
     vim.validate("backward", backward, "boolean", true)
     local cmdline, cmdpos = get_cmdline_and_cmdpos()
     local match =
-      my.search_str_from(cmdline, patterns[name], cmdpos - 1, { count = backward and -1 or 1, strict = false })[1]
+      my.search_str(cmdline, patterns[name], cmdpos - 1, { count = backward and -1 or 1, strict = false })[1]
     if not match then
       return
     end
@@ -41,7 +41,7 @@ end
 do
   local function delete_to_forward_word_end(name)
     local cmdline, cmdpos = get_cmdline_and_cmdpos()
-    local match = my.search_str_from(cmdline, patterns[name], cmdpos - 1, { count = 1, strict = false })[1]
+    local match = my.search_str(cmdline, patterns[name], cmdpos - 1, { count = 1, strict = false })[1]
     if not match then
       cmdline = cmdline:sub(1, cmdpos - 1)
     else
@@ -52,9 +52,9 @@ do
 
   local function delete_to_forward_word_start(name)
     local cmdline, cmdpos = get_cmdline_and_cmdpos()
-    local match = my.search_str_from(cmdline, patterns[name], cmdpos - 1, { count = 1 })[1]
+    local match = my.search_str(cmdline, patterns[name], cmdpos - 1, { count = 1 })[1]
     if match and match.start == cmdpos - 1 then
-      match = my.search_str_from(cmdline, patterns[name], match.end_, { count = 1 })[1]
+      match = my.search_str(cmdline, patterns[name], match.end_, { count = 1 })[1]
     end
     if not match then
       cmdline = cmdline:sub(1, cmdpos - 1)
@@ -66,7 +66,7 @@ do
 
   local function delete_to_backward_word_start(name)
     local cmdline, cmdpos = get_cmdline_and_cmdpos()
-    local match = my.search_str_from(cmdline, patterns[name], cmdpos - 1, { count = -1, strict = false })[1]
+    local match = my.search_str(cmdline, patterns[name], cmdpos - 1, { count = -1, strict = false })[1]
     if not match then
       vim.fn.setcmdline(cmdline:sub(1, cmdpos - 1), 1)
       return
@@ -78,9 +78,9 @@ do
   end
 
   local function match_prev_word(str, pos, pattern)
-    local match = my.search_str_from(str, pattern, pos, { count = -1 })[1]
+    local match = my.search_str(str, pattern, pos, { count = -1 })[1]
     if match and match.end_ == pos then
-      match = my.search_str_from(str, pattern, match.start, { count = -1 })[1]
+      match = my.search_str(str, pattern, match.start, { count = -1 })[1]
     end
     return match
   end

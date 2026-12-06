@@ -51,84 +51,54 @@ local M = my.module.defer_require("my.win.cursor.motion", {
   _shared = true,
 })
 
-local function get_mode_api(name)
+local function do_mode_motion(name, ...)
   local mode = vim.api.nvim_get_mode().mode
   local submodule = M[mode]
-  if submodule then
-    return submodule[name]
+  if not submodule then
+    return
+  end
+  local motion = submodule[name]
+  if motion then
+    motion(...)
+  else
+    vim.notify(string.format('my.win.cursor.motion.%s: No such motion named "%s"', name, name), vim.log.levels.ERROR)
   end
 end
 
 function M.line_end()
-  local api = get_mode_api("line_end")
-  if not api then
-    return
-  end
-  api()
+  return do_mode_motion("line_end")
 end
 
 function M.non_blank_line_end()
-  local api = get_mode_api("non_blank_line_end")
-  if not api then
-    return
-  end
-  api()
+  return do_mode_motion("non_blank_line_end")
 end
 
 function M.line_start()
-  local api = get_mode_api("line_start")
-  if not api then
-    return
-  end
-  api()
+  return do_mode_motion("line_start")
 end
 
 function M.non_blank_line_start()
-  local api = get_mode_api("non_blank_line_start")
-  if not api then
-    return
-  end
-  api()
+  return do_mode_motion("non_blank_line_start")
 end
 
 --- @param count integer
 function M.word_start(count)
-  vim.validate("count", count, "number")
-  local api = get_mode_api("word_start")
-  if not api then
-    return
-  end
-  api(count)
+  return do_mode_motion("word_start", count)
 end
 
 --- @param count integer
 function M.WORD_start(count)
-  vim.validate("count", count, "number")
-  local api = get_mode_api("WORD_start")
-  if not api then
-    return
-  end
-  api(count)
+  return do_mode_motion("WORD_start", count)
 end
 
 --- @param count integer
 function M.word_end(count)
-  vim.validate("count", count, "number")
-  local api = get_mode_api("word_end")
-  if not api then
-    return
-  end
-  api(count)
+  return do_mode_motion("word_end", count)
 end
 
 --- @param count integer
 function M.WORD_end(count)
-  vim.validate("count", count, "number")
-  local api = get_mode_api("WORD_end")
-  if not api then
-    return
-  end
-  api(count)
+  return do_mode_motion("WORD_end", count)
 end
 
 return M
