@@ -1,22 +1,16 @@
---- @class my._win.cursor.motion.VISUAL
---- @field paragraph_end fun(count: integer)
---- @field paragraph_start fun(count: integer)
-
 --- @class my.win.cursor.motion.VISUAL
 local M = {}
 local api = vim.api
 local fn = vim.fn
 
---- @param win integer
 --- @param count integer
-function M.paragraph_end(win, count)
-  vim.validate("win", win, "number")
+function M.paragraph_end(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   if count == 0 then
     return
   end
-  win = win == 0 and api.nvim_get_current_win() or win
+  local win = api.nvim_get_current_win()
   api.nvim_win_call(win, function()
     local view = fn.winsaveview()
     local _shared = my.win.cursor.motion._shared --[[@as my.win.cursor.motion._shared]]
@@ -33,16 +27,14 @@ function M.paragraph_end(win, count)
   end)
 end
 
---- @param win integer
 --- @param count integer
-function M.paragraph_start(win, count)
-  vim.validate("win", win, "number")
+function M.paragraph_start(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   if count == 0 then
     return
   end
-  win = win == 0 and api.nvim_get_current_win() or win
+  local win = api.nvim_get_current_win()
   api.nvim_win_call(win, function()
     local view = fn.winsaveview()
     local _shared = my.win.cursor.motion._shared --[[@as my.win.cursor.motion._shared]]

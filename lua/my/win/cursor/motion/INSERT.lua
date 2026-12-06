@@ -21,13 +21,6 @@
            导致无法将 motion atom 抽离
      ✓ 缓和: 只在未处于多光标，未处于 macro recording 完成 要求3
 --]]
-
---- @class my._win.cursor.motion.INSERT
---- @field word_start fun(count: integer)
---- @field WORD_start fun(count: integer)
---- @field word_end fun(count: integer)
---- @field WORD_end fun(count: integer)
-
 --- @class my.win.cursor.motion.INSERT
 local M = {}
 
@@ -166,36 +159,28 @@ local function word_end(win, count, pattern)
   end)
 end
 
---- @param win integer
 --- @param count integer
-function M.word_start(win, count)
-  vim.validate("win", win, "number")
+function M.word_start(count)
   vim.validate("count", count, "number")
-  word_start(win, count, patterns["word"])
+  word_start(vim.api.nvim_get_current_win(), count, patterns["word"])
 end
 
---- @param win integer
 --- @param count integer
-function M.WORD_start(win, count)
-  vim.validate("win", win, "number")
+function M.WORD_start(count)
   vim.validate("count", count, "number")
-  word_start(win, count, patterns["WORD"])
+  word_start(vim.api.nvim_get_current_win(), count, patterns["WORD"])
 end
 
---- @param win integer
 --- @param count integer
-function M.word_end(win, count)
-  vim.validate("win", win, "number")
+function M.word_end(count)
   vim.validate("count", count, "number")
-  word_end(win, count, patterns["word"])
+  word_end(vim.api.nvim_get_current_win(), count, patterns["word"])
 end
 
---- @param win integer
 --- @param count integer
-function M.WORD_end(win, count)
-  vim.validate("win", win, "number")
+function M.WORD_end(count)
   vim.validate("count", count, "number")
-  word_end(win, count, patterns["WORD"])
+  word_end(vim.api.nvim_get_current_win(), count, patterns["WORD"])
 end
 
 return M

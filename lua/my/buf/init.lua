@@ -1,10 +1,16 @@
 --- @class my._buf
+--- @field mcursor my._buf.mcursor
 --- @field trim_lines fun(start: integer, end_:integer, opts: my.buf.trim_lines.Opts)
 --- @field match fun(start: [integer, integer], pattern: integer, opts: my.buf.match.Opts): my.buf.Match[]
 
-local submodules = {}
+local submodules = {
+  mcursor = {
+    scope = true,
+  },
+}
 
 --- @class my.buf
+--- @field mcursor my.buf.mcursor
 --- @field [integer] my._buf
 local M = { _submodules = submodules }
 

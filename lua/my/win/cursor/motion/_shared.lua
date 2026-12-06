@@ -130,7 +130,7 @@ local function find_backward_paragraph_start(start_line)
 end
 
 --- @param count integer|nil
---- @param start_line integer
+--- @param start_line integer|nil
 --- @return integer|nil
 function M.find_backward_paragraph_start(count, start_line)
   count = count or 1

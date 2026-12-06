@@ -2,28 +2,28 @@ return {
   --- Motion
   ["<space>j"] = {
     function()
-      my.win.cursor.motion.VISUAL.paragraph_end(0, vim.v.count1)
+      my.win.cursor.motion.VISUAL.paragraph_end(vim.v.count1)
     end,
     "x",
     desc = "[motion]: forward paragraph end",
   },
   ["<space><space>k"] = {
     function()
-      my.win.cursor.motion.VISUAL.paragraph_end(0, -vim.v.count1)
+      my.win.cursor.motion.VISUAL.paragraph_end(-vim.v.count1)
     end,
     "x",
     desc = "[motion]: backward paragraph end",
   },
   ["<space>k"] = {
     function()
-      my.win.cursor.motion.VISUAL.paragraph_start(0, -vim.v.count1)
+      my.win.cursor.motion.VISUAL.paragraph_start(-vim.v.count1)
     end,
     "x",
     desc = "[motion]: backward paragraph start",
   },
   ["<space><space>j"] = {
     function()
-      my.win.cursor.motion.VISUAL.paragraph_start(0, vim.v.count1)
+      my.win.cursor.motion.VISUAL.paragraph_start(vim.v.count1)
     end,
     "x",
     desc = "[motion]: forward paragraph start",
@@ -36,6 +36,7 @@ return {
     end,
     "x",
     expr = true,
+    desc = "[operator]: Yank",
   },
   ["y"] = {
     function()
@@ -43,6 +44,7 @@ return {
     end,
     "x",
     expr = true,
+    desc = "[operator]: yank",
   },
   ["d"] = {
     function()
@@ -50,6 +52,7 @@ return {
     end,
     "x",
     expr = true,
+    desc = "[operator]: delete",
   },
   ["-"] = {
     function()
@@ -57,6 +60,7 @@ return {
     end,
     "x",
     expr = true,
+    desc = "[operator]: join",
   },
   ["g-"] = {
     function()
@@ -64,6 +68,7 @@ return {
     end,
     "x",
     expr = true,
+    desc = "[operator]: join",
   },
   ["gU"] = {
     function()
@@ -71,6 +76,7 @@ return {
     end,
     "x",
     expr = true,
+    desc = "[operator]: uppercase",
   },
   ["gu"] = {
     function()
@@ -78,5 +84,6 @@ return {
     end,
     "x",
     expr = true,
+    desc = "[operator]: lowercase",
   },
 }

@@ -25,7 +25,7 @@ require("native-packer").add({
   require("plugins.local.cursorline"),
   require("plugins.local.file-details"),
   require("plugins.download.misc.lazydev"),
-  require("plugins.download.misc.zen"),
+  -- require("plugins.download.misc.zen"),
   require("plugins.download.git.gitsigns"),
   require("plugins.download.snippet.luasnip"),
   require("plugins.download.cmp.blink-cmp"),
@@ -36,7 +36,7 @@ require("native-packer").add({
   require("plugins.download.filemanager.neo-tree"),
   -- require("plugins.download.misc.autopairs"),
   require("plugins.download.misc.nvim-ts-autotag"),
-  require("plugins.download.misc.supermaven"),
+  -- require("plugins.download.misc.supermaven"),
   require("plugins.download.misc.grug-far"),
   require("plugins.download.misc.toggleterm"),
   require("plugins.download.tmux.vim-tmux-navigator"),
@@ -125,7 +125,7 @@ require("option")
 require("pro")
 --
 -- do
--- my.atom["repeat"].enable()
+my.atom["repeat"].enable()
 my.atom.marco.enable()
 -- end
 --
@@ -207,9 +207,3 @@ my.atom.marco.enable()
 -- --     col = 0,
 -- --   })
 -- -- end, 2000)
-
--- vim.api.nvim_create_autocmd("CmdAtom", {
---   callback = function(ev)
---     vim.print(ev.data)
---   end,
--- })

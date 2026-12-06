@@ -1,6 +1,7 @@
 vim.keymap.set("n", "<Plug>(ssss)", "<cmd>lua my.win.cursor.motion.INSERT.WORD_end(0, 1)<cr>")
 
 return {
+  --- Motion
   ["<M-j>"] = { "<down>", "i", desc = "[motion]: <down>" },
   ["<M-k>"] = { "<up>", "i", desc = "[motion]: <up>" },
   ["<M-h>"] = { "<left>", "i", desc = "[motion]: <left>" },
@@ -9,18 +10,24 @@ return {
   ["<M-S-j>"] = { "<down><down><down>", "i", desc = "[motion]: 3*<down>" },
   ["<M-S-k>"] = { "<up><up><up>", "i", desc = "[motion]: 3*<up>" },
   ["<M-S-l>"] = { "<right><right><right>", "i", desc = "[motion]: 3*<right>" },
-  ["<M-g><M-j>"] = { "<C-g><C-j>", "i", desc = "Down[insert start column]" },
-  ["<M-g><M-k>"] = { "<C-g><C-k>", "i", desc = "Up[insert start column]" },
+  ["<M-g><M-j>"] = { "<C-g><C-j>", "i", desc = "[motion]: down[insert start column]" },
+  ["<M-g><M-k>"] = { "<C-g><C-k>", "i", desc = "[motion]: up[insert start column]" },
   ["<M-space>j"] = { "<C-o>L", "i" },
   ["<M-space>k"] = { "<C-o>H", "i" },
   ["<M-space>m"] = { "<C-o>gm", "i" },
   ["<M-space>n"] = { "<C-o>M", "i" },
   ["<M-space><M-k>"] = { "<up><end>", "i" },
   ["<M-space><M-j>"] = { "<down><end>", "i" },
-  -- stylua: ignore
-  ["<M-space><M-h>"] = { "<cmd>lua my.motion.first_non_blank()<cr>", "i", desc = "Move to the first non-blank character", },
-  -- stylua: ignore
-  ["<M-space><M-l>"] = { "<cmd>lua my.motion.last_non_blank()<cr>", "i", desc = "Move to the last non-blank character", },
+  ["<M-space><M-h>"] = {
+    "<cmd>lua my.motion.first_non_blank()<cr>",
+    "i",
+    desc = "Move to the first non-blank character",
+  },
+  ["<M-space><M-l>"] = {
+    "<cmd>lua my.motion.last_non_blank()<cr>",
+    "i",
+    desc = "Move to the last non-blank character",
+  },
   ["<M-space><M-space><M-h>"] = { "<home>", "i", desc = "[motion]: <home>" },
   ["<M-space><M-space><M-l>"] = { "<end>", "i", desc = "[motion]: <end>" },
   ["<M-space><M-space><M-k>"] = { "<up><home>", "i" },
@@ -29,16 +36,31 @@ return {
   ["<M-a><M-l>"] = { "<esc>g<end>a", "i", desc = "Screen Last Character" },
   ["<M-a><M-a><M-h>"] = { "<C-o>g0", "i", desc = "Screen First Character" },
   ["<M-a><M-a><M-l>"] = { "<esc>g$a", "i", desc = "Screen Last Character" },
-  -- stylua: ignore
-  ["<M-2><M-l>"] = { "<C-o>ze", "i", desc = "Scroll the text horizontally to position the cursor at the end (right side) of the screen.", },
-  -- stylua: ignore
-  ["<M-2><M-h>"] = { "<C-o>zs", "i", desc = "Scroll the text horizontally to position the cursor at the start (left side) of the screen.", },
-  -- stylua: ignore
-  ["<M-2><M-k>"] = { "<C-o>zt", "i", desc = "line [count] at top of window (default cursor line)(leave the cursor in the same column).", },
-  -- stylua: ignore
-  ["<M-2><M-j>"] = { "<C-o>zb", "i", desc = "line [count] at bottom of window (default cursor line)(leave the cursor in the same column).", },
-  -- stylua: ignore
-  ["<M-2><M-n>"] = { "<C-o>zz", "i", desc = "line [count] at center of window (default cursor line)(leave the cursor in the same column).", },
+  ["<M-2><M-l>"] = {
+    "<C-o>ze",
+    "i",
+    desc = "Scroll the text horizontally to position the cursor at the end (right side) of the screen.",
+  },
+  ["<M-2><M-h>"] = {
+    "<C-o>zs",
+    "i",
+    desc = "Scroll the text horizontally to position the cursor at the start (left side) of the screen.",
+  },
+  ["<M-2><M-k>"] = {
+    "<C-o>zt",
+    "i",
+    desc = "line [count] at top of window (default cursor line)(leave the cursor in the same column).",
+  },
+  ["<M-2><M-j>"] = {
+    "<C-o>zb",
+    "i",
+    desc = "line [count] at bottom of window (default cursor line)(leave the cursor in the same column).",
+  },
+  ["<M-2><M-n>"] = {
+    "<C-o>zz",
+    "i",
+    desc = "line [count] at center of window (default cursor line)(leave the cursor in the same column).",
+  },
   ["<M-1><M-j>"] = { "<C-o>L", "i" },
   ["<M-1><M-k>"] = { "<C-o>H", "i" },
   ["<M-1><M-h>"] = { "<C-o>g^", "i" },
@@ -55,23 +77,23 @@ return {
   ["<M-e><M-e><M-k>"] = { "<Esc>k$a", "i" },
   ["<M-w><M-w><M-j>"] = { "<C-o>j0i", "i" },
   ["<M-e><M-e><M-j>"] = { "<Esc>j$a", "i" },
+
+  --- Word motion
   ["<M-i>"] = {
     "<S-left>",
     "i",
     desc = "[motion]: backward word start",
   },
   ["<M-o>"] = {
-    -- "<Esc>ea",
     function()
-      my.win.cursor.motion.INSERT.word_end(0, 1)
+      my.win.cursor.motion.INSERT.word_end(1)
     end,
     "i",
     desc = "[motion]: forward word end",
   },
   ["<M-space><M-i>"] = {
     function()
-      -- "<Esc>gea",
-      my.win.cursor.motion.INSERT.word_end(0, -1)
+      my.win.cursor.motion.INSERT.word_end(-1)
     end,
     "i",
     desc = "[motion]: backward word end",
@@ -82,38 +104,43 @@ return {
     desc = "[motion]: forward word start",
   },
   ["<M-S-i>"] = {
-    -- "<Esc>Bi",
     function()
-      my.win.cursor.motion.INSERT.WORD_start(0, -1)
+      my.win.cursor.motion.INSERT.WORD_start(-1)
     end,
     "i",
     desc = "[motion]: backward WORD start",
   },
   ["<M-S-o>"] = {
     function()
-      my.win.cursor.motion.INSERT.WORD_end(0, 1)
+      my.win.cursor.motion.INSERT.WORD_end(1)
     end,
     "i",
     desc = "[motion]: forward WORD end",
   },
   ["<M-space><M-S-i>"] = {
     function()
-      -- "<Esc>gEa",
-      my.win.cursor.motion.INSERT.WORD_end(0, -1)
+      my.win.cursor.motion.INSERT.WORD_end(-1)
     end,
     "i",
     desc = "[motion]: backward WORD end",
   },
   ["<M-S-space><M-S-i>"] = {
     function()
-      -- "<Esc>gEa",
-      my.win.cursor.motion.INSERT.WORD_end(0, -1)
+      my.win.cursor.motion.INSERT.WORD_end(-1)
     end,
     "i",
     desc = "[motion]: backward WORD end",
   },
-  ["<M-space><M-S-o>"] = { "<C-o>W", "i", desc = "[motion]: forward WORD start" },
-  ["<M-S-space><M-S-o>"] = { "<C-o>W", "i", desc = "[motion]: forward WORD start" },
+  ["<M-space><M-S-o>"] = {
+    "<C-o>W",
+    "i",
+    desc = "[motion]: forward WORD start",
+  },
+  ["<M-S-space><M-S-o>"] = {
+    "<C-o>W",
+    "i",
+    desc = "[motion]: forward WORD start",
+  },
 
   --- Edit
   ["<S-BS>"] = { "<Del>", "i", desc = "Delete character after the cursor" },
@@ -124,7 +151,7 @@ return {
       my.edit["i"].delete_cword(true)
     end,
     "i",
-    desc = "Delete cword(before)",
+    desc = "[eidt]: delete cword(before)",
   },
   ["<M-BS>"] = {
     -- Issue: insert mode -> normal mode: 有闪烁，特别是 lsp 诊断
@@ -133,7 +160,7 @@ return {
       my.edit["i"].delete_cword()
     end,
     "i",
-    desc = "Delete the cword(after)",
+    desc = "[edit]: delete cword(after)",
   },
   ["<C-S-BS>"] = {
     -- '<Left><C-o>"_diW',
@@ -141,7 +168,7 @@ return {
       my.edit["i"].delete_cWORD(true)
     end,
     "i",
-    desc = "Delete the CWORD(before)",
+    desc = "[edit]: delete cWORD(before)",
   },
   ["<M-S-BS>"] = {
     -- '<C-o>"_diW',
@@ -149,16 +176,20 @@ return {
       my.edit["i"].delete_cWORD()
     end,
     "i",
-    desc = "Delete the CWORD(after)",
+    desc = "[edit]: delete cWORD(after)",
   },
-  ["<C-i>"] = { "<C-w>", "i", desc = "Delete the part of the word before the cursor" },
+  ["<C-i>"] = {
+    "<C-w>",
+    "i",
+    desc = "[edit]: delete to backward word start",
+  },
   ["<C-o>"] = {
     function()
       --- <Esc>veol"_c
       my.edit["i"].delete_to_forward_word_end()
     end,
     "i",
-    desc = "Delete the part of the word after the cursor",
+    desc = "[edit]: delete to forward word end",
   },
   ["<C-S-i>"] = {
     function()
@@ -166,7 +197,7 @@ return {
       my.edit["i"].delete_to_backward_WORD_start()
     end,
     "i",
-    desc = "Delete the part of the WORD before the cursor",
+    desc = "[edit]: delete to backward WORD start",
   },
   ["<C-S-o>"] = {
     function()
@@ -174,7 +205,7 @@ return {
       my.edit["i"].delete_to_forward_WORD_end()
     end,
     "i",
-    desc = "Delete the part of the WORD after the cursor",
+    desc = "[edit]: delete to forward WORD end",
   },
   ["<C-space><C-i>"] = {
     function()
@@ -182,7 +213,7 @@ return {
       my.edit["i"].delete_to_backward_word_end()
     end,
     "i",
-    desc = "[edit]: delete to previous word end",
+    desc = "[edit]: delete to backward word end",
   },
   ["<C-space><C-o>"] = {
     function()
@@ -190,7 +221,7 @@ return {
       my.edit["i"].delete_to_forward_word_start()
     end,
     "i",
-    desc = "[edit]: delete to next word start",
+    desc = "[edit]: delete to forward word start",
   },
   ["<C-space><C-S-i>"] = {
     function()
@@ -198,7 +229,7 @@ return {
       my.edit["i"].delete_to_backward_WORD_end()
     end,
     "i",
-    desc = "[edit]: delete to previous WORD end",
+    desc = "[edit]: delete to backward WORD end",
   },
   ["<C-S-space><C-S-i>"] = {
     function()
@@ -206,7 +237,7 @@ return {
       my.edit["i"].delete_to_backward_WORD_end()
     end,
     "i",
-    desc = "[edit]: delete to previous WORD end",
+    desc = "[edit]: delete to backward WORD end",
   },
   ["<C-space><C-S-O>"] = {
     function()
@@ -214,7 +245,7 @@ return {
       my.edit["i"].delete_to_forward_WORD_start()
     end,
     "i",
-    desc = "[edit]: delete to next WORD start",
+    desc = "[edit]: delete to forward WORD start",
   },
   ["<C-S-space><C-S-O>"] = {
     function()
@@ -222,7 +253,7 @@ return {
       my.edit["i"].delete_to_forward_WORD_start()
     end,
     "i",
-    desc = "[edit]: delete to next WORD start",
+    desc = "[edit]: delete to forward WORD start",
   },
   ["<C-u>"] = {
     "<C-G>u<C-u>",

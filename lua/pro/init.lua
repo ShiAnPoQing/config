@@ -29,19 +29,15 @@ my.keymap.set("o", "<space>O", "<cmd>lua my.motion.OPERATOR.forward_WORD_start()
 my.keymap.set("x", "<S-space>O", "<cmd>lua my.motion.VISUAL.forward_WORD_start()<cr>")
 my.keymap.set("o", "<S-space>O", "<cmd>lua my.motion.OPERATOR.forward_WORD_start()<cr>")
 
-my.keymap.set("n", "<space>h", "<cmd>lua my.motion.NORMAL.first_non_blank()<cr>")
 my.keymap.set("x", "<space>h", "<cmd>lua my.motion.VISUAL.first_non_blank()<cr>")
 my.keymap.set("o", "<space>h", "<cmd>lua my.motion.OPERATOR.first_non_blank()<cr>")
 
-my.keymap.set("n", "<space>l", "<cmd>lua my.motion.NORMAL.last_non_blank()<cr>")
 my.keymap.set("x", "<space>l", "<cmd>lua my.motion.VISUAL.last_non_blank()<cr>")
 my.keymap.set("o", "<space>l", "<cmd>lua my.motion.OPERATOR.last_non_blank()<cr>")
 
-my.keymap.set("n", "<space><space>h", "<cmd>lua my.motion.NORMAL.first()<cr>")
 my.keymap.set("x", "<space><space>h", "<cmd>lua my.motion.VISUAL.first()<cr>")
 my.keymap.set("o", "<space><space>h", "<cmd>lua my.motion.OPERATOR.first()<cr>")
 
-my.keymap.set("n", "<space><space>l", "<cmd>lua my.motion.NORMAL.last()<cr>")
 my.keymap.set("x", "<space><space>l", "<cmd>lua my.motion.VISUAL.last()<cr>")
 my.keymap.set("o", "<space><space>l", "<cmd>lua my.motion.OPERATOR.last()<cr>")
 

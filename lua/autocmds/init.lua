@@ -12,6 +12,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
   callback = function()
     vim.hl.hl_op({
       higroup = "CurSearch",
+      timeout = 100,
     })
   end,
 })

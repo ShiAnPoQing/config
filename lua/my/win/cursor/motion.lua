@@ -1,14 +1,14 @@
 --- @class my._win.cursor.motion
---- @field NORMAL my._win.cursor.motion.NORMAL
---- @field ["n"] my._win.cursor.motion.NORMAL
---- @field VISUAL my._win.cursor.motion.VISUAL
---- @field ["x"] my._win.cursor.motion.VISUAL
---- @field INSERT my._win.cursor.motion.INSERT
---- @field ["i"] my._win.cursor.motion.INSERT
+--- @field NORMAL my.win.cursor.motion.NORMAL
+--- @field ["n"] my.win.cursor.motion.NORMAL
+--- @field VISUAL my.win.cursor.motion.VISUAL
+--- @field ["x"] my.win.cursor.motion.VISUAL
+--- @field INSERT my.win.cursor.motion.INSERT
+--- @field ["i"] my.win.cursor.motion.INSERT
 --- @field COMMAND my.win.cursor.motion.COMMAND
 --- @field ['c'] my.win.cursor.motion.COMMAND
---- @field SELECT my._win.cursor.motion.SELECT
---- @field ['s'] my._win.cursor.motion.SELECT
+--- @field SELECT my.win.cursor.motion.SELECT
+--- @field ['s'] my.win.cursor.motion.SELECT
 --- @field OPERATOR my._win.cursor.motion.OPERATOR
 --- @field ['o'] my._win.cursor.motion.OPERATOR
 
@@ -59,92 +59,76 @@ local function get_mode_api(name)
   end
 end
 
---- @param win integer
-function M.line_end(win)
-  vim.validate("win", win, "number")
+function M.line_end()
   local api = get_mode_api("line_end")
   if not api then
     return
   end
-  api(win)
+  api()
 end
 
---- @param win integer
-function M.non_blank_line_end(win)
-  vim.validate("win", win, "number")
+function M.non_blank_line_end()
   local api = get_mode_api("non_blank_line_end")
   if not api then
     return
   end
-  api(win)
+  api()
 end
 
---- @param win integer
-function M.line_start(win)
-  vim.validate("win", win, "number")
+function M.line_start()
   local api = get_mode_api("line_start")
   if not api then
     return
   end
-  api(win)
+  api()
 end
 
---- @param win integer
-function M.non_blank_line_start(win)
-  vim.validate("win", win, "number")
+function M.non_blank_line_start()
   local api = get_mode_api("non_blank_line_start")
   if not api then
     return
   end
-  api(win)
+  api()
 end
 
---- @param win integer
 --- @param count integer
-function M.word_start(win, count)
-  vim.validate("win", win, "number")
+function M.word_start(count)
   vim.validate("count", count, "number")
   local api = get_mode_api("word_start")
   if not api then
     return
   end
-  api(win, count)
+  api(count)
 end
 
---- @param win integer
 --- @param count integer
-function M.WORD_start(win, count)
-  vim.validate("win", win, "number")
+function M.WORD_start(count)
   vim.validate("count", count, "number")
   local api = get_mode_api("WORD_start")
   if not api then
     return
   end
-  api(win, count)
+  api(count)
 end
 
---- @param win integer
 --- @param count integer
-function M.word_end(win, count)
-  vim.validate("win", win, "number")
+function M.word_end(count)
   vim.validate("count", count, "number")
   local api = get_mode_api("word_end")
   if not api then
     return
   end
-  api(win, count)
+  api(count)
 end
 
---- @param win integer
 --- @param count integer
-function M.WORD_end(win, count)
-  vim.validate("win", win, "number")
+function M.WORD_end(count)
   vim.validate("count", count, "number")
   local api = get_mode_api("WORD_end")
   if not api then
     return
   end
-  api(win, count)
+  api(count)
 end
 
 return M

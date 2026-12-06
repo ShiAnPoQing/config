@@ -1,16 +1,23 @@
 --- @class my.win.cursor.motion.COMMAND
 local M = {}
+local fn = vim.fn
 
 --- @return string, integer
 local function get_cmdline_and_cmdpos()
-  local cmd = vim.fn.getcmdline()
-  local pos = vim.fn.getcmdpos()
+  local cmd = fn.getcmdline()
+  local pos = fn.getcmdpos()
   return cmd, pos
 end
 
-function M.line_start() end
+function M.line_start()
+  local cmdline = get_cmdline_and_cmdpos()
+  fn.setcmdline(cmdline, 1)
+end
 
-function M.line_end() end
+function M.line_end()
+  local cmdline = get_cmdline_and_cmdpos()
+  fn.setcmdline(cmdline, #cmdline + 1)
+end
 
 function M.non_blank_line_start()
   local cmdline, pos = get_cmdline_and_cmdpos()
@@ -20,7 +27,7 @@ function M.non_blank_line_start()
   else
     pos = new_pos
   end
-  vim.fn.setcmdline(cmdline, pos)
+  fn.setcmdline(cmdline, pos)
 end
 
 function M.non_blank_line_end()
@@ -31,7 +38,7 @@ function M.non_blank_line_end()
   else
     pos = new_pos + 1
   end
-  vim.fn.setcmdline(cmdline, pos)
+  fn.setcmdline(cmdline, pos)
 end
 
 local patterns = {
@@ -47,7 +54,7 @@ local function backward_word_start(name, count)
   else
     cmdpos = match.start + 1
   end
-  vim.fn.setcmdline(cmdline, cmdpos)
+  fn.setcmdline(cmdline, cmdpos)
 end
 
 local function forward_word_end(name, count)
@@ -58,7 +65,7 @@ local function forward_word_end(name, count)
   else
     cmdpos = match.end_ + 1
   end
-  vim.fn.setcmdline(cmdline, cmdpos)
+  fn.setcmdline(cmdline, cmdpos)
 end
 
 local function match_prev_word(str, pos, pattern)
@@ -77,7 +84,7 @@ local function backward_word_end(name, count)
   else
     cmdpos = match.end_ + 1
   end
-  vim.fn.setcmdline(cmdline, cmdpos)
+  fn.setcmdline(cmdline, cmdpos)
 end
 
 local function forward_word_start(name, count)
@@ -91,7 +98,7 @@ local function forward_word_start(name, count)
   else
     cmdpos = match.start + 1
   end
-  vim.fn.setcmdline(cmdline, cmdpos)
+  fn.setcmdline(cmdline, cmdpos)
 end
 
 --- @param count integer

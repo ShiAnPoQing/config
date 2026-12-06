@@ -1,75 +1,121 @@
 --- @type table<string, my.keymap2.set._Spec>
 return {
+  ["<space>h"] = {
+    "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_start()<Cr>",
+    "n",
+    desc = "[motion]: non blank line start",
+  },
+  ["<space>l"] = {
+    "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_end()<Cr>",
+    "n",
+    desc = "[motion]: non blank line end",
+  },
+  ["<space><space>h"] = {
+    "<Cmd>lua my.win.cursor.motion.NORMAL.line_start()<Cr>",
+    "n",
+    desc = "[motion]: line start",
+  },
+  ["<space><space>l"] = {
+    "<Cmd>lua my.win.cursor.motion.NORMAL.line_end()<Cr>",
+    "n",
+    desc = "[motion]: line end",
+  },
   ["i"] = {
-    function()
-      my.win.cursor.motion.NORMAL.word_start(0, -vim.v.count1)
-    end,
+    "<Cmd>lua my.win.cursor.motion.NORMAL.word_start(-vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: backward word start",
   },
   ["o"] = {
-    function()
-      my.win.cursor.motion.NORMAL.word_end(0, vim.v.count1)
-    end,
+    "<Cmd>lua my.win.cursor.motion.NORMAL.word_end(vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: forward word end",
   },
   ["I"] = {
-    function()
-      my.win.cursor.motion.NORMAL.WORD_start(0, -vim.v.count1)
-    end,
+    "<Cmd>lua my.win.cursor.motion.NORMAL.WORD_start(-vim.v.count1)<Cr>",
     "n",
-    desc = "[motionn]: backward WORD start",
+    desc = "[motion]: backward WORD start",
   },
   ["O"] = {
-    function()
-      my.win.cursor.motion.NORMAL.WORD_end(0, vim.v.count1)
-    end,
+    "<Cmd>lua my.win.cursor.motion.NORMAL.WORD_end(vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: forward WORD end",
   },
   ["<space>i"] = {
-    function()
-      my.win.cursor.motion.NORMAL.word_end(0, -vim.v.count1)
-    end,
+    "<Cmd>lua my.win.cursor.motion.NORMAL.word_end(-vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: backward word end",
   },
   ["<space>o"] = {
-    function()
-      my.win.cursor.motion.NORMAL.word_start(0, vim.v.count1)
-    end,
+    "<Cmd>lua my.win.cursor.motion.NORMAL.word_start(vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: forward word start",
   },
   ["<space>I"] = {
-    function()
-      my.win.cursor.motion.NORMAL.WORD_end(0, -vim.v.count1)
-    end,
+    "<Cmd>lua my.win.cursor.motion.NORMAL.WORD_end(-vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: backward WORD end",
   },
   ["<space>O"] = {
-    function()
-      my.win.cursor.motion.NORMAL.WORD_start(0, vim.v.count1)
-    end,
+    "<Cmd>lua my.win.cursor.motion.NORMAL.WORD_start(vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: forward WORD start",
   },
   ["<S-space>I"] = {
-    function()
-      my.win.cursor.motion.NORMAL.WORD_end(0, -vim.v.count1)
-    end,
+    "<Cmd>lua my.win.cursor.motion.NORMAL.WORD_end(-vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: backward WORD end",
   },
   ["<S-space>O"] = {
-    function()
-      my.win.cursor.motion.NORMAL.WORD_start(0, vim.v.count1)
-    end,
+    "<Cmd>lua my.win.cursor.motion.NORMAL.WORD_start(vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: forward WORD start",
   },
+
+  ["<space>k"] = {
+    {
+      "<Cmd>lua my.win.cursor.motion.NORMAL.paragraph_start(-vim.v.count1)<Cr>",
+      "n",
+    },
+    {
+      "<cmd>lua my.motion.OPERATOR.backward_paragraph_start()<cr>",
+      "o",
+    },
+    desc = "[motion]: backward paragraph start",
+  },
+  ["<space>j"] = {
+    {
+      "<Cmd>lua my.win.cursor.motion.NORMAL.paragraph_end(vim.v.count1)<Cr>",
+      "n",
+    },
+    {
+      "<cmd>lua my.motion.OPERATOR.forward_paragraph_end()<cr>",
+      "o",
+    },
+    desc = "[motion]: forward paragraph end",
+  },
+  ["<space><space>k"] = {
+    {
+      "<Cmd>lua my.win.cursor.motion.NORMAL.paragraph_end(-vim.v.count1)<Cr>",
+      "n",
+    },
+    {
+      "<cmd>lua my.motion.OPERATOR.backward_paragraph_end()<cr>",
+      "o",
+    },
+    desc = "[motion]: backward paragraph end",
+  },
+  ["<space><space>j"] = {
+    {
+      "<Cmd>lua my.win.cursor.motion.NORMAL.paragraph_start(vim.v.count1)<Cr>",
+      "n",
+    },
+    {
+      "<cmd>lua my.motion.OPERATOR.forward_paragraph_start()<cr>",
+      "o",
+    },
+    desc = "[motion]: forward paragraph start",
+  },
+
   ["<M-l>"] = {
     "la",
     "n",
@@ -368,6 +414,7 @@ return {
       end,
       "n",
       expr = true,
+      desc = "[operator]: yank",
     },
     {
       function()
@@ -387,6 +434,7 @@ return {
       end,
       "n",
       expr = true,
+      desc = "[operator]: delete",
     },
     {
       function()
@@ -405,6 +453,7 @@ return {
       end,
       "n",
       expr = true,
+      desc = "[operator]: join",
     },
     {
       function()
@@ -423,6 +472,7 @@ return {
       end,
       "n",
       expr = true,
+      desc = "[operator]: join",
     },
     {
       function()
@@ -441,6 +491,7 @@ return {
       end,
       "n",
       expr = true,
+      desc = "[operator]: uppercase",
     },
     {
       function()
@@ -459,6 +510,7 @@ return {
       end,
       "n",
       expr = true,
+      desc = "[operator]: lowercase",
     },
     {
       function()
