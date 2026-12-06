@@ -32,13 +32,13 @@ do
   --- @type my.win.cursor.motion.PatternMotion.Config[]
   local configs = {
     {
-      pattern = [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]],
       name = "word",
+      pattern = [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]],
       cursor_kind = "byte_offset",
     },
     {
-      pattern = [[\S\+]],
       name = "WORD",
+      pattern = [[\S\+]],
       cursor_kind = "byte_offset",
     },
   }
@@ -50,6 +50,30 @@ do
       M[ctx.name] = ctx.motion
     end)
   end
+end
+
+--- @param count integer
+function M.line_end(count)
+  vim.validate("count", count, "number")
+  my.win.cursor.motion.NORMAL.line_end(count)
+end
+
+--- @param count integer
+function M.line_start(count)
+  vim.validate("count", count, "number")
+  my.win.cursor.motion.NORMAL.line_start(count)
+end
+
+--- @param count integer
+function M.non_blank_line_start(count)
+  vim.validate("count", count, "number")
+  my.win.cursor.motion.NORMAL.non_blank_line_start(count)
+end
+
+--- @param count integer
+function M.non_blank_line_end(count)
+  vim.validate("count", count, "number")
+  my.win.cursor.motion.NORMAL.non_blank_line_end(count)
 end
 
 return M

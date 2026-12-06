@@ -207,3 +207,114 @@ my.atom.marco.enable()
 -- --     col = 0,
 -- --   })
 -- -- end, 2000)
+
+local api = vim.api
+
+local progress = {}
+-- { "⣾", "⣽", "⣻", "⢿", "⡿", "⣟", "⣯", "⣷" },
+-- { "◐", "◓", "◑", "◒" },
+-- { "|", "/", "-", "\\" },
+-- { ".", "..", "...", "....", ".....", "....", "...", ".." },
+-- { "[=   ]", "[==  ]", "[=== ]", "[ ===]", "[  ==]", "[   =]" },
+-- { "▖", "▘", "▝", "▗" },
+-- { "⠁", "⠂", "⠄", "⡀", "⢀", "⠠", "⠐", "⠈" },
+-- { "⢄", "⢂", "⢁", "⡁", "⡈", "⡐", "⡠" },
+-- { "·", "•", "●", "•" },
+-- { "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█", "▇", "▆", "▅", "▄", "▃", "▂" },
+-- { "▏", "▎", "▍", "▌", "▋", "▊", "▉", "█", "▉", "▊", "▋", "▌", "▍", "▎" },
+-- { "🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘" },
+-- { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" },
+-- { "🌍", "🌎", "🌏" },
+-- { "🕛", "🕐", "🕑", "🕒", "🕓", "🕔", "🕕", "🕖", "🕗", "🕘", "🕙", "🕚" },
+-- { "⏳", "⌛", "⏳", "⌛" },
+local spinner = {
+  "▰▱▱▱▱▱▱",
+  "▰▰▱▱▱▱▱",
+  "▰▰▰▱▱▱▱",
+  "▰▰▰▰▱▱▱",
+  "▰▰▰▰▰▱▱",
+  "▰▰▰▰▰▰▱",
+  "▰▰▰▰▰▰▰",
+}
+-- local spinner = { "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█", "▇", "▆", "▅", "▄", "▃", "▂" }
+-- local spinner = { "[=   ]", "[==  ]", "[=== ]", "[ ===]", "[  ==]", "[   =]" }
+
+local function get_key(client_id, token)
+  return ("%d:%s"):format(client_id, tostring(token))
+end
+
+local index = 0
+local function update(item)
+  index = index % #spinner + 1
+  local icon = spinner[index]
+  local progress_message = {
+    kind = "progress",
+    title = item.title,
+    percent = item.percentage,
+    source = item.client,
+    status = item.status,
+  }
+
+  if item.id then
+    progress_message.id = item.id
+  end
+
+  item.id = api.nvim_echo({ { (item.message or item.title or "") .. " " .. icon } }, false, progress_message)
+end
+
+api.nvim_create_autocmd("LspProgress", {
+  callback = function(ev)
+    local client_id = ev.data.client_id
+    local params = ev.data.params
+    local value = params.value
+
+    if type(value) ~= "table" then
+      return
+    end
+
+    local key = get_key(client_id, params.token)
+    local client = vim.lsp.get_client_by_id(client_id)
+
+    if value.kind == "end" then
+      local item = progress[key]
+
+      if item then
+        item.status = "success"
+        item.percentage = 100
+        item.message = value.message or "Done"
+        index = #spinner - 1
+        update(item)
+        progress[key] = nil
+      end
+
+      return
+    end
+
+    local item = progress[key] or {
+      client = client and client.name or tostring(client_id),
+    }
+
+    item.title = value.title or item.title
+    item.message = value.message or item.message
+    item.percentage = value.percentage or item.percentage
+    item.status = "running"
+
+    progress[key] = item
+
+    update(item)
+  end,
+})
+
+vim.keymap.set({"n", "i"}, "<C-7>", function()
+  local cursor = vim.api.nvim_win_get_cursor(0)
+  local pos = my.buf.search_position(0, [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], function(match)
+    return math.ceil(#match.text * 0.5)
+  end, cursor, { count = 1, strict = false, start_kind = "byte_offset" })
+  if pos then
+    local ns = vim.api.nvim_create_namespace("fsdafasd")
+    vim.api.nvim_buf_set_extmark(0, ns, cursor[1] - 1, pos[2] - 1, {
+      virt_text = { { "*" } },
+      virt_text_pos = "overlay",
+    })
+  end
+end)

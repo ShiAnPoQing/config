@@ -332,6 +332,67 @@ do
   function M.search_WORD(buf, start, opts)
     return my.buf.search(buf, [[\S\+]], start, opts)
   end
+
+  --- @param buf integer Buffer id, or `0` for current buffer
+  --- @param pattern string Vim pattern
+  --- @param get_position fun(result: my.buf.search.Result): integer
+  --- @param start [integer, integer] 匹配起始位置 `(1, 0)-based`
+  --- @param opts? my.buf.search.Opts
+  --- @return [integer, integer]|nil
+  function M.search_position(buf, pattern, get_position, start, opts)
+    vim.validate("buf", buf, "number")
+    vim.validate("start", start, "table")
+    vim.validate("pattern", pattern, "string")
+    vim.validate("get_position", get_position, "function")
+    vim.validate("opts", opts, "table", true)
+    opts = opts or {}
+    local count = opts.count or 0
+
+    local function get_col(match)
+      local offset = get_position(match)
+      return offset + match.col
+    end
+
+    if count == 0 or opts.strict ~= false then
+      local matches = my.buf.search(buf, pattern, start, opts)
+      local match = matches[#matches]
+      if not match then
+        return
+      end
+      local col = get_col(match)
+      if match.col <= col and match.end_col >= col then
+        return { match.row, col }
+      end
+    end
+    count = count > 0 and count + 1 or count - 1
+    opts.count = count
+    local matches = my.buf.search(buf, pattern, start, opts)
+    if #matches == 0 then
+      return
+    end
+    local first_match = matches[1]
+    local last_match = matches[#matches]
+    local col = get_col(first_match)
+    if opts.start_kind == "byte_index" then
+      if
+        first_match.col <= col
+        and first_match.end_col >= col
+        and ((count > 0 and col >= start[2]) or (count < 0 and col <= start[2]))
+      then
+        last_match = #matches == count and matches[#matches - 1] or last_match
+      end
+    else
+      if
+        first_match.col <= col
+        and first_match.end_col >= col
+        and ((count > 0 and col >= start[2]) or (count < 0 and col <= start[2]))
+      then
+        last_match = #matches == count and matches[#matches - 1] or last_match
+      end
+    end
+
+    return { last_match.row, get_col(last_match) }
+  end
 end
 
 do

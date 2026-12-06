@@ -11,13 +11,13 @@ do
   --- @type my.win.cursor.motion.PatternMotion.Config[]
   local configs = {
     {
-      pattern = [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]],
       name = "word",
+      pattern = [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]],
       cursor_kind = "byte_index",
     },
     {
-      pattern = [[\S\+]],
       name = "WORD",
+      pattern = [[\S\+]],
       cursor_kind = "byte_index",
     },
   }

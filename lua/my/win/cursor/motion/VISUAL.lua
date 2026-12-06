@@ -52,4 +52,20 @@ function M.paragraph_start(count)
   end)
 end
 
+--- @param count integer
+function M.word_start(count)
+  if count < 0 then
+    my.win.cursor.motion.NORMAL.word_start(count)
+  else
+  end
+end
+
+--- @param count integer
+function M.word_end(count)
+  if count > 0 then
+    my.win.cursor.motion.NORMAL.word_end(count)
+  else
+  end
+end
+
 return M

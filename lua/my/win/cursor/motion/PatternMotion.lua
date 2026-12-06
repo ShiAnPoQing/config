@@ -1,15 +1,15 @@
---- @class my.win.cursor.motion.PatternMotion.Position
+--- @class my.win.cursor.motion.PatternMotion.Position.Spec
 --- @field compute fun(buf: integer, pattern: string, start: [integer, integer], count:integer, start_kind: "byte_index"|"byte_offset"|nil): [integer, integer]
 
---- @class my.win.cursor.motion.PatternMotion.Position.Spec
---- @field [-1] my.win.cursor.motion.PatternMotion.Position
---- @field [1] my.win.cursor.motion.PatternMotion.Position
+--- @class my.win.cursor.motion.PatternMotion.Position
+--- @field [-1] my.win.cursor.motion.PatternMotion.Position.Spec
+--- @field [1] my.win.cursor.motion.PatternMotion.Position.Spec
 
 --- @class my.win.cursor.motion.PatternMotion
 --- @field name string
 --- @field pattern string
 --- @field cursor_kind "byte_index"|"byte_offset"|nil
---- @field positions table<string, my.win.cursor.motion.PatternMotion.Position.Spec>
+--- @field positions table<string, my.win.cursor.motion.PatternMotion.Position>
 local PatternMotion = {}
 PatternMotion.__index = PatternMotion
 PatternMotion.positions = {
@@ -91,6 +91,7 @@ PatternMotion.positions = {
 --- @field name string
 --- @field pattern string
 --- @field cursor_kind? "byte_offset"|"byte_index"
+--- @field positions? table<string, fun(ctx: any): [integer, integer]>
 
 --- @param config  my.win.cursor.motion.PatternMotion.Config
 function PatternMotion:new(config)
@@ -101,11 +102,7 @@ function PatternMotion:new(config)
   return o
 end
 
-function PatternMotion:search(buf, start, opts)
-  return my.buf.search(buf, self.pattern, start, opts)
-end
-
---- @param specs table<string, my.win.cursor.motion.PatternMotion.Position.Spec>
+--- @param specs table<string, my.win.cursor.motion.PatternMotion.Position>
 function PatternMotion.extend_position(specs)
   for name, spec in pairs(specs) do
     PatternMotion.positions[name] = spec
@@ -130,7 +127,7 @@ function PatternMotion:build(callback)
       end
       opts = opts or {}
       local win = vim.api.nvim_get_current_win()
-      local pos = position[count > 0 and 1 or -1] --[[@as my.win.cursor.motion.PatternMotion.Position]]
+      local pos = position[count > 0 and 1 or -1] --[[@as my.win.cursor.motion.PatternMotion.Position.Spec]]
       count = math.abs(count)
       local buf = vim.api.nvim_win_get_buf(win)
       my.win.cursor.update(win, function(cursor)

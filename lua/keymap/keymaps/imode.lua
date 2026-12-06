@@ -1,15 +1,45 @@
-vim.keymap.set("n", "<Plug>(ssss)", "<cmd>lua my.win.cursor.motion.INSERT.WORD_end(0, 1)<cr>")
-
 return {
   --- Motion
-  ["<M-j>"] = { "<down>", "i", desc = "[motion]: <down>" },
-  ["<M-k>"] = { "<up>", "i", desc = "[motion]: <up>" },
-  ["<M-h>"] = { "<left>", "i", desc = "[motion]: <left>" },
-  ["<M-l>"] = { "<right>", "i", desc = "[motion]: <right>" },
-  ["<M-S-h>"] = { "<left><left><left>", "i", desc = "[motion]: 3*<left>" },
-  ["<M-S-j>"] = { "<down><down><down>", "i", desc = "[motion]: 3*<down>" },
-  ["<M-S-k>"] = { "<up><up><up>", "i", desc = "[motion]: 3*<up>" },
-  ["<M-S-l>"] = { "<right><right><right>", "i", desc = "[motion]: 3*<right>" },
+  ["<M-j>"] = {
+    "<down>",
+    "i",
+    desc = "[motion]: <down>",
+  },
+  ["<M-k>"] = {
+    "<up>",
+    "i",
+    desc = "[motion]: <up>",
+  },
+  ["<M-h>"] = {
+    "<left>",
+    "i",
+    desc = "[motion]: <left>",
+  },
+  ["<M-l>"] = {
+    "<right>",
+    "i",
+    desc = "[motion]: <right>",
+  },
+  ["<M-S-h>"] = {
+    "<left><left><left>",
+    "i",
+    desc = "[motion]: 3*<left>",
+  },
+  ["<M-S-j>"] = {
+    "<down><down><down>",
+    "i",
+    desc = "[motion]: 3*<down>",
+  },
+  ["<M-S-k>"] = {
+    "<up><up><up>",
+    "i",
+    desc = "[motion]: 3*<up>",
+  },
+  ["<M-S-l>"] = {
+    "<right><right><right>",
+    "i",
+    desc = "[motion]: 3*<right>",
+  },
   ["<M-g><M-j>"] = { "<C-g><C-j>", "i", desc = "[motion]: down[insert start column]" },
   ["<M-g><M-k>"] = { "<C-g><C-k>", "i", desc = "[motion]: up[insert start column]" },
   ["<M-space>j"] = { "<C-o>L", "i" },
@@ -19,19 +49,33 @@ return {
   ["<M-space><M-k>"] = { "<up><end>", "i" },
   ["<M-space><M-j>"] = { "<down><end>", "i" },
   ["<M-space><M-h>"] = {
-    "<cmd>lua my.motion.first_non_blank()<cr>",
+    "<cmd>lua my.win.cursor.motion.INSERT.non_blank_line_start(0)<cr>",
     "i",
-    desc = "Move to the first non-blank character",
+    desc = "[motion]: non blank line start",
   },
   ["<M-space><M-l>"] = {
-    "<cmd>lua my.motion.last_non_blank()<cr>",
+    "<cmd>lua my.win.cursor.motion.INSERT.non_blank_line_end(0)<cr>",
     "i",
-    desc = "Move to the last non-blank character",
+    desc = "[motion]: non blank line end",
   },
-  ["<M-space><M-space><M-h>"] = { "<home>", "i", desc = "[motion]: <home>" },
-  ["<M-space><M-space><M-l>"] = { "<end>", "i", desc = "[motion]: <end>" },
-  ["<M-space><M-space><M-k>"] = { "<up><home>", "i" },
-  ["<M-space><M-space><M-j>"] = { "<down><home>", "i" },
+  ["<M-space><M-space><M-h>"] = {
+    "<Home>",
+    "i",
+    desc = "[motion]: line start",
+  },
+  ["<M-space><M-space><M-l>"] = {
+    "<End>",
+    "i",
+    desc = "[motion]: line end",
+  },
+  ["<M-space><M-space><M-k>"] = {
+    "<up><home>",
+    "i",
+  },
+  ["<M-space><M-space><M-j>"] = {
+    "<down><home>",
+    "i",
+  },
   ["<M-a><M-h>"] = { "<C-o>g^", "i", desc = "Screen First Character" },
   ["<M-a><M-l>"] = { "<esc>g<end>a", "i", desc = "Screen Last Character" },
   ["<M-a><M-a><M-h>"] = { "<C-o>g0", "i", desc = "Screen First Character" },
