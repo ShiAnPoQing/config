@@ -9,7 +9,7 @@ my.buf[bufnr]
 
 trim_lines({start}, {end_}, {opts})			*my.buf.trim_lines()*
 
-match({buf}, {start}, {pattern}, {opts})		*my.buf.match()*
+search({buf}, {pattern}, {start}, {opts})		*my.buf.search()*
 
 list({opts})						*my.buf.list()*
 

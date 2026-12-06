@@ -9,11 +9,11 @@ my.win[winid]
 ==============================================================================
 my.win.cursor							*my.win.cursor*
 
-at_match({win}, {pattern})				*my.win.cursor.at_match()*
+at_pattern({win}, {pattern})				*my.win.cursor.at_pattern()*
 
-at_match_start({win}, {pattern})			*my.win.cursor.at_match_start()*
+at_pattern_start({win}, {pattern})			*my.win.cursor.at_pattern_start()*
 
-at_match_end({win}, {pattern})				*my.win.cursor.at_match_end()*
+at_pattern_end({win}, {pattern})			*my.win.cursor.at_pattern_end()*
 
 at_word({win})						*my.win.cursor.at_word()*
 
@@ -27,15 +27,15 @@ at_WORD_start({win})					*my.win.cursor.at_WORD_start()*
 
 at_WORD_end({win})					*my.win.cursor.at_WORD_end()*
 
-match({win}, {pattern}, {opts})				*my.win.cursor.match()*
+search({win}, {pattern}, {opts})			*my.win.cursor.search()*
 
-match_word({win}, {opts})				*my.win.cursor.match_word()*
+search_word({win}, {opts})				*my.win.cursor.search_word()*
 
-match_WORD({win}, {opts})				*my.win.cursor.match_WORD()*
+search_WORD({win}, {opts})				*my.win.cursor.search_WORD()*
 
-match_cword({win})					*my.win.cursor.match_cword()*
+search_cword({win})					*my.win.cursor.search_cword()*
 
-match_cWORD({win})					*my.win.cursor.match_cWORD()*
+search_cWORD({win})					*my.win.cursor.search_cWORD()*
 
 ==============================================================================
 my.win.cursor.motion					*my.win.cursor.motion*
@@ -54,25 +54,25 @@ my.win.cursor.motion.c
 my.win.cursor.motion.OPERATOR
 my.win.cursor.motion.o
 
-word_start({count})			  *my.win.cursor.motion.word_start()*
+word_start({count})				*my.win.cursor.motion.word_start()*
 
-word_end({count})			  *my.win.cursor.motion.word_end()*
+word_end({count})				*my.win.cursor.motion.word_end()*
 
-WORD_start({count})			  *my.win.cursor.motion.WORD_start()*
+WORD_start({count})				*my.win.cursor.motion.WORD_start()*
 
-WORD_end({count})			  *my.win.cursor.motion.WORD_end()*
+WORD_end({count})				*my.win.cursor.motion.WORD_end()*
 
-line_start({count})			  *my.win.cursor.motion.line_start()*
+line_start({count})				*my.win.cursor.motion.line_start()*
 
-line_end({count})			  *my.win.cursor.motion.line_end()*
+line_end({count})				*my.win.cursor.motion.line_end()*
 
-non_blank_line_start({count})		  *my.win.cursor.motion.non_blank_line_start()*
+non_blank_line_start({count})			*my.win.cursor.motion.non_blank_line_start()*
 
-non_blank_line_end({count})		  *my.win.cursor.motion.non_blank_line_end()*
+non_blank_line_end({count})			*my.win.cursor.motion.non_blank_line_end()*
 
-paragraph_start({count})		*my.win.cursor.motion.paragraph_start()*
+paragraph_start({count})			*my.win.cursor.motion.paragraph_start()*
 
-paragraph_end({count})		*my.win.cursor.motion.paragraph_end()*
+paragraph_end({count})				*my.win.cursor.motion.paragraph_end()*
 
 ==============================================================================
 my.win.scroll						*my.win.scroll*
