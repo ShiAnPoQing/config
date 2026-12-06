@@ -1,22 +1,22 @@
 --- @type table<string, my.keymap2.set._Spec>
 return {
   ["<space>h"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_start()<Cr>",
+    "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_start(0)<Cr>",
     "n",
     desc = "[motion]: non blank line start",
   },
   ["<space>l"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_end()<Cr>",
+    "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_end(0)<Cr>",
     "n",
     desc = "[motion]: non blank line end",
   },
   ["<space><space>h"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.line_start()<Cr>",
+    "<Cmd>lua my.win.cursor.motion.NORMAL.line_start(0)<Cr>",
     "n",
     desc = "[motion]: line start",
   },
   ["<space><space>l"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.line_end()<Cr>",
+    "<Cmd>lua my.win.cursor.motion.NORMAL.line_end(0)<Cr>",
     "n",
     desc = "[motion]: line end",
   },

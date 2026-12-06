@@ -330,7 +330,7 @@ do
   --- @param opts? my.buf.search.Opts
   --- @return my.buf.search.Result[]
   function M.search_WORD(buf, start, opts)
-    return my.buf.search(buf, [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], start, opts)
+    return my.buf.search(buf, [[\S\+]], start, opts)
   end
 end
 

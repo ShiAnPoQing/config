@@ -89,7 +89,7 @@ end
 local function is_only_index_metatable(t)
   local metatable = getmetatable(t)
   if not metatable then
-    return true
+    return false
   end
   local keys = vim.tbl_keys(metatable)
   if #keys == 1 and keys[1] == "__index" then

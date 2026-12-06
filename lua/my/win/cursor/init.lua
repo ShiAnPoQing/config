@@ -165,4 +165,20 @@ function M.search_cWORD(win)
   return M.search(win, WORD_pattern, { count = 0 })[1]
 end
 
+--- @param win integer
+--- @param get_cursor fun(cursor: [integer, integer]): [integer, integer]
+--- @param within_mcursor? boolean default nil
+function M.update(win, get_cursor, within_mcursor)
+  vim.validate("win", win, "number")
+  vim.validate("get_cursor", get_cursor, "function")
+  vim.validate("within_mcursor", within_mcursor, "boolean", true)
+  local buf = vim.api.nvim_win_get_buf(win)
+  vim.api.nvim_win_set_cursor(win, get_cursor(vim.api.nvim_win_get_cursor(win)))
+  if within_mcursor and my.buf.mcursor.exist(buf) and vim.bo.follow then
+    my.buf.mcursor.update(buf, function(mcursor)
+      return get_cursor(mcursor)
+    end)
+  end
+end
+
 return M

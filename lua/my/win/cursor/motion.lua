@@ -49,6 +49,7 @@ local M = my.module.defer_require("my.win.cursor.motion", {
   },
   ["o"] = "OPERATOR",
   _shared = true,
+  PatternMotion = true,
 })
 
 local function do_mode_motion(name, ...)
@@ -80,6 +81,9 @@ end
 function M.non_blank_line_start()
   return do_mode_motion("non_blank_line_start")
 end
+
+--- @class my.win.cursor.motion.WordMotion.Opts
+--- @field wrap? boolean default true
 
 --- @param count integer
 function M.word_start(count)
