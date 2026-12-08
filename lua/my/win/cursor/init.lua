@@ -181,4 +181,17 @@ function M.update(win, get_cursor, within_mcursor)
   end
 end
 
+--- @param win integer
+--- @param callback fun(cursor: [integer, integer])
+function M.each(win, callback)
+  vim.validate("win", win, "number")
+  vim.validate("callback", callback, "function")
+  local cursor = vim.api.nvim_win_get_cursor(win)
+  callback(cursor)
+  local buf = vim.api.nvim_win_get_buf(win)
+  my.buf.mcursor.each(buf, function(c)
+    callback(c)
+  end)
+end
+
 return M

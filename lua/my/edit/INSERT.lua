@@ -198,4 +198,85 @@ do
   end
 end
 
+do
+  local word_pattern = [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]
+  local WORD_pattern = [[\S\+]]
+
+  local function yank_to_pattern_pos(pattern, get_pos, cursor, count, regname)
+    local pos =
+      my.buf.search_position(0, pattern, get_pos, cursor, { start_kind = "byte_offset", strict = false, count = count })
+    if not pos then
+      return
+    end
+    local start_row, start_col, end_row, end_col
+    if count < 0 then
+      start_row = pos[1]
+      start_col = pos[2]
+      end_row = cursor[1]
+      end_col = cursor[2]
+    else
+      start_row = cursor[1]
+      start_col = cursor[2]
+      end_row = pos[1]
+      end_col = pos[2]
+    end
+    local ns = vim.api.nvim_create_namespace("my.edit.yank")
+    vim.hl.range(0, ns, "IncSearch", { start_row - 1, start_col }, { end_row - 1, end_col }, { timeout = 100 })
+    local texts = vim.api.nvim_buf_get_text(0, start_row - 1, start_col, end_row - 1, end_col)
+    vim.fn.setreg(regname or "+", vim.fn.join(texts, ""))
+  end
+
+  local get_pattern_end = function(result)
+    return result.end_col - result.col
+  end
+
+  local get_pattern_start = function()
+    return 0
+  end
+
+  --- @param count integer
+  --- @param regname? string
+  function M.yank_to_word_start(count, regname)
+    vim.validate("count", count, "number")
+    vim.validate("regname", regname, "string", true)
+    count = math.floor(count)
+    my.win.cursor.each(0, function(cursor)
+      yank_to_pattern_pos(word_pattern, get_pattern_start, cursor, count, regname)
+    end)
+  end
+
+  --- @param count integer
+  --- @param regname? string
+  function M.yank_to_WORD_start(count, regname)
+    vim.validate("count", count, "number")
+    vim.validate("regname", regname, "string", true)
+    count = math.floor(count)
+    my.win.cursor.each(0, function(cursor)
+      yank_to_pattern_pos(WORD_pattern, get_pattern_start, cursor, count, regname)
+    end)
+  end
+
+  --- @param count integer
+  --- @param regname? string
+  function M.yank_to_word_end(count, regname)
+    vim.validate("count", count, "number")
+    vim.validate("regname", regname, "string", true)
+    count = math.floor(count)
+    my.win.cursor.each(0, function(cursor)
+      yank_to_pattern_pos(word_pattern, get_pattern_end, cursor, count, regname)
+    end)
+  end
+
+  --- @param count integer
+  --- @param regname? string
+  function M.yank_to_WORD_end(count, regname)
+    vim.validate("count", count, "number")
+    vim.validate("regname", regname, "string", true)
+    count = math.floor(count)
+    my.win.cursor.each(0, function(cursor)
+      yank_to_pattern_pos(WORD_pattern, get_pattern_end, cursor, count, regname)
+    end)
+  end
+end
+
 return M

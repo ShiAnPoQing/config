@@ -1,5 +1,33 @@
 return {
   --- Motion
+  ["i"] = {
+    function()
+      my.win.cursor.motion.VISUAL.word_start(-vim.v.count1)
+    end,
+    "x",
+    desc = "[motion]: backward word start",
+  },
+  ["o"] = {
+    function()
+      my.win.cursor.motion.VISUAL.word_end(vim.v.count1)
+    end,
+    "x",
+    desc = "[motion]: forward word end",
+  },
+  ["<space>i"] = {
+    function()
+      my.win.cursor.motion.VISUAL.word_end(-vim.v.count1)
+    end,
+    "x",
+    desc = "[motion]: backward word end",
+  },
+  ["<space>o"] = {
+    function()
+      my.win.cursor.motion.VISUAL.word_start(vim.v.count1)
+    end,
+    "x",
+    desc = "[motion]: forward word start",
+  },
   ["<space>j"] = {
     function()
       my.win.cursor.motion.VISUAL.paragraph_end(vim.v.count1)

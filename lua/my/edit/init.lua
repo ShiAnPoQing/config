@@ -5,12 +5,12 @@
 --- @field ['c'] my.edit.COMMAND
 --- @field INSERT my.edit.INSERT
 --- @field ['i'] my.edit.INSERT
-local M = my.util.defer_require("my.edit", {
-  NORMAL = ..., --- @module 'my.edit.NORMAL'
+local M = my.module.defer_require("my.edit", {
+  NORMAL = true,
   ["n"] = "NORMAL",
-  COMMAND = ..., --- @module 'my.edit.COMMAND'
+  COMMAND = true,
   ["c"] = "COMMAND",
-  INSERT = ..., --- @module 'my.edit.INSERT'
+  INSERT = true,
   ["i"] = "INSERT",
 })
 

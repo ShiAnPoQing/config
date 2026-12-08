@@ -6,6 +6,10 @@ local var_specs = {
     type = "boolean",
     default = false,
   },
+  mode = {
+    type = { "string", "nil" },
+    default = nil,
+  },
 }
 
 local vars = {}

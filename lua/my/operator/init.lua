@@ -206,7 +206,12 @@ function M.yank(type)
   end
 
   local origin = table.remove(op_ctx.origins, 1)
-  local y = '"' .. op_ctx.reg .. "y"
+  local y
+  if op_ctx.reg == "+" then
+    y = "y"
+  else
+    y = '"' .. op_ctx.reg .. "y"
+  end
   if type == "char" then
     local start_pos = vim.api.nvim_buf_get_mark(0, "[")
     local end_pos = vim.api.nvim_buf_get_mark(0, "]")

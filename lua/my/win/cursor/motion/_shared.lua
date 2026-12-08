@@ -196,4 +196,52 @@ function M.find_forward_paragraph_start(count)
   return start_line ~= _start_line and start_line or nil
 end
 
+--- @param pattern string
+--- @param get_position fun(result: my.buf.search.Result): integer
+--- @param start_kind "byte_index"|"byte_offset"
+--- @return fun(count: integer, opts: table)
+function M.create_pattern_motion(pattern, get_position, start_kind)
+  return function(count, opts)
+    vim.validate("count", count, "number")
+    vim.validate("opts", opts, "table", true)
+    count = math.floor(count)
+    if count == 0 then
+      return
+    end
+    opts = opts or {}
+    local win = vim.api.nvim_get_current_win()
+    local buf = vim.api.nvim_win_get_buf(win)
+    my.win.cursor.update(win, function(cursor)
+      local pos = my.buf.search_position(
+        buf,
+        pattern,
+        get_position,
+        cursor,
+        { strict = false, count = count, start_kind = start_kind }
+      )
+      if pos then
+        return pos
+      end
+      return cursor
+    end, true)
+  end
+end
+
+local word_pattern = [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]
+local WORD_pattern = [[\S\+]]
+
+--- @param get_position fun(result: my.buf.search.Result): integer
+--- @param start_kind "byte_index"|"byte_offset"
+--- @return fun(count: integer, opts: table)
+function M.create_word_motion(get_position, start_kind)
+  return M.create_pattern_motion(word_pattern, get_position, start_kind)
+end
+
+--- @param get_position fun(result: my.buf.search.Result): integer
+--- @param start_kind "byte_index"|"byte_offset"
+--- @return fun(count: integer, opts: table)
+function M.create_WORD_motion(get_position, start_kind)
+  return M.create_pattern_motion(WORD_pattern, get_position, start_kind)
+end
+
 return M

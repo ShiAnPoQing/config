@@ -591,4 +591,13 @@ return {
   --   "n",
   --   desc = "Focus current Fold",
   -- },
+  ["<C-c>"] = {
+    function()
+      local region = vim.fn.getregionpos(vim.fn.getpos("v"), vim.fn.getpos("."))[1]
+      local text = vim.api.nvim_buf_get_text(0, region[1][2] - 1, region[1][3] - 1, region[2][2] - 1, region[2][3], {})
+      vim.fn.setreg('"', vim.fn.join(text, ""))
+    end,
+    "s",
+    desc = "yank select",
+  },
 }

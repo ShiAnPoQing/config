@@ -345,12 +345,20 @@ return {
           preset = "none",
           ["<C-c>"] = {
             function(cmp)
+              local mode = vim.api.nvim_get_mode().mode
+              if mode == "s" then
+                return
+              end
               if cmp.is_menu_visible() then
                 cmp.cancel()
               else
                 cmp.show()
               end
+              return true
             end,
+            -- function()
+            -- end,
+            "fallback_to_mappings",
           },
           ["<C-e>"] = {
             function(cmp)

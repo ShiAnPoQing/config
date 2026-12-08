@@ -305,16 +305,48 @@ api.nvim_create_autocmd("LspProgress", {
   end,
 })
 
-vim.keymap.set({"n", "i"}, "<C-7>", function()
-  local cursor = vim.api.nvim_win_get_cursor(0)
-  local pos = my.buf.search_position(0, [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], function(match)
-    return math.ceil(#match.text * 0.5)
-  end, cursor, { count = 1, strict = false, start_kind = "byte_offset" })
-  if pos then
-    local ns = vim.api.nvim_create_namespace("fsdafasd")
-    vim.api.nvim_buf_set_extmark(0, ns, cursor[1] - 1, pos[2] - 1, {
-      virt_text = { { "*" } },
-      virt_text_pos = "overlay",
-    })
+local yank_keymaps = {
+  ["<M-o>"] = {
+    callback = function()
+      my.edit.INSERT.yank_to_word_end(1, "+")
+    end,
+  },
+  ["<M-i>"] = {
+    callback = function()
+      my.edit.INSERT.yank_to_word_start(-1, "+")
+    end,
+  },
+  ["<C-Esc>"] = {
+    keymaps = {
+      ["<M-i>"] = {
+        callback = function()
+          my.edit.INSERT.yank_to_word_end(-1, "+")
+        end,
+      },
+      ["<M-o>"] = {
+        callback = function()
+          my.edit.INSERT.yank_to_word_start(1, "+")
+        end,
+      },
+    },
+  },
+}
+
+local function execute_keymap(keymaps)
+  local key = vim.fn.keytrans(vim.fn.getcharstr())
+  local keymap = keymaps[key]
+  if not keymap then
+    vim.api.nvim_feedkeys(vim.keycode(key), "n", false)
+    return
   end
+  if keymap.callback then
+    keymap.callback()
+  end
+  if keymap.keymaps and #vim.tbl_keys(keymap.keymaps) ~= 0 then
+    execute_keymap(keymap.keymaps)
+  end
+end
+
+my.keymap.set("i", "<M-y>", function()
+  execute_keymap(yank_keymaps)
 end)

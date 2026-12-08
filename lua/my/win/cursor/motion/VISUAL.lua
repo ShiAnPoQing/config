@@ -53,19 +53,57 @@ function M.paragraph_start(count)
 end
 
 --- @param count integer
-function M.word_start(count)
-  if count < 0 then
-    my.win.cursor.motion.NORMAL.word_start(count)
-  else
+--- @param opts? my.win.cursor.motion.WordMotion.Opts
+function M.word_start(count, opts)
+  vim.validate("count", count, "number")
+  vim.validate("opts", opts, "table", true)
+  count = math.floor(count)
+  if count == 0 then
+    return
   end
+  opts = opts or {}
+  local win = vim.api.nvim_get_current_win()
+  local buf = vim.api.nvim_win_get_buf(win)
+  my.win.cursor.update(win, function(cursor)
+    local pos = my.buf.search_word_position(buf, function()
+      return 0
+    end, cursor, { strict = false, count = count, start_kind = "byte_index" })
+    if not pos then
+      return cursor
+    end
+    local col = pos[2]
+    if count > 0 and cursor[1] == pos[1] and col > cursor[2] + 1 then
+      return { pos[1], col - 1 }
+    end
+    return pos
+  end, true)
 end
 
 --- @param count integer
-function M.word_end(count)
-  if count > 0 then
-    my.win.cursor.motion.NORMAL.word_end(count)
-  else
+--- @param opts? my.win.cursor.motion.WordMotion.Opts
+function M.word_end(count, opts)
+  vim.validate("count", count, "number")
+  vim.validate("opts", opts, "table", true)
+  count = math.floor(count)
+  if count == 0 then
+    return
   end
+  opts = opts or {}
+  local win = vim.api.nvim_get_current_win()
+  local buf = vim.api.nvim_win_get_buf(win)
+  my.win.cursor.update(win, function(cursor)
+    local pos = my.buf.search_word_position(buf, function(result)
+      return result.end_col - result.col
+    end, cursor, { strict = false, count = count, start_kind = "byte_index" })
+    if not pos then
+      return cursor
+    end
+    local col = pos[2]
+    if count < 0 and cursor[1] == pos[1] and col < cursor[2] - 1 then
+      return { pos[1], col + 1 }
+    end
+    return pos
+  end, true)
 end
 
 return M

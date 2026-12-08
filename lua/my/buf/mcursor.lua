@@ -26,6 +26,9 @@ function M.update(buf, callback)
   vim.validate("buf", buf, "number")
   vim.validate("callback", callback, "function")
   local ns = M.ns
+  if not M.exist(buf) then
+    return
+  end
   local cursors = vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1)
   vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
   for _, cursor in ipairs(cursors) do
@@ -33,6 +36,21 @@ function M.update(buf, callback)
     if type(new_cursor) == "table" then
       vim.api.nvim_buf_set_extmark(buf, ns, new_cursor[1] - 1, new_cursor[2], {})
     end
+  end
+end
+
+--- @param buf integer
+--- @param callback fun(cursor: [integer, integer])
+function M.each(buf, callback)
+  vim.validate("buf", buf, "number")
+  vim.validate("callback", callback, "function")
+  local ns = M.ns
+  if not M.exist(buf) then
+    return
+  end
+  local cursors = vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1)
+  for _, cursor in ipairs(cursors) do
+    callback({ cursor[2] + 1, cursor[3] })
   end
 end
 

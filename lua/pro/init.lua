@@ -1,16 +1,9 @@
 local id = my.env.register("env.pro")
 my.env.set(id)
 
-my.keymap.set("x", "i", "<cmd>lua my.motion.VISUAL.backward_word_start()<cr>")
 my.keymap.set("o", "i", "<cmd>lua my.motion.OPERATOR.backward_word_start()<cr>")
-
-my.keymap.set("x", "o", "<cmd>lua my.motion.VISUAL.forward_word_end()<cr>")
 my.keymap.set("o", "o", "<cmd>lua my.motion.OPERATOR.forward_word_end()<cr>")
-
-my.keymap.set("x", "<space>i", "<cmd>lua my.motion.VISUAL.backward_word_end()<cr>")
 my.keymap.set("o", "<space>i", "<cmd>lua my.motion.OPERATOR.backward_word_end()<cr>")
-
-my.keymap.set("x", "<space>o", "<cmd>lua my.motion.VISUAL.forward_word_start()<cr>")
 my.keymap.set("o", "<space>o", "<cmd>lua my.motion.OPERATOR.forward_word_start()<cr>")
 
 my.keymap.set("x", "I", "<cmd>lua my.motion.VISUAL.backward_WORD_start()<cr>")

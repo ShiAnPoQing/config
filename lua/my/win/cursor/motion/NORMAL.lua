@@ -4,32 +4,24 @@
 --- @field WORD_start fun(count: integer, opts?: my.win.cursor.motion.WordMotion.Opts)
 --- @field WORD_end fun(count: integer, opts?: my.win.cursor.motion.WordMotion.Opts)
 local M = {}
+local shared = my.win.cursor.motion._shared --[[@as my.win.cursor.motion._shared]]
 local api = vim.api
 local fn = vim.fn
 
-do
-  --- @type my.win.cursor.motion.PatternMotion.Config[]
-  local configs = {
-    {
-      name = "word",
-      pattern = [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]],
-      cursor_kind = "byte_index",
-    },
-    {
-      name = "WORD",
-      pattern = [[\S\+]],
-      cursor_kind = "byte_index",
-    },
-  }
+M.word_end = shared.create_word_motion(function(result)
+  return result.end_col - result.col
+end, "byte_index")
+M.WORD_end = shared.create_WORD_motion(function(result)
+  return result.end_col - result.col
+end, "byte_index")
+M.word_start = shared.create_word_motion(function()
+  return 0
+end, "byte_index")
+M.WORD_start = shared.create_WORD_motion(function()
+  return 0
+end, "byte_index")
 
-  local PatternMotion = my.win.cursor.motion.PatternMotion --[[@as my.win.cursor.motion.PatternMotion]]
-  for _, pattern in pairs(configs) do
-    local motion = PatternMotion:new(pattern)
-    motion:build(function(ctx)
-      M[ctx.name] = ctx.motion
-    end)
-  end
-end
+--]]
 
 --- @param count integer
 function M.paragraph_start(count)

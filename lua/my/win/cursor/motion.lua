@@ -49,7 +49,7 @@ local M = my.module.defer_require("my.win.cursor.motion", {
   },
   ["o"] = "OPERATOR",
   _shared = true,
-  PatternMotion = true,
+  -- PatternMotion = true,
 })
 
 local function do_mode_motion(name, ...)
@@ -86,23 +86,27 @@ end
 --- @field wrap? boolean default true
 
 --- @param count integer
-function M.word_start(count)
-  return do_mode_motion("word_start", count)
+--- @param opts? my.win.cursor.motion.WordMotion.Opts
+function M.word_start(count, opts)
+  return do_mode_motion("word_start", count, opts)
 end
 
 --- @param count integer
-function M.WORD_start(count)
-  return do_mode_motion("WORD_start", count)
+--- @param opts? my.win.cursor.motion.WordMotion.Opts
+function M.WORD_start(count, opts)
+  return do_mode_motion("WORD_start", count, opts)
 end
 
 --- @param count integer
-function M.word_end(count)
-  return do_mode_motion("word_end", count)
+--- @param opts? my.win.cursor.motion.WordMotion.Opts
+function M.word_end(count, opts)
+  return do_mode_motion("word_end", count, opts)
 end
 
 --- @param count integer
-function M.WORD_end(count)
-  return do_mode_motion("WORD_end", count)
+--- @param opts? my.win.cursor.motion.WordMotion.Opts
+function M.WORD_end(count, opts)
+  return do_mode_motion("WORD_end", count, opts)
 end
 
 return M
