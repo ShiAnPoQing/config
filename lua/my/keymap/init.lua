@@ -1,8 +1,5 @@
 --- @class my.keymap
---- @field key my.keymap.key
-local M = vim._defer_require("my.keymap", {
-  key = ..., --- @module 'my.keymap.key'
-})
+local M = vim._defer_require("my.keymap", {})
 
 --- @class my.keymap.set.Opts: vim.keymap.set.Opts
 --- @field trans? boolean
@@ -21,7 +18,7 @@ function M.set(modes, lhs, rhs, opts)
   end
   if trans then
     for i, v in ipairs(lhs) do
-      lhs[i] = M.key.translate(v)
+      lhs[i] = my.key.to_term(v)
     end
   end
   vim.keymap.set(modes, lhs, rhs, opts)
@@ -40,7 +37,7 @@ function M.del(modes, lhs, opts)
     local trans = opts.trans ~= false
     if trans then
       for i, v in ipairs(lhs) do
-        lhs[i] = M.key.translate(v)
+        lhs[i] = my.key.to_term(v)
       end
     end
     opts.trans = nil

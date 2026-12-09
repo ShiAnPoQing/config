@@ -36,6 +36,7 @@
 --- @field ui my.ui
 --- @field treesitter my.treesitter
 --- @field module my.module
+--- @field key my.key
 _G.my = _G.my
   or {
     [-1] = setmetatable({}, {
@@ -70,6 +71,7 @@ my._submodules = {
   ui = true,
   treesitter = true,
   module = true,
+  key = true,
 }
 
 local function accesss_my(paths)
@@ -695,5 +697,15 @@ do
 
     search(str, 0)
     return results
+  end
+end
+
+do
+  if vim.env.TERM == "xterm-ghostty" or vim.env.TERM == "tmux-256color" then
+    my.key.set("<c-9>", "<F19>")
+    my.key.set("<c-0>", "<F18>")
+    my.key.set("<c-bs>", "<F17>")
+    my.key.set("<m-space>", "<C-esc>")
+    my.key.set("<c-space>", "<S-esc>")
   end
 end

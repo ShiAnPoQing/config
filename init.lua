@@ -316,7 +316,7 @@ local yank_keymaps = {
       my.edit.INSERT.yank_to_word_start(-1, "+")
     end,
   },
-  ["<C-Esc>"] = {
+  ["<M-Space>"] = {
     keymaps = {
       ["<M-i>"] = {
         callback = function()
@@ -333,7 +333,7 @@ local yank_keymaps = {
 }
 
 local function execute_keymap(keymaps)
-  local key = vim.fn.keytrans(vim.fn.getcharstr())
+  local key = my.key.from_term(vim.fn.keytrans(vim.fn.getcharstr(-1, { simplify = false })))
   local keymap = keymaps[key]
   if not keymap then
     vim.api.nvim_feedkeys(vim.keycode(key), "n", false)
