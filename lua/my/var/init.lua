@@ -10,6 +10,10 @@ local var_specs = {
     type = { "string", "nil" },
     default = nil,
   },
+  ioperator = {
+    type = "string",
+    default = "",
+  },
 }
 
 local vars = {}

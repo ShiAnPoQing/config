@@ -212,6 +212,12 @@ function M.create_pattern_motion(pattern, get_position, start_kind)
     local win = vim.api.nvim_get_current_win()
     local buf = vim.api.nvim_win_get_buf(win)
     my.win.cursor.update(win, function(cursor)
+      local line = vim.api.nvim_buf_get_lines(buf, cursor[1] - 1, cursor[1], false)[1]
+      local col = cursor[2]
+      if count > 0 then
+        local cursor_char = vim.fn.strpart(line, col, 1, 1)
+        cursor[2] = col + #cursor_char - 1
+      end
       local pos = my.buf.search_position(
         buf,
         pattern,

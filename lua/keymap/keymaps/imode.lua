@@ -720,7 +720,7 @@ return {
   ["<M-c>"] = { "<C-o>c", "i", desc = "c" },
   ["<M-x>"] = { "<C-o>x", "i", desc = "x" },
   ["<M-S-`>"] = { "<C-o>~", "i", desc = "`" },
-  ["<M-d>"] = { "<C-o>d", "i", desc = "d" },
+  -- ["<M-d>"] = { "<C-o>d", "i", desc = "d" },
   -- ["<M-y>"] = {
   --   -- "<C-o>y",
   --   function() end,

@@ -223,7 +223,7 @@ do
     local ns = vim.api.nvim_create_namespace("my.edit.yank")
     vim.hl.range(0, ns, "IncSearch", { start_row - 1, start_col }, { end_row - 1, end_col }, { timeout = 100 })
     local texts = vim.api.nvim_buf_get_text(0, start_row - 1, start_col, end_row - 1, end_col)
-    vim.fn.setreg(regname or "+", vim.fn.join(texts, ""))
+    vim.fn.setreg(regname, vim.fn.join(texts, ""))
   end
 
   local get_pattern_end = function(result)
@@ -234,11 +234,23 @@ do
     return 0
   end
 
+  local function get_yank_default_regname()
+    local clipboard = vim.opt.clipboard:get()
+    if #clipboard == 0 then
+      return '"'
+    end
+    if #clipboard == 1 and clipboard[1] == "unnamed" then
+      return "*"
+    end
+    return "+"
+  end
+
   --- @param count integer
   --- @param regname? string
   function M.yank_to_word_start(count, regname)
     vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
+    regname = regname or get_yank_default_regname()
     count = math.floor(count)
     my.win.cursor.each(0, function(cursor)
       yank_to_pattern_pos(word_pattern, get_pattern_start, cursor, count, regname)
@@ -251,6 +263,7 @@ do
     vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
     count = math.floor(count)
+    regname = regname or get_yank_default_regname()
     my.win.cursor.each(0, function(cursor)
       yank_to_pattern_pos(WORD_pattern, get_pattern_start, cursor, count, regname)
     end)
@@ -262,6 +275,7 @@ do
     vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
     count = math.floor(count)
+    regname = regname or get_yank_default_regname()
     my.win.cursor.each(0, function(cursor)
       yank_to_pattern_pos(word_pattern, get_pattern_end, cursor, count, regname)
     end)
@@ -273,9 +287,63 @@ do
     vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
     count = math.floor(count)
+    regname = regname or get_yank_default_regname()
     my.win.cursor.each(0, function(cursor)
       yank_to_pattern_pos(WORD_pattern, get_pattern_end, cursor, count, regname)
     end)
+  end
+
+  --- @param count integer
+  --- @param regname? string
+  function M.yank_to_line_start(count, regname)
+    vim.validate("count", count, "number")
+    vim.validate("regname", regname, "string", true)
+    count = math.abs(math.floor(count))
+    regname = regname or get_yank_default_regname()
+    local buf = vim.api.nvim_get_current_buf()
+    local cursor = vim.api.nvim_win_get_cursor(0)
+    local lnum = cursor[1]
+    local start_row = math.max(lnum - count - 1, 0)
+    local start_col = 0
+    local end_row = lnum
+    local end_col = cursor[2]
+    local lines = vim.api.nvim_buf_get_lines(buf, start_row, end_row, false)
+    lines[1] = lines[1]:sub(start_col + 1)
+    lines[#lines] = lines[#lines]:sub(1, end_col)
+    local text = vim.fn.join(lines, "\n")
+    if text == "" then
+      return
+    end
+    vim.fn.setreg(regname, text)
+    local ns = vim.api.nvim_create_namespace("my.edit.yank")
+    vim.hl.range(0, ns, "IncSearch", { start_row, start_col }, { end_row - 1, end_col }, { timeout = 100 })
+  end
+
+  --- @param count integer
+  --- @param regname? string
+  function M.yank_to_line_end(count, regname)
+    vim.validate("count", count, "number")
+    vim.validate("regname", regname, "string", true)
+    count = math.abs(math.floor(count))
+    regname = regname or get_yank_default_regname()
+    local buf = vim.api.nvim_get_current_buf()
+    local cursor = vim.api.nvim_win_get_cursor(0)
+    local lnum = cursor[1]
+    local buf_line_count = vim.api.nvim_buf_line_count(buf)
+    local start_row = lnum - 1
+    local start_col = cursor[2]
+    local end_row = math.min(lnum + count, buf_line_count)
+    local lines = vim.api.nvim_buf_get_lines(buf, start_row, end_row, false)
+    local end_col = #lines[#lines]
+    lines[1] = lines[1]:sub(start_col + 1)
+    lines[#lines] = lines[#lines]:sub(1, end_col)
+    local text = vim.fn.join(lines, "\n")
+    if text == "" then
+      return
+    end
+    vim.fn.setreg(regname, text)
+    local ns = vim.api.nvim_create_namespace("my.edit.yank")
+    vim.hl.range(0, ns, "IncSearch", { start_row, start_col }, { end_row - 1, end_col }, { timeout = 100 })
   end
 end
 

@@ -305,48 +305,12 @@ api.nvim_create_autocmd("LspProgress", {
   end,
 })
 
-local yank_keymaps = {
-  ["<M-o>"] = {
-    callback = function()
-      my.edit.INSERT.yank_to_word_end(1, "+")
-    end,
-  },
-  ["<M-i>"] = {
-    callback = function()
-      my.edit.INSERT.yank_to_word_start(-1, "+")
-    end,
-  },
-  ["<M-Space>"] = {
-    keymaps = {
-      ["<M-i>"] = {
-        callback = function()
-          my.edit.INSERT.yank_to_word_end(-1, "+")
-        end,
-      },
-      ["<M-o>"] = {
-        callback = function()
-          my.edit.INSERT.yank_to_word_start(1, "+")
-        end,
-      },
-    },
-  },
-}
-
-local function execute_keymap(keymaps)
-  local key = my.key.from_term(vim.fn.keytrans(vim.fn.getcharstr(-1, { simplify = false })))
-  local keymap = keymaps[key]
-  if not keymap then
-    vim.api.nvim_feedkeys(vim.keycode(key), "n", false)
-    return
-  end
-  if keymap.callback then
-    keymap.callback()
-  end
-  if keymap.keymaps and #vim.tbl_keys(keymap.keymaps) ~= 0 then
-    execute_keymap(keymap.keymaps)
-  end
-end
-
 my.keymap.set("i", "<M-y>", function()
-  execute_keymap(yank_keymaps)
+  my.var.set("ioperator", "y")
+  my.start_insert_operator()
+end)
+
+my.keymap.set("i", "<M-d>", function()
+  my.var.set("ioperator", "d")
+  my.start_insert_operator()
 end)

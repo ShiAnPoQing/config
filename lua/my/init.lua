@@ -701,6 +701,98 @@ do
 end
 
 do
+  local io_keymaps = {
+    ["<M-o>"] = {
+      callback = function()
+        local operator = my.v.ioperator
+        if operator == "y" then
+          my.edit.INSERT.yank_to_word_end(1)
+        elseif operator == "d" then
+          my.edit.INSERT.delete_to_forward_word_end()
+        end
+      end,
+    },
+    ["<M-i>"] = {
+      callback = function()
+        local operator = my.v.ioperator
+        if operator == "y" then
+          my.edit.INSERT.yank_to_word_start(-1)
+        elseif operator == "d" then
+          my.edit.INSERT.delete_to_backward_word_start()
+        end
+      end,
+    },
+    ["<M-Space>"] = {
+      keymaps = {
+        ["<M-i>"] = {
+          callback = function()
+            local operator = my.v.ioperator
+            if operator == "y" then
+              my.edit.INSERT.yank_to_word_end(-1)
+            elseif operator == "d" then
+              my.edit.INSERT.delete_to_backward_word_end()
+            end
+          end,
+        },
+        ["<M-o>"] = {
+          callback = function()
+            local operator = my.v.ioperator
+            if operator == "y" then
+              my.edit.INSERT.yank_to_word_end(1)
+            elseif operator == "d" then
+              my.edit.INSERT.delete_to_forward_word_start()
+            end
+          end,
+        },
+        ["<M-h>"] = {
+          callback = function()
+            local operator = my.v.ioperator
+            if operator == "y" then
+              my.edit.INSERT.yank_to_line_start(0)
+            elseif operator == "d" then
+            end
+          end,
+        },
+        ["<M-l>"] = {
+          callback = function()
+            local operator = my.v.ioperator
+            if operator == "y" then
+              my.edit.INSERT.yank_to_line_end(0)
+            elseif operator == "d" then
+            end
+          end,
+        },
+      },
+    },
+  }
+
+  local function execute_keymap(keymaps)
+    local key = my.key.from_term(vim.fn.keytrans(vim.fn.getcharstr(-1, { simplify = false })))
+    local keymap = keymaps[key]
+    if not keymap then
+      vim.api.nvim_feedkeys(vim.keycode(key), "n", false)
+      return
+    end
+    if keymap.callback then
+      keymap.callback()
+    end
+    if keymap.keymaps and #vim.tbl_keys(keymap.keymaps) ~= 0 then
+      execute_keymap(keymap.keymaps)
+    end
+  end
+
+  function my.start_insert_operator()
+    local mode = vim.api.nvim_get_mode().mode
+    if mode ~= "i" then
+      error("my.start_insert_operator: Must be executed in Insert-Mode")
+    end
+    my.var.set("mode", "io")
+    execute_keymap(io_keymaps)
+    my.var.set("mode", nil)
+  end
+end
+
+do
   if vim.env.TERM == "xterm-ghostty" or vim.env.TERM == "tmux-256color" then
     my.key.set("<c-9>", "<F19>")
     my.key.set("<c-0>", "<F18>")

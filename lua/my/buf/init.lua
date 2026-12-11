@@ -315,6 +315,31 @@ do
     return matches
   end
 
+  --- 在 buffer 中按 Vim pattern 查找匹配，从 start 位置字符开始，返回长度最多 count 的匹配数组
+  ---
+  --- @param buf integer Buffer id, or `0` for current buffer
+  --- @param pattern string Vim pattern
+  --- @param start [integer, integer] 匹配起始位置 `(1, 0)-based`
+  --- see `my.buf.search.Opts.start_kind`
+  --- @param opts? my.buf.search.Opts Optional parameters:
+  --- - count: (integer, default: 1) 指定匹配的方向与至多返回的匹配数，
+  --- 正数代表向前匹配,
+  --- 负数代表向后匹配,
+  --- 0 代表仅匹配起始字符所在的 match，至多返回一个匹配数
+  --- - strict: (boolean, default: true)
+  --- - start_kind: ("byte_offset"|"byte_index", default: "byte_offset") 决定 start 位置类型
+  ---     - "byte_index" 代表 start 是字符位置
+  ---     - "byte_offset" 代表 start 是字符边界位置
+  --- @return my.buf.search.Result[] # 无匹配时返回空数组
+  --- - row: (integer) 匹配的起始 row 1-based
+  --- - col: (integer) 匹配的起始 col 0-based start_inclusive
+  --- - end_row: (integer) 匹配的结束 row 1-based
+  --- - end_col: (integer) 匹配的结束 col 0-based end-exclusive
+  --- - text: (string) 匹配的文本
+
+  --- @param buf integer
+  function M._search(buf, pattern, start, opts) end
+
   --- @param buf integer Buffer id, or `0` for current buffer
   --- @param start [integer, integer] 匹配起始位置 `(1, 0)-based`
   --- see `my.buf.search.Opts.start_kind`
