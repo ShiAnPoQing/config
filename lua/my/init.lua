@@ -4,6 +4,8 @@
 --- @class my.t: vim.var_accessor
 --- @class my.v
 --- @field in_global_cmd true|nil
+--- @field mode "io"|nil
+--- @field ioperator "y"|"d"
 
 --- @class my
 --- @field [-1] my
@@ -37,6 +39,8 @@
 --- @field treesitter my.treesitter
 --- @field module my.module
 --- @field key my.key
+--- @field autocmd my.autocmd
+--- @field mode my.mode
 _G.my = _G.my
   or {
     [-1] = setmetatable({}, {
@@ -72,6 +76,8 @@ my._submodules = {
   treesitter = true,
   module = true,
   key = true,
+  autocmd = true,
+  mode = true,
 }
 
 local function accesss_my(paths)
@@ -701,94 +707,28 @@ do
 end
 
 do
-  local io_keymaps = {
-    ["<M-o>"] = {
-      callback = function()
-        local operator = my.v.ioperator
-        if operator == "y" then
-          my.edit.INSERT.yank_to_word_end(1)
-        elseif operator == "d" then
-          my.edit.INSERT.delete_to_forward_word_end()
-        end
-      end,
-    },
-    ["<M-i>"] = {
-      callback = function()
-        local operator = my.v.ioperator
-        if operator == "y" then
-          my.edit.INSERT.yank_to_word_start(-1)
-        elseif operator == "d" then
-          my.edit.INSERT.delete_to_backward_word_start()
-        end
-      end,
-    },
-    ["<M-Space>"] = {
-      keymaps = {
-        ["<M-i>"] = {
-          callback = function()
-            local operator = my.v.ioperator
-            if operator == "y" then
-              my.edit.INSERT.yank_to_word_end(-1)
-            elseif operator == "d" then
-              my.edit.INSERT.delete_to_backward_word_end()
-            end
-          end,
-        },
-        ["<M-o>"] = {
-          callback = function()
-            local operator = my.v.ioperator
-            if operator == "y" then
-              my.edit.INSERT.yank_to_word_end(1)
-            elseif operator == "d" then
-              my.edit.INSERT.delete_to_forward_word_start()
-            end
-          end,
-        },
-        ["<M-h>"] = {
-          callback = function()
-            local operator = my.v.ioperator
-            if operator == "y" then
-              my.edit.INSERT.yank_to_line_start(0)
-            elseif operator == "d" then
-            end
-          end,
-        },
-        ["<M-l>"] = {
-          callback = function()
-            local operator = my.v.ioperator
-            if operator == "y" then
-              my.edit.INSERT.yank_to_line_end(0)
-            elseif operator == "d" then
-            end
-          end,
-        },
-      },
-    },
-  }
+  my.mode.create({
+    mode = "io",
+    pmode = "i",
+    key = "<C-M-F13>",
+    enter = function(ctx)
+      my.var.set("ioperator", ctx.operator)
+      vim.api.nvim_exec_autocmds("User", {
+        pattern = "MyModeEnter",
+        data = { mode = "io" },
+      })
+      vim.api.nvim_exec_autocmds("User", {
+        pattern = "MyModeEnter:io",
+        data = { mode = "io" },
+      })
+    end,
+  })
 
-  local function execute_keymap(keymaps)
-    local key = my.key.from_term(vim.fn.keytrans(vim.fn.getcharstr(-1, { simplify = false })))
-    local keymap = keymaps[key]
-    if not keymap then
-      vim.api.nvim_feedkeys(vim.keycode(key), "n", false)
-      return
-    end
-    if keymap.callback then
-      keymap.callback()
-    end
-    if keymap.keymaps and #vim.tbl_keys(keymap.keymaps) ~= 0 then
-      execute_keymap(keymap.keymaps)
-    end
-  end
-
-  function my.start_insert_operator()
-    local mode = vim.api.nvim_get_mode().mode
-    if mode ~= "i" then
-      error("my.start_insert_operator: Must be executed in Insert-Mode")
-    end
-    my.var.set("mode", "io")
-    execute_keymap(io_keymaps)
-    my.var.set("mode", nil)
+  --- @param operator "y"|"d"
+  function my.start_insert_operator(operator)
+    my.mode.enter("io", {
+      operator = operator,
+    })
   end
 end
 

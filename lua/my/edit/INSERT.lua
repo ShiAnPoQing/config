@@ -198,6 +198,15 @@ do
   end
 end
 
+--- @param count integer
+function M.delete_to_line_end(count)
+  vim.validate("count", count, "number")
+  count = math.abs(math.floor(count))
+end
+
+--- @param count integer
+function M.delete_to_line_start(count) end
+
 do
   local word_pattern = [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]
   local WORD_pattern = [[\S\+]]

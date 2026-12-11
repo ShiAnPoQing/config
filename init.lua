@@ -304,13 +304,3 @@ api.nvim_create_autocmd("LspProgress", {
     update(item)
   end,
 })
-
-my.keymap.set("i", "<M-y>", function()
-  my.var.set("ioperator", "y")
-  my.start_insert_operator()
-end)
-
-my.keymap.set("i", "<M-d>", function()
-  my.var.set("ioperator", "d")
-  my.start_insert_operator()
-end)

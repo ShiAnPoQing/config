@@ -32,7 +32,6 @@ function M.paragraph_start(count)
   end
   local win = api.nvim_get_current_win()
   local view = fn.winsaveview()
-  local shared = my.win.cursor.motion._shared --[[@as my.win.cursor.motion._shared]]
   local compute_row = count < 0 and shared.find_backward_paragraph_start or shared.find_forward_paragraph_start
   local lnum = compute_row(math.abs(count))
   if not lnum then
@@ -51,7 +50,6 @@ function M.paragraph_end(count)
   end
   local win = api.nvim_get_current_win()
   local view = fn.winsaveview()
-  local shared = my.win.cursor.motion._shared --[[@as my.win.cursor.motion._shared]]
   local compute_row = count < 0 and shared.find_backward_paragraph_end or shared.find_forward_paragraph_end
   local lnum = compute_row(math.abs(count))
   if not lnum then

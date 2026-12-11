@@ -88,7 +88,7 @@ vim.keymap.set("n", "<localleader>cse", function()
     command = "texlab.findEnvironments",
     arguments = {
       {
-        textDocument = { uri = vim.uri_from_bufnr(0) },
+        textDocument = { uri = vim.uri.from_buf(0) },
         position = vim.api.nvim_win_get_cursor(0),
       },
     },
@@ -111,7 +111,7 @@ vim.keymap.set("n", "<localleader>cse", function()
         command = "texlab.changeEnvironment",
         arguments = {
           {
-            textDocument = { uri = vim.uri_from_bufnr(0) },
+            textDocument = { uri = vim.uri.from_buf(0) },
             position = vim.api.nvim_win_get_cursor(0),
             newName = input,
           },

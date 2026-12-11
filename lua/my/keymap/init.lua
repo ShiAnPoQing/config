@@ -1,6 +1,17 @@
 --- @class my.keymap
 local M = vim._defer_require("my.keymap", {})
 
+local mode_infos = {
+  ["io"] = {
+    leader = "<C-M-F13>",
+    wrap = function(rhs)
+      local result = rhs()
+      my.var.set("mode", nil)
+      return result
+    end,
+  },
+}
+
 --- @class my.keymap.set.Opts: vim.keymap.set.Opts
 --- @field trans? boolean
 
@@ -10,7 +21,8 @@ local M = vim._defer_require("my.keymap", {})
 ---@param opts? my.keymap.set.Opts
 function M.set(modes, lhs, rhs, opts)
   vim.validate("lhs", lhs, { "string", "table" })
-  lhs = type(lhs) == "table" and lhs or { lhs } --[[@as table<string>]]
+  lhs = type(lhs) == "string" and { lhs } or lhs --[[@as table<string>]]
+  modes = type(modes) == "string" and { modes } or modes --[[@as table<string>]]
   local trans = true
   if opts then
     trans = opts.trans ~= false
@@ -21,7 +33,20 @@ function M.set(modes, lhs, rhs, opts)
       lhs[i] = my.key.to_term(v)
     end
   end
-  vim.keymap.set(modes, lhs, rhs, opts)
+  for _, mode in ipairs(modes) do
+    if mode == "io" then
+      for _, l in ipairs(lhs) do
+        local info = my.mode.get(mode)
+        vim.keymap.set("i", info.key .. l, function()
+          local r = rhs()
+          my.mode.leave(mode)
+          return r
+        end, opts)
+      end
+    else
+      vim.keymap.set(mode, lhs, rhs, opts)
+    end
+  end
 end
 
 --- @class my.keymap.del.Opts: vim.keymap.del.Opts

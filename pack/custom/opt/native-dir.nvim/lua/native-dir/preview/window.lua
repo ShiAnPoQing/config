@@ -19,7 +19,7 @@ function M.open(file, opts)
   if not file then
     return
   end
-  local buf = vim.uri_to_bufnr(vim.uri_from_fname(file))
+  local buf = vim.uri.to_buf(vim.uri.from_fname(file))
   local width = math.floor(0.5 * vim.o.columns)
   local height = math.floor(0.5 * vim.o.lines)
   local row = math.floor((vim.o.lines - height) / 2)

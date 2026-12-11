@@ -48,28 +48,42 @@ function M.setup()
     end,
   })
 
-  local pending_load_modes = {
+  local mode_pending_load_modules = {
     ["no"] = "keymap.keymaps.omode",
     ["i"] = "keymap.keymaps.imode",
+    ["io"] = "keymap.keymaps.iomode",
     ["s"] = "keymap.keymaps.smode",
     ["c"] = "keymap.keymaps.cmode",
     ["x"] = "keymap.keymaps.xmode",
   }
-  vim.api.nvim_create_autocmd("ModeChanged", {
+
+  my.autocmd.create("MyModeEnter:io", {
     callback = function()
-      if vim.tbl_isempty(pending_load_modes) then
-        pending_load_modes = nil
+      local pending = mode_pending_load_modules["io"]
+      if not pending then
+        return
+      end
+      my.keymap2.set(require(pending))
+      mode_pending_load_modules["io"] = nil
+    end,
+  })
+
+  vim.api.nvim_create_autocmd("ModeChanged", {
+    callback = function(ev)
+      if vim.tbl_isempty(mode_pending_load_modules) then
+        mode_pending_load_modules = nil
         return true
       end
-      local mode = vim.api.nvim_get_mode().mode
+      local mode = vim.v.event.new_mode --[[@as string]]
       if vim.list_contains({ "v", "V", "" }, mode) then
         mode = "x"
       end
-      local pending = pending_load_modes[mode]
-      if pending then
-        my.keymap2.set(require(pending))
-        pending_load_modes[mode] = nil
+      local pending = mode_pending_load_modules[mode]
+      if not pending then
+        return
       end
+      my.keymap2.set(require(pending))
+      mode_pending_load_modules[mode] = nil
     end,
   })
 end

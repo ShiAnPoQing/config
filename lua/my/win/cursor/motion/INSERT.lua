@@ -28,6 +28,7 @@
 --- @field WORD_end fun(count: integer, opts?: my.win.cursor.motion.WordMotion.Opts)
 local M = {}
 local shared = my.win.cursor.motion._shared --[[@as my.win.cursor.motion._shared]]
+local api = vim.api
 
 M.word_end = shared.create_word_motion(function(result)
   return result.end_col - result.col
@@ -42,10 +43,25 @@ M.WORD_start = shared.create_WORD_motion(function()
   return 0
 end, "byte_offset")
 
+--- @param line integer
+--- @param max_line integer
+--- @return integer
+local function clamp_line(line, max_line)
+  return math.max(0, math.min(max_line, line))
+end
+
 --- @param count integer
 function M.line_end(count)
   vim.validate("count", count, "number")
-  my.win.cursor.motion.NORMAL.line_end(count)
+  count = math.floor(count)
+  local win = api.nvim_get_current_win()
+  local buf = api.nvim_win_get_buf(win)
+  local buf_line_count = api.nvim_buf_line_count(buf)
+  my.win.cursor.update(win, function(cursor)
+    local lnum = clamp_line(cursor[1] + count, buf_line_count)
+    local line = api.nvim_buf_get_lines(buf, lnum - 1, lnum, false)[1]
+    return { lnum, math.max(#line - 1, 0) }
+  end, true)
 end
 
 --- @param count integer
@@ -54,16 +70,35 @@ function M.line_start(count)
   my.win.cursor.motion.NORMAL.line_start(count)
 end
 
---- @param count integer
-function M.non_blank_line_start(count)
-  vim.validate("count", count, "number")
-  my.win.cursor.motion.NORMAL.non_blank_line_start(count)
+--- @param buf integer
+--- @param lnum integer
+--- @param cursor [integer, integer]
+--- @return [integer, integer]
+local function compute_non_blank_line_end_pos(buf, lnum, cursor)
+  local line = api.nvim_buf_get_lines(buf, lnum - 1, lnum, false)[1]
+  local col = line:find("(%S)%s*$") or #line
+  if col == cursor[2] and lnum == cursor[1] then
+    col = #line
+  end
+  return { lnum, col }
 end
 
 --- @param count integer
 function M.non_blank_line_end(count)
   vim.validate("count", count, "number")
-  my.win.cursor.motion.NORMAL.non_blank_line_end(count)
+  count = math.floor(count)
+  local win = api.nvim_get_current_win()
+  local buf = api.nvim_win_get_buf(win)
+  local buf_line_count = api.nvim_buf_line_count(buf)
+  my.win.cursor.update(win, function(cursor)
+    return compute_non_blank_line_end_pos(buf, clamp_line(cursor[1] + count, buf_line_count), cursor)
+  end, true)
+end
+
+--- @param count integer
+function M.non_blank_line_start(count)
+  vim.validate("count", count, "number")
+  my.win.cursor.motion.NORMAL.non_blank_line_start(count)
 end
 
 return M

@@ -720,13 +720,22 @@ return {
   ["<M-c>"] = { "<C-o>c", "i", desc = "c" },
   ["<M-x>"] = { "<C-o>x", "i", desc = "x" },
   ["<M-S-`>"] = { "<C-o>~", "i", desc = "`" },
-  -- ["<M-d>"] = { "<C-o>d", "i", desc = "d" },
-  -- ["<M-y>"] = {
-  --   -- "<C-o>y",
-  --   function() end,
-  --   "i",
-  --   desc = "y",
-  -- },
   ["<M-f>"] = { "<C-o>f", "i", desc = "f" },
   ["<M-t>"] = { "<C-o>t", "i", desc = "t" },
+  ["<M-y>"] = {
+    function()
+      my.start_insert_operator("y")
+    end,
+    "i",
+  },
+  ["<M-d>"] = {
+    function()
+      my.start_insert_operator("d")
+    end,
+    "i",
+  },
+  ["<C-M-F13>"] = {
+    "<nop>",
+    "i",
+  },
 }

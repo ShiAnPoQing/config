@@ -174,7 +174,8 @@ function M.update(win, get_cursor, within_mcursor)
   vim.validate("within_mcursor", within_mcursor, "boolean", true)
   local buf = vim.api.nvim_win_get_buf(win)
   vim.api.nvim_win_set_cursor(win, get_cursor(vim.api.nvim_win_get_cursor(win)))
-  if within_mcursor and my.buf.mcursor.exist(buf) and vim.bo.follow then
+  local mode = vim.api.nvim_get_mode().mode
+  if within_mcursor and my.buf.mcursor.exist(buf) and (vim.bo.follow or mode == "i") then
     my.buf.mcursor.update(buf, function(mcursor)
       return get_cursor(mcursor)
     end)
