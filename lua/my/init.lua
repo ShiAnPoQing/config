@@ -321,26 +321,36 @@ do
     end
     local pattern = WORD and [[\S\+]] or [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]
     local cursor = vim.api.nvim_win_get_cursor(0)
-    local matches = my.buf.search(0, pattern, cursor, { count = 2, strict = false, start_kind = "byte_index" })
+    local matches = my.buf.search(0, pattern, cursor, {
+      limit = 2,
+      strict = false,
+      kind = "char",
+    })
     local cword_match = matches[1]
     local nword_match = matches[2]
     if not nword_match then
-      local line = vim.api.nvim_buf_get_lines(0, cword_match.row - 1, cword_match.row, true)[1]
-      vim.api.nvim_buf_set_lines(0, cword_match.row - 1, cword_match.row, true, { line:sub(1, cword_match.end_col) })
+      local line = vim.api.nvim_buf_get_lines(0, cword_match.start_row - 1, cword_match.start_row, true)[1]
+      vim.api.nvim_buf_set_lines(
+        0,
+        cword_match.start_row - 1,
+        cword_match.start_row,
+        true,
+        { line:sub(1, cword_match.end_col) }
+      )
       return
     end
-    if cword_match.end_col == nword_match.col then
+    if cword_match.end_col == nword_match.start_col then
       return
     end
-    if cword_match.row == nword_match.row then
-      local line = vim.api.nvim_buf_get_lines(0, cword_match.row - 1, cword_match.row, true)[1]
+    if cword_match.start_row == nword_match.start_row then
+      local line = vim.api.nvim_buf_get_lines(0, cword_match.start_row - 1, cword_match.start_row, true)[1]
       local left_part = line:sub(1, cword_match.end_col)
-      local right_part = line:sub(nword_match.col + 1)
-      vim.api.nvim_buf_set_lines(0, cword_match.row - 1, cword_match.row, true, { left_part .. right_part })
+      local right_part = line:sub(nword_match.start_col + 1)
+      vim.api.nvim_buf_set_lines(0, cword_match.start_row - 1, cword_match.start_row, true, { left_part .. right_part })
     else
-      local line = vim.api.nvim_buf_get_lines(0, cword_match.row - 1, cword_match.row, true)[1]
+      local line = vim.api.nvim_buf_get_lines(0, cword_match.start_row - 1, cword_match.start_row, true)[1]
       local new_line = line:sub(1, cword_match.end_col)
-      vim.api.nvim_buf_set_lines(0, cword_match.row - 1, cword_match.row, true, { new_line })
+      vim.api.nvim_buf_set_lines(0, cword_match.start_row - 1, cword_match.start_row, true, { new_line })
     end
   end
 
@@ -351,30 +361,35 @@ do
     end
     local pattern = WORD and [[\S\+]] or [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]
     local cursor = vim.api.nvim_win_get_cursor(0)
-    local matches = my.buf.search(0, pattern, cursor, { count = -2, strict = false, start_kind = "byte_index" })
+    local matches = my.buf.search(0, pattern, cursor, {
+      strict = false,
+      kind = "char",
+      limit = 2,
+      backward = true,
+    })
     local cword_match = matches[1]
     local nword_match = matches[2]
     if not nword_match then
-      local line = vim.api.nvim_buf_get_lines(0, cword_match.row - 1, cword_match.row, true)[1]
-      local new_line = line:sub(cword_match.col + 1)
-      vim.api.nvim_buf_set_lines(0, cword_match.row - 1, cword_match.row, true, { new_line })
+      local line = vim.api.nvim_buf_get_lines(0, cword_match.start_row - 1, cword_match.start_row, true)[1]
+      local new_line = line:sub(cword_match.start_col + 1)
+      vim.api.nvim_buf_set_lines(0, cword_match.start_row - 1, cword_match.start_row, true, { new_line })
       cursor[2] = cursor[2] + #new_line - #line
       vim.api.nvim_win_set_cursor(0, cursor)
       return
     end
-    if cword_match.col == nword_match.end_col then
+    if cword_match.start_col == nword_match.end_col then
       return
     end
-    if cword_match.row == nword_match.row then
-      local line = vim.api.nvim_buf_get_lines(0, cword_match.row - 1, cword_match.row, true)[1]
-      local new_line = line:sub(1, nword_match.end_col) .. line:sub(cword_match.col + 1)
-      vim.api.nvim_buf_set_lines(0, cword_match.row - 1, cword_match.row, true, { new_line })
+    if cword_match.start_row == nword_match.start_row then
+      local line = vim.api.nvim_buf_get_lines(0, cword_match.start_row - 1, cword_match.start_row, true)[1]
+      local new_line = line:sub(1, nword_match.end_col) .. line:sub(cword_match.start_col + 1)
+      vim.api.nvim_buf_set_lines(0, cword_match.start_row - 1, cword_match.start_row, true, { new_line })
       cursor[2] = cursor[2] + #new_line - #line
     else
-      local line = vim.api.nvim_buf_get_lines(0, cword_match.row - 1, cword_match.row, true)[1]
-      local new_line = line:sub(cword_match.col + 1)
+      local line = vim.api.nvim_buf_get_lines(0, cword_match.start_row - 1, cword_match.start_row, true)[1]
+      local new_line = line:sub(cword_match.start_col + 1)
       cursor[2] = cursor[2] + #new_line - #line
-      vim.api.nvim_buf_set_lines(0, cword_match.row - 1, cword_match.row, true, { new_line })
+      vim.api.nvim_buf_set_lines(0, cword_match.start_row - 1, cword_match.start_row, true, { new_line })
     end
     vim.api.nvim_win_set_cursor(0, cursor)
   end

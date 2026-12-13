@@ -62,7 +62,6 @@ function M.word_start(count, opts)
     return
   end
   local backward = count < 0
-  local search_word_position
   local win = vim.api.nvim_get_current_win()
   local buf = vim.api.nvim_win_get_buf(win)
   opts = opts or {}
@@ -77,23 +76,8 @@ function M.word_start(count, opts)
       return 0
     end,
   }
-
-  if backward then
-    search_word_position = function(cursor)
-      search_opts.end_row = cursor[1]
-      search_opts.end_col = cursor[2]
-      return my.buf.search_word_position(buf, search_opts)
-    end
-  else
-    search_word_position = function(cursor)
-      search_opts.start_row = cursor[1]
-      search_opts.start_col = cursor[2]
-      return my.buf.search_word_position(buf, search_opts)
-    end
-  end
-
   my.win.cursor.update(win, function(cursor)
-    local pos = search_word_position(cursor)
+    local pos = my.buf.search_word_position(buf, cursor, search_opts)
     if not pos then
       return cursor
     end
@@ -116,7 +100,6 @@ function M.word_end(count, opts)
   end
   opts = opts or {}
   local backward = count < 0
-  local search_word_position
   local win = vim.api.nvim_get_current_win()
   local buf = vim.api.nvim_win_get_buf(win)
   --- @type my.buf.search_position.Opts
@@ -129,22 +112,8 @@ function M.word_end(count, opts)
       return vim.fn.strcharlen(r.text) - 1
     end,
   }
-
-  if backward then
-    search_word_position = function(cursor)
-      search_opts.end_row = cursor[1]
-      search_opts.end_col = cursor[2]
-      return my.buf.search_word_position(buf, search_opts)
-    end
-  else
-    search_word_position = function(cursor)
-      search_opts.start_row = cursor[1]
-      search_opts.start_col = cursor[2]
-      return my.buf.search_word_position(buf, search_opts)
-    end
-  end
   my.win.cursor.update(win, function(cursor)
-    local pos = search_word_position(cursor)
+    local pos = my.buf.search_word_position(buf, cursor, search_opts)
     if not pos then
       return cursor
     end

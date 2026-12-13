@@ -152,17 +152,31 @@ function M.search_WORD(win, opts)
 end
 
 --- @class my.win.cursor.search_cword.Opts
---- @field start_kind? "byte_index"|"byte_offset" default "byte_offset"
+--- @field kind? "byte"|"char"
 
 --- @param win integer
 --- @param opts? my.win.cursor.search_cword.Opts
 function M.search_cword(win, opts)
-  return M.search(win, word_pattern, { count = 0, start_kind = opts and opts.start_kind })[1]
+  vim.validate("win", win, "number")
+  opts = opts or {}
+  local cursor = vim.api.nvim_win_get_cursor(win)
+  return my.buf.search(vim.api.nvim_win_get_buf(win), word_pattern, cursor, {
+    strict = false,
+    finish = cursor,
+    kind = opts.kind,
+  })[1]
 end
 
 --- @param win integer
-function M.search_cWORD(win)
-  return M.search(win, WORD_pattern, { count = 0 })[1]
+--- @param opts? my.win.cursor.search_cword.Opts
+function M.search_cWORD(win, opts)
+  vim.validate("win", win, "number")
+  opts = opts or {}
+  local cursor = vim.api.nvim_win_get_cursor(win)
+  return my.buf.search(vim.api.nvim_win_get_buf(win), WORD_pattern, cursor, {
+    finish = cursor,
+    kind = opts.kind,
+  })[1]
 end
 
 --- @param win integer

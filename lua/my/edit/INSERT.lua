@@ -7,26 +7,32 @@ do
   local function delete_cword(cWORD, backward)
     local pattern = cWORD and [[\(\s\+\)\|\(\S\+\)]] or [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)\|\(\s\+\)]]
     local cursor = vim.api.nvim_win_get_cursor(0)
-    local cword_match =
-      my.buf.search(0, pattern, cursor, { count = backward and -1 or 1, strict = false, start_kind = "byte_offset" })[1]
+    local cword_match = my.buf.search(0, pattern, cursor, {
+      strict = false,
+      backward = backward,
+      limit = 1,
+      kind = "byte",
+    })[1]
     if not cword_match then
       return
     end
-    local lnum = cword_match.row
+    local lnum = cword_match.start_row
     if lnum > cursor[1] then
       local start = cursor[1] - 1
       local end_ = lnum
       local lines = vim.api.nvim_buf_get_lines(0, start, end_, true)
-      local new_line = lines[1] .. lines[2]:sub(1, cword_match.col) .. lines[2]:sub(cword_match.end_col + 1)
+      local new_line = lines[1] .. lines[2]:sub(1, cword_match.start_col) .. lines[2]:sub(cword_match.end_col + 1)
       vim.api.nvim_buf_set_lines(0, start, end_, true, { new_line })
-      vim.api.nvim_win_set_cursor(0, { cursor[1], cword_match.col + #lines[1] })
+      vim.api.nvim_win_set_cursor(0, { cursor[1], cword_match.start_col + #lines[1] })
     else
       local start = lnum - 1
       local end_ = cursor[1]
       local lines = vim.api.nvim_buf_get_lines(0, start, end_, true)
-      local new_line = lines[1]:sub(1, cword_match.col) .. lines[1]:sub(cword_match.end_col + 1) .. (lines[2] or "")
+      local new_line = lines[1]:sub(1, cword_match.start_col)
+        .. lines[1]:sub(cword_match.end_col + 1)
+        .. (lines[2] or "")
       vim.api.nvim_buf_set_lines(0, start, end_, true, { new_line })
-      vim.api.nvim_win_set_cursor(0, { lnum, cword_match.col })
+      vim.api.nvim_win_set_cursor(0, { lnum, cword_match.start_col })
     end
   end
 
@@ -52,9 +58,9 @@ do
   }
 
   local function match_next_word(cursor, pattern)
-    local match = my.buf.search(0, pattern, cursor, { start_kind = "byte_offset", count = 1 })[1]
-    if match and match.col == cursor[2] then
-      match = my.buf.search(0, pattern, { match.row, match.end_col }, { start_kind = "byte_offset", count = 1 })[1]
+    local match = my.buf.search(0, pattern, cursor, { limit = 1 })[1]
+    if match and match.start_col == cursor[2] then
+      match = my.buf.search(0, pattern, { match.start_row, match.end_col }, { limit = 1 })[1]
     end
     return match
   end
@@ -67,22 +73,28 @@ do
       vim.api.nvim_set_current_line(line:sub(1, cursor[2]))
       return
     end
-    if match.row == cursor[1] then
+    if match.start_row == cursor[1] then
       local line = vim.api.nvim_get_current_line()
-      vim.api.nvim_set_current_line(line:sub(1, cursor[2]) .. line:sub(match.col + 1))
+      vim.api.nvim_set_current_line(line:sub(1, cursor[2]) .. line:sub(match.start_col + 1))
     else
       local start = cursor[1] - 1
       local end_ = match.end_row
       local lines = vim.api.nvim_buf_get_lines(0, start, end_, true)
-      local new_line = lines[1]:sub(1, cursor[2]) .. lines[2]:sub(match.col + 1)
+      local new_line = lines[1]:sub(1, cursor[2]) .. lines[2]:sub(match.start_col + 1)
       vim.api.nvim_buf_set_lines(0, start, end_, true, { new_line })
     end
   end
 
   local function match_prev_word(cursor, pattern)
-    local match = my.buf.search(0, pattern, cursor, { start_kind = "byte_offset", count = -1 })[1]
+    local match = my.buf.search(0, pattern, cursor, {
+      limit = 1,
+      backward = true,
+    })[1]
     if match and match.end_col == cursor[2] then
-      match = my.buf.search(0, pattern, { match.row, match.col }, { start_kind = "byte_offset", count = -1 })[1]
+      match = my.buf.search(0, pattern, { match.start_row, match.start_col }, {
+        limit = 1,
+        backward = true,
+      })[1]
     end
     return match
   end
@@ -96,17 +108,17 @@ do
       vim.api.nvim_win_set_cursor(0, { cursor[1], 0 })
       return
     end
-    if match.row == cursor[1] then
+    if match.start_row == cursor[1] then
       local line = vim.api.nvim_get_current_line()
       vim.api.nvim_set_current_line(line:sub(1, match.end_col) .. line:sub(cursor[2] + 1))
-      vim.api.nvim_win_set_cursor(0, { match.row, match.end_col })
+      vim.api.nvim_win_set_cursor(0, { match.start_row, match.end_col })
     else
-      local start = match.row - 1
+      local start = match.start_row - 1
       local end_ = cursor[1]
       local lines = vim.api.nvim_buf_get_lines(0, start, end_, true)
       local new_line = lines[1]:sub(1, match.end_col + 1) .. lines[2]:sub(cursor[2] + 1)
       vim.api.nvim_buf_set_lines(0, start, end_, true, { new_line })
-      vim.api.nvim_win_set_cursor(0, { match.row, match.end_col })
+      vim.api.nvim_win_set_cursor(0, { match.start_row, match.end_col })
     end
   end
 
@@ -118,13 +130,17 @@ do
     elseif name == "WORD" then
       match_word = my.win.cursor.search_WORD
     end
-    local match = match_word(0, { count = 1, strict = false, start_kind = "byte_offset" })[1]
+    local match = match_word(0, {
+      limit = 1,
+      strict = false,
+      kind = "byte",
+    })[1]
     if not match then
       local line = vim.api.nvim_get_current_line()
       vim.api.nvim_set_current_line(line:sub(1, cursor[2]))
       return
     end
-    if match.row == cursor[1] then
+    if match.start_row == cursor[1] then
       local line = vim.api.nvim_get_current_line()
       vim.api.nvim_set_current_line(line:sub(1, cursor[2]) .. line:sub(match.end_col + 1))
     else
@@ -144,24 +160,29 @@ do
     else
       match_word = my.win.cursor.search_WORD
     end
-    local match = match_word(0, { count = -1, strict = false, start_kind = "byte_offset" })[1]
+    local match = match_word(0, {
+      backward = true,
+      limit = 1,
+      strict = false,
+      kind = "byte",
+    })[1]
     if not match then
       local line = vim.api.nvim_get_current_line()
       vim.api.nvim_set_current_line(line:sub(cursor[2] + 1))
       vim.api.nvim_win_set_cursor(0, { cursor[1], 0 })
       return
     end
-    if match.row == cursor[1] then
+    if match.start_row == cursor[1] then
       local line = vim.api.nvim_get_current_line()
-      vim.api.nvim_set_current_line(line:sub(1, match.col) .. line:sub(cursor[2] + 1))
-      vim.api.nvim_win_set_cursor(0, { match.row, match.col })
+      vim.api.nvim_set_current_line(line:sub(1, match.start_col) .. line:sub(cursor[2] + 1))
+      vim.api.nvim_win_set_cursor(0, { match.start_row, match.start_col })
     else
-      local start = match.row - 1
+      local start = match.start_row - 1
       local end_ = cursor[1]
       local lines = vim.api.nvim_buf_get_lines(0, start, end_, true)
-      local new_line = lines[1]:sub(1, match.col) .. lines[2]:sub(cursor[2] + 1)
+      local new_line = lines[1]:sub(1, match.start_col) .. lines[2]:sub(cursor[2] + 1)
       vim.api.nvim_buf_set_lines(0, start, end_, true, { new_line })
-      vim.api.nvim_win_set_cursor(0, { match.row, match.col })
+      vim.api.nvim_win_set_cursor(0, { match.start_row, match.start_col })
     end
   end
 
@@ -212,24 +233,13 @@ do
   local WORD_pattern = [[\S\+]]
 
   local function yank_to_pattern_pos(pattern, offset, cursor, count, regname)
-    local backward = count < 0
-    --- @type my.buf.search_position.Opts
-    local opts = {
-      backward = backward,
-      kind = "byte",
-      limit = math.abs(count),
+    local pos = my.buf.search_position(0, pattern, cursor, {
       strict = false,
+      kind = "byte",
+      backward = count < 0,
+      limit = math.abs(count),
       offset = offset,
-    }
-    if backward then
-      opts.end_row = cursor[1]
-      opts.end_col = cursor[2]
-    else
-      opts.start_row = cursor[1]
-      opts.start_col = cursor[2]
-    end
-
-    local pos = my.buf.search_position(0, pattern, opts)
+    })
     if not pos then
       return
     end

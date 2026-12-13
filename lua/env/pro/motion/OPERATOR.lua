@@ -18,10 +18,10 @@ local M = {}
 local pattern = {
   word = {
     match_prev = function()
-      return my.win.cursor.search_word(0, { count = -1 })[1]
+      return my.win.cursor.search_word(0, { backward = true, limit = 1 })[1]
     end,
     match_next = function()
-      return my.win.cursor.search_word(0, { count = 1 })[1]
+      return my.win.cursor.search_word(0, { limit = 1 })[1]
     end,
     at_match_start = function()
       return my.win.cursor.at_word_start(0)
@@ -32,10 +32,10 @@ local pattern = {
   },
   WORD = {
     match_prev = function()
-      return my.win.cursor.search_WORD(0, { count = -1 })[1]
+      return my.win.cursor.search_WORD(0, { backward = true, limit = 1 })[1]
     end,
     match_next = function()
-      return my.win.cursor.search_WORD(0, { count = 1 })[1]
+      return my.win.cursor.search_WORD(0, { limit = 1 })[1]
     end,
     at_match_start = function()
       return my.win.cursor.at_WORD_start(0)
@@ -100,7 +100,7 @@ local function backward_word_end(is_WORD)
         return
       end
     else
-      if line == prev_word.row and col == prev_word.end_col + 1 then
+      if line == prev_word.start_row and col == prev_word.end_col + 1 then
         return
       end
       motion = motion .. "l"
@@ -200,8 +200,8 @@ local function forward_word_start(is_WORD)
     end
     -- case1:
     local line = vim.fn.line(".")
-    if line == next_word.row then
-      if col ~= next_word.col then
+    if line == next_word.start_row then
+      if col ~= next_word.start_col then
         -- has space between the two words.
         -- like: "Hell|o|    World"
         local old_selection = vim.o.selection

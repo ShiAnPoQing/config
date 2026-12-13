@@ -197,7 +197,7 @@ function M.find_forward_paragraph_start(count)
 end
 
 --- @param pattern string
---- @param offset fun(result: my.buf._search.Result): integer
+--- @param offset fun(result: my.buf.search.Result): integer
 --- @param kind "byte"|"char"
 --- @return fun(count: integer, opts: table)
 function M.create_pattern_motion(pattern, offset, kind)
@@ -209,34 +209,16 @@ function M.create_pattern_motion(pattern, offset, kind)
       return
     end
     opts = opts or {}
-    --- @type my.buf.search_position.Opts
-    local search_opts = {
-      backward = count < 0,
-      kind = kind,
-      offset = offset,
-      limit = math.abs(count),
-      strict = false,
-    }
-    --- @type fun(cursor: [integer, integer])
-    local get_search_opts = search_opts.backward
-        and function(cursor)
-          search_opts.end_row = cursor[1]
-          search_opts.end_col = cursor[2]
-          search_opts.start_row = nil
-          search_opts.start_col = nil
-          return search_opts
-        end
-      or function(cursor)
-        search_opts.start_row = cursor[1]
-        search_opts.start_col = cursor[2]
-        search_opts.end_row = nil
-        search_opts.end_col = nil
-        return search_opts
-      end
     local win = vim.api.nvim_get_current_win()
     local buf = vim.api.nvim_win_get_buf(win)
     my.win.cursor.update(win, function(cursor)
-      local pos = my.buf.search_position(buf, pattern, get_search_opts(cursor))
+      local pos = my.buf.search_position(buf, pattern, cursor, {
+        backward = count < 0,
+        kind = kind,
+        offset = offset,
+        limit = math.abs(count),
+        strict = false,
+      })
       if pos then
         return pos
       end
@@ -248,14 +230,14 @@ end
 local word_pattern = [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]
 local WORD_pattern = [[\S\+]]
 
---- @param offset fun(result: my.buf._search.Result): integer
+--- @param offset fun(result: my.buf.search.Result): integer
 --- @param kind "byte"|"char"
 --- @return fun(count: integer, opts: table)
 function M.create_word_motion(offset, kind)
   return M.create_pattern_motion(word_pattern, offset, kind)
 end
 
---- @param offset fun(result: my.buf._search.Result): integer
+--- @param offset fun(result: my.buf.search.Result): integer
 --- @param kind "byte"|"char"
 --- @return fun(count: integer, opts: table)
 function M.create_WORD_motion(offset, kind)
