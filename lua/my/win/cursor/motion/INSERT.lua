@@ -31,17 +31,17 @@ local shared = my.win.cursor.motion._shared --[[@as my.win.cursor.motion._shared
 local api = vim.api
 
 M.word_end = shared.create_word_motion(function(result)
-  return result.end_col - result.col
-end, "byte_offset")
+  return vim.fn.strcharlen(result.text)
+end, "byte")
 M.WORD_end = shared.create_WORD_motion(function(result)
-  return result.end_col - result.col
-end, "byte_offset")
+  return vim.fn.strcharlen(result.text)
+end, "byte")
 M.word_start = shared.create_word_motion(function()
   return 0
-end, "byte_offset")
+end, "byte")
 M.WORD_start = shared.create_WORD_motion(function()
   return 0
-end, "byte_offset")
+end, "byte")
 
 --- @param line integer
 --- @param max_line integer

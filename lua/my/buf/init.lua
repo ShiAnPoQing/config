@@ -162,6 +162,10 @@ do
   --- @field strict? boolean default true
   --- @field count? integer default 1
   --- @field start_kind? "byte_index"|"byte_offset" default "byte_offset"
+  --- @field start_row? integer
+  --- @field start_col? integer
+  --- @field end_row? integer
+  --- @field end_col? integer
 
   --- @class my.buf.search.Result
   --- @field row integer 1-based
@@ -315,30 +319,242 @@ do
     return matches
   end
 
-  --- 在 buffer 中按 Vim pattern 查找匹配，从 start 位置字符开始，返回长度最多 count 的匹配数组
-  ---
-  --- @param buf integer Buffer id, or `0` for current buffer
-  --- @param pattern string Vim pattern
-  --- @param start [integer, integer] 匹配起始位置 `(1, 0)-based`
-  --- see `my.buf.search.Opts.start_kind`
-  --- @param opts? my.buf.search.Opts Optional parameters:
-  --- - count: (integer, default: 1) 指定匹配的方向与至多返回的匹配数，
-  --- 正数代表向前匹配,
-  --- 负数代表向后匹配,
-  --- 0 代表仅匹配起始字符所在的 match，至多返回一个匹配数
-  --- - strict: (boolean, default: true)
-  --- - start_kind: ("byte_offset"|"byte_index", default: "byte_offset") 决定 start 位置类型
-  ---     - "byte_index" 代表 start 是字符位置
-  ---     - "byte_offset" 代表 start 是字符边界位置
-  --- @return my.buf.search.Result[] # 无匹配时返回空数组
-  --- - row: (integer) 匹配的起始 row 1-based
-  --- - col: (integer) 匹配的起始 col 0-based start_inclusive
-  --- - end_row: (integer) 匹配的结束 row 1-based
-  --- - end_col: (integer) 匹配的结束 col 0-based end-exclusive
-  --- - text: (string) 匹配的文本
+  --- @param limit any
+  --- @return integer|nil
+  local function normalize_limit(limit)
+    if not limit then
+      return
+    end
+    if type(limit) ~= "number" then
+      error(string.format('my.buf.search(): "%s" expected number, but got type %s', limit, type(limit)))
+    end
+    if limit <= 0 then
+      error(string.format('my.buf.search(): "%s" must >= 1'))
+    end
+    return math.floor(limit)
+  end
 
   --- @param buf integer
-  function M._search(buf, pattern, start, opts) end
+  --- @param range my.buf._search.Opts
+  --- @return integer, integer, integer, integer
+  local function normalize_range(buf, range)
+    local start_row, start_col, end_row, end_col = range.start_row, range.start_col, range.end_row, range.end_col
+    if start_row and type(start_row) ~= "number" then
+      start_row = nil
+    end
+    if start_col and type(start_col) ~= "number" then
+      start_col = nil
+    end
+    if end_row and type(end_row) ~= "number" then
+      end_row = nil
+    end
+    if end_col and type(end_col) ~= "number" then
+      end_col = nil
+    end
+    start_row = start_row and math.floor(start_row) or 1
+    end_row = end_row and math.floor(end_row) or vim.api.nvim_buf_line_count(buf)
+    start_col = start_col and math.floor(start_col) or 0
+    local end_line = vim.api.nvim_buf_get_lines(buf, end_row - 1, end_row, false)[1]
+    end_col = end_col and math.floor(end_col) or #end_line
+    return start_row, start_col, end_row, end_col
+  end
+
+  --- @class my.buf._search.Opts
+  --- @field start_row? integer default 1
+  --- @field start_col? integer default 0
+  --- @field end_row? integer default buffer end row
+  --- @field end_col? integer default buffer end col
+  --- @field limit? integer default nil
+  --- @field backward? boolean default nil
+  --- @field strict? boolean default true
+  --- @field kind? "char"|"byte" default "byte"
+
+  --- @class my.buf._search.Result
+  --- @field start_row integer
+  --- @field start_col integer
+  --- @field end_row integer
+  --- @field end_col integer
+  --- @field text string
+
+  --- @class my.buf._search._Opts
+  --- @field start_row integer
+  --- @field start_col integer
+  --- @field end_row integer
+  --- @field end_col integer
+  --- @field limit integer|nil
+  --- @field backward boolean
+  --- @field strict boolean
+  --- @field kind "char"|"byte"
+
+  --- @param buf integer
+  --- @param opts my.buf._search.Opts
+  --- @return my.buf._search._Opts
+  local function normalize_search_opts(buf, opts)
+    local limit = normalize_limit(opts.limit)
+    local backward = opts.backward == true
+    local strict = opts.strict ~= false
+    local kind = opts.kind == "char" and opts.kind or "byte"
+    local start_row, start_col, end_row, end_col = normalize_range(buf, opts)
+
+    return {
+      strict = strict,
+      start_row = start_row,
+      start_col = start_col,
+      end_row = end_row,
+      end_col = end_col,
+      backward = backward,
+      limit = limit,
+      kind = kind,
+    }
+  end
+
+  --- @param buf integer
+  --- @param pattern string,
+  --- @param opts my.buf._search._Opts
+  --- @return my.buf._search.Result[]
+  local function search(buf, pattern, opts)
+    buf = buf == 0 and vim.api.nvim_get_current_buf() or buf
+    local start_row, start_col, end_row, end_col = opts.start_row, opts.start_col, opts.end_row, opts.end_col
+
+    local limit = opts.limit
+    local strict = opts.strict
+    local backward = opts.backward
+
+    if opts.kind == "char" then
+      if strict then
+        local line = vim.api.nvim_buf_get_lines(buf, start_row - 1, start_row, false)[1]
+        local start_char = vim.fn.strpart(line, start_col, 1, 1)
+        start_col = start_col + #start_char
+      else
+        local line = vim.api.nvim_buf_get_lines(buf, end_row - 1, end_row, false)[1]
+        local end_char = vim.fn.strpart(line, end_col, 1, 1)
+        end_col = end_col + #end_char
+      end
+    end
+
+    --- @type  my.buf._search.Result[]
+    local matches = {}
+
+    local function should_match(line, item)
+      local match_start_col = item.byteidx
+      local match_end_col = match_start_col + #item.text
+
+      return (
+        (
+          line == start_row
+          and ((strict and match_start_col >= start_col) or (not strict and match_end_col > start_col))
+        ) or line ~= start_row
+      )
+        and (
+          (line == end_row and ((strict and match_end_col <= end_col) or (not strict and match_start_col < end_col)))
+          or line ~= end_row
+        )
+    end
+
+    --- @param lnum integer
+    --- @param end_ integer
+    --- @param step integer
+    local function match(lnum, end_, step)
+      if (step > 0 and lnum > end_) or (step < 0 and lnum < end_) then
+        return
+      end
+
+      --- @type any[]
+      local list = vim.fn.matchbufline(buf, pattern, lnum, lnum)
+      if step < 0 then
+        --- @diagnostic disable-next-line: undefined-field
+        list = vim.iter(list):rev():totable()
+      end
+      for _, item in ipairs(list) do
+        if should_match(lnum, item) then
+          matches[#matches + 1] = {
+            start_row = lnum,
+            start_col = item.byteidx,
+            end_row = lnum,
+            end_col = item.byteidx + #item.text,
+            text = item.text,
+          }
+        end
+        if limit and #matches == limit then
+          return
+        end
+      end
+      match(lnum + step, end_, step)
+    end
+
+    if backward then
+      match(end_row, start_row, -1)
+    else
+      match(start_row, end_row, 1)
+    end
+
+    return matches
+  end
+
+  --- @param buf integer
+  --- @param pattern string
+  --- @param opts my.buf._search.Opts
+  --- @return my.buf._search.Result[]
+  function M._search(buf, pattern, opts)
+    vim.validate("buf", buf, "number")
+    vim.validate("pattern", pattern, "string")
+    vim.validate("opts", opts, "table")
+    return search(buf, pattern, normalize_search_opts(buf, opts))
+  end
+
+  --- @class my.buf.search_position.Opts: my.buf._search.Opts
+  --- @field offset? fun(result: my.buf._search.Result): integer default 0
+
+  --- @param buf integer
+  --- @param pattern string
+  --- @param opts? my.buf.search_position.Opts
+  --- @return [integer, integer]|nil
+  function M.search_position(buf, pattern, opts)
+    vim.validate("buf", buf, "number")
+    vim.validate("pattern", pattern, "string")
+    vim.validate("opts", opts, "table", true)
+    opts = opts or {}
+    local _opts = normalize_search_opts(buf, opts)
+    local strict = _opts.strict
+    local backward = _opts.backward
+    local get_offset = type(opts.offset) == "function" and opts.offset or function()
+      return 0
+    end
+
+    --- @param result my.buf._search.Result
+    --- @return integer
+    local function compute_col(result)
+      local offset = get_offset(result)
+      offset = type(offset) == "number" and math.floor(offset) or 0
+      offset = math.max(0, offset)
+      return result.start_col + #vim.fn.strcharpart(result.text, 0, offset)
+    end
+
+    if strict then
+      local results = search(buf, pattern, _opts)
+      local last = results[#results]
+      if not last then
+        return
+      end
+      return { last.end_row, compute_col(last) }
+    end
+
+    local limit = _opts.limit and _opts.limit + 1
+    _opts.limit = limit
+    local results = search(buf, pattern, _opts)
+    local last = results[#results]
+    if not last then
+      return
+    end
+    if limit or #results == limit then
+      local first_match = results[1]
+      local col = compute_col(first_match)
+      if (not backward and col > _opts.start_col) or (backward and col < _opts.end_col) then
+        last = results[#results - 1]
+      end
+    end
+    return { last.start_row, compute_col(last) }
+  end
 
   --- @param buf integer Buffer id, or `0` for current buffer
   --- @param start [integer, integer] 匹配起始位置 `(1, 0)-based`
@@ -358,78 +574,18 @@ do
     return my.buf.search(buf, [[\S\+]], start, opts)
   end
 
-  --- @param buf integer Buffer id, or `0` for current buffer
-  --- @param pattern string Vim pattern
-  --- @param get_position fun(result: my.buf.search.Result): integer
-  --- @param start [integer, integer] 匹配起始位置 `(1, 0)-based`
-  --- @param opts? my.buf.search.Opts
+  --- @param buf integer
+  --- @param opts? my.buf.search_position.Opts
   --- @return [integer, integer]|nil
-  function M.search_position(buf, pattern, get_position, start, opts)
-    vim.validate("buf", buf, "number")
-    vim.validate("start", start, "table")
-    vim.validate("pattern", pattern, "string")
-    vim.validate("get_position", get_position, "function")
-    vim.validate("opts", opts, "table", true)
-    opts = opts or {}
-    local count = opts.count or 0
-
-    --- @param match my.buf.search.Result
-    --- @return integer
-    local function get_col(match)
-      local offset = get_position(match)
-      local col = offset + match.col
-      local start_col = match.col
-      if col < start_col then
-        return start_col
-      end
-      local end_col = match.end_col
-      end_col = opts.start_kind == "byte_index" and end_col - 1 or end_col
-      if col > end_col then
-        return end_col
-      end
-      return col
-    end
-
-    if count == 0 or opts.strict ~= false then
-      local matches = my.buf.search(buf, pattern, start, opts)
-      local match = matches[#matches]
-      if not match then
-        return
-      end
-      local col = get_col(match)
-      return { match.row, col }
-    end
-    count = count > 0 and count + 1 or count - 1
-    opts.count = count
-    local matches = my.buf.search(buf, pattern, start, opts)
-    if #matches == 0 then
-      return
-    end
-    local first_match = matches[1]
-    local last_match = matches[#matches]
-    local col = get_col(first_match)
-    if (count > 0 and col > start[2]) or (count < 0 and col < start[2]) then
-      last_match = #matches == math.abs(count) and matches[#matches - 1] or last_match
-    end
-    return { last_match.row, get_col(last_match) }
+  function M.search_word_position(buf, opts)
+    return my.buf.search_position(buf, [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], opts)
   end
 
   --- @param buf integer
-  --- @param get_position fun(result: my.buf.search.Result): integer
-  --- @param start [integer, integer]
-  --- @param opts? my.buf.search.Opts
+  --- @param opts? my.buf.search_position.Opts
   --- @return [integer, integer]|nil
-  function M.search_word_position(buf, get_position, start, opts)
-    return my.buf.search_position(buf, [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], get_position, start, opts)
-  end
-
-  --- @param buf integer
-  --- @param get_position fun(result: my.buf.search.Result): integer
-  --- @param start [integer, integer]
-  --- @param opts? my.buf.search.Opts
-  --- @return [integer, integer]|nil
-  function M.search_WORD_position(buf, get_position, start, opts)
-    return my.buf.search_position(buf, [[\S\+]], get_position, start, opts)
+  function M.search_WORD_position(buf, opts)
+    return my.buf.search_position(buf, [[\S\+]], opts)
   end
 end
 

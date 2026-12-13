@@ -211,9 +211,25 @@ do
   local word_pattern = [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]
   local WORD_pattern = [[\S\+]]
 
-  local function yank_to_pattern_pos(pattern, get_pos, cursor, count, regname)
-    local pos =
-      my.buf.search_position(0, pattern, get_pos, cursor, { start_kind = "byte_offset", strict = false, count = count })
+  local function yank_to_pattern_pos(pattern, offset, cursor, count, regname)
+    local backward = count < 0
+    --- @type my.buf.search_position.Opts
+    local opts = {
+      backward = backward,
+      kind = "byte",
+      limit = math.abs(count),
+      strict = false,
+      offset = offset,
+    }
+    if backward then
+      opts.end_row = cursor[1]
+      opts.end_col = cursor[2]
+    else
+      opts.start_row = cursor[1]
+      opts.start_col = cursor[2]
+    end
+
+    local pos = my.buf.search_position(0, pattern, opts)
     if not pos then
       return
     end
@@ -236,7 +252,7 @@ do
   end
 
   local get_pattern_end = function(result)
-    return result.end_col - result.col
+    return vim.fn.strcharlen(result.text)
   end
 
   local get_pattern_start = function()

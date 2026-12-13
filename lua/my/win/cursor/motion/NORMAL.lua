@@ -9,17 +9,17 @@ local api = vim.api
 local fn = vim.fn
 
 M.word_end = shared.create_word_motion(function(result)
-  return result.end_col - result.col
-end, "byte_index")
+  return vim.fn.strcharlen(result.text) - 1
+end, "char")
 M.WORD_end = shared.create_WORD_motion(function(result)
-  return result.end_col - result.col
-end, "byte_index")
+  return vim.fn.strcharlen(result.text) - 1
+end, "char")
 M.word_start = shared.create_word_motion(function()
   return 0
-end, "byte_index")
+end, "char")
 M.WORD_start = shared.create_WORD_motion(function()
   return 0
-end, "byte_index")
+end, "char")
 
 --]]
 

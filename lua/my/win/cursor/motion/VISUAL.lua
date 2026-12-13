@@ -61,13 +61,39 @@ function M.word_start(count, opts)
   if count == 0 then
     return
   end
-  opts = opts or {}
+  local backward = count < 0
+  local search_word_position
   local win = vim.api.nvim_get_current_win()
   local buf = vim.api.nvim_win_get_buf(win)
-  my.win.cursor.update(win, function(cursor)
-    local pos = my.buf.search_word_position(buf, function()
+  opts = opts or {}
+
+  --- @type my.buf.search_position.Opts
+  local search_opts = {
+    limit = math.abs(count),
+    backward = backward,
+    kind = "byte",
+    strict = false,
+    offset = function()
       return 0
-    end, cursor, { strict = false, count = count, start_kind = "byte_index" })
+    end,
+  }
+
+  if backward then
+    search_word_position = function(cursor)
+      search_opts.end_row = cursor[1]
+      search_opts.end_col = cursor[2]
+      return my.buf.search_word_position(buf, search_opts)
+    end
+  else
+    search_word_position = function(cursor)
+      search_opts.start_row = cursor[1]
+      search_opts.start_col = cursor[2]
+      return my.buf.search_word_position(buf, search_opts)
+    end
+  end
+
+  my.win.cursor.update(win, function(cursor)
+    local pos = search_word_position(cursor)
     if not pos then
       return cursor
     end
@@ -89,17 +115,41 @@ function M.word_end(count, opts)
     return
   end
   opts = opts or {}
+  local backward = count < 0
+  local search_word_position
   local win = vim.api.nvim_get_current_win()
   local buf = vim.api.nvim_win_get_buf(win)
+  --- @type my.buf.search_position.Opts
+  local search_opts = {
+    limit = math.abs(count),
+    backward = backward,
+    kind = "byte",
+    strict = false,
+    offset = function(r)
+      return vim.fn.strcharlen(r.text) - 1
+    end,
+  }
+
+  if backward then
+    search_word_position = function(cursor)
+      search_opts.end_row = cursor[1]
+      search_opts.end_col = cursor[2]
+      return my.buf.search_word_position(buf, search_opts)
+    end
+  else
+    search_word_position = function(cursor)
+      search_opts.start_row = cursor[1]
+      search_opts.start_col = cursor[2]
+      return my.buf.search_word_position(buf, search_opts)
+    end
+  end
   my.win.cursor.update(win, function(cursor)
-    local pos = my.buf.search_word_position(buf, function(result)
-      return result.end_col - result.col
-    end, cursor, { strict = false, count = count, start_kind = "byte_index" })
+    local pos = search_word_position(cursor)
     if not pos then
       return cursor
     end
     local col = pos[2]
-    if count < 0 and cursor[1] == pos[1] and col < cursor[2] - 1 then
+    if backward and cursor[1] == pos[1] and col < cursor[2] - 1 then
       return { pos[1], col + 1 }
     end
     return pos

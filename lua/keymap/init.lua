@@ -69,7 +69,7 @@ function M.setup()
   })
 
   vim.api.nvim_create_autocmd("ModeChanged", {
-    callback = function(ev)
+    callback = function()
       if vim.tbl_isempty(mode_pending_load_modules) then
         mode_pending_load_modules = nil
         return true
