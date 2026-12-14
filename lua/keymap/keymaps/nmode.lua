@@ -21,12 +21,12 @@ return {
     desc = "[motion]: line end",
   },
   ["i"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.word_start(-vim.v.count1)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.NORMAL.word_start(-vim.v.count1, { wrap = false })<Cr>",
     "n",
     desc = "[motion]: backward word start",
   },
   ["o"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.word_end(vim.v.count1)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.NORMAL.word_end(vim.v.count1, { wrap=false })<Cr>",
     "n",
     desc = "[motion]: forward word end",
   },

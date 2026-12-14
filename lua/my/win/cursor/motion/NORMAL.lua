@@ -21,8 +21,6 @@ M.WORD_start = shared.create_WORD_motion(function()
   return 0
 end, "char")
 
---]]
-
 --- @param count integer
 function M.paragraph_start(count)
   vim.validate("count", count, "number")

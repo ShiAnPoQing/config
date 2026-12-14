@@ -15,6 +15,11 @@ local option_specs = {
     scope = { "w" },
     default = false,
   },
+  cross_line = {
+    type = "boolean",
+    scope = { "w" },
+    default = true,
+  },
 }
 
 --- @param k any

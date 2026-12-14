@@ -1,94 +1,103 @@
 --[[
-Option type:
+选项类型:
   global
-  local to buffer
-  local to window
   global or local to buffer
   global or local to window
+  global or local to tabpage
+  local to buffer
+  local to window
 
-每一种选项类型都有 local value 和 global value
+选项类型分类: 即选项是对哪种实例起作用的
+  1. 面向 neovim 实例: global
+  2. 面向 buffer 实例: local to buffer/global or local to buffer
+  3. 面向 window 实例: local to window/global or local to window
+  4. 面向 tabpage 实例: global or local to tabpage
 
-:set        设置 local value 和 global value
-:setlocal   设置 local value
-:setglobal  设置 global value
+面向同种类型的每个实例都有两个 value 表:
+  1. local value 表: 最终生效的选项值从该表访问得出
+  2. global value 表:
+    1. 用于该实例的 local value 表的 copy 或 fallback，
+    2. 用于未来实例的 global value 表的 copy 或 ref
+
+对于 local to buffer/local to window
+  1. A global value table === copy(B global value table)
+  2. A local value table === copy(A global value table)，
+  3. A global value table 作为 copy 模板
+  -----------------------------------------------------
+  B: global value table →(copy) → local value table →(change) →(change) ...
+            ↓(change)
+            ↓(change)
+            ↓(copy)
+  A: global value table →(copy) → local value table →(change) →(change) ...
+            ↓(change)
+            ↓(change)
+            ↓(copy)
+  C: global value table →(copy) → local value table
+  -----------------------------------------------------
 
 
-global: 强调不同 buffer 的 option 的一致性
-      1. 所有 buffer: global/local value 是该 buffer 的 Effect value
+对于 global or local to buffer/global or local to window/global or local to tabpage
+  1. A global value table === B global value table
+  2. A local value table === { __index = A global value table }
+  3. A global value table 作为 ref 模板
+  -----------------------------------------------------
+  B: global value table ←(fallback) local value table →(change) →(reset) → fallback to global value
+            ↓(ref)
+  A: global value table ←(fallback) local value table →(change) →(reset) → fallback to global value
+            ↓(ref)
+  C: global value table ←(fallback) local value table
+  -----------------------------------------------------
 
-      注意：local 和 global 公用一个 value 表，所以 local value 与 global value 总是一样的
-          所以：
-            set option=value
-            setglobal option? -> value
-            setlocal option? -> value
+1. 面向 neovim 实例: 强调选项值的一致性
+  1. global: local 和 global 公用一个 value 表
 
-            setglobal option=value
-            setlocal option? -> value
+     global_value_table = {}
+     local_value_table = global_value_table
 
-            setlocal option=value
-            setglobal option? -> value
+2. 面向 buffer 实例: 强调 buffer 选项值的独立性
+  1. local to buffer: 强调 buffer 选项值的独立性
 
-local to buffer: 强调不同 buffer 的 option 的独立性
-              1. 所有 buffer: local value 是该 buffer 的 Effect value，而 local value 初始化为 global value
+     global_value_table = {}
+     buffer1_global_value_table = copy(global_value_table)
+     buffer1_local_value_table = copy(buffer1_global_value_table)
+     buffer2_global_value_table = copy(buffer1_global_value_table)
+     buffer2_local_value_table = copy(buffer2_global_value_table)
 
-                 global value
-                      │
-                      ├── Buffer A → local value
-                      ├── Buffer B → local value
-                      └── Buffer C → local value
+  2. global or local to buffer: 强调显式指定选项值的独立性, 强调未显式指定选项值的共享性
 
-              :setlocal       当前 buffer
+     global_value_table = {}
+     buffer1_global_value_table = global_value_table
+     buffer1_local_value_table = { __index = buffer1_global_value_table }
+     buffer2_global_value_table = buffer1_global_value_table = global_value_table
+     buffer2_local_value_table = { __index = buffer2_global_value_table }
 
-local to window: 强调不同 buffer 的 option 的独立性，强调相同 buffer 的 option 在不同 window 中的独立性
-              1. 特定窗口中的 buffer：local value 是该 buffer 的 Effect value，而 local value 初始化为 global value
+2. 面向 window 实例: 强调 window 选项值的独立性
+  1. local to window: 强调 window 选项值的独立性
 
-                      ┌── Buffer A → local value1
-                      ├── Buffer B → local value1
-                   Window B
-                      │
-                 global value
-                      │
-                   Window A
-                      ├── Buffer A → local value2
-                      └── Buffer B → local value2
+     global_value_table = {}
+     window1_global_value_table = copy(global_value_table)
+     window1_local_value_table = copy(window1_global_value_table)
+     window2_global_value_table = copy(window1_global_value_table)
+     window2_local_value_table = copy(window2_global_value_table)
 
-              :setlocal       当前窗口下的当前 buffer
+  2. global or local to window: 强调显式指定选项值的独立性, 强调未显式指定选项值的共享性
+     global value 表用于 local value 表的 fallback
 
-global or local to buffer: 强调特定 buffer 的 option 的特殊性
-              1. 未指定 local value 的 buffer：则 global value 是该 buffer 的 Effect value
-              2. 指定了 local value 的 buffer：则 local value 是该 buffer 的 Effect value，而 local value 初始化为 global value
-              注意：默认值会被视为 local value
+     global_value_table = {}
+     window1_global_value_table = global_value_table
+     window1_local_value_table = { __index = window1_global_value_table }
+     window2_global_value_table = window1_global_value_table = global_value_table
+     window2_local_value_table = { __index = window2_global_value_table }
 
-                 global value
-                      │
-                      ├── Buffer A → local value
-                      ├── Buffer B → local value
-                      └── Buffer C → global value(未指定 local value)
+2. 面向 tabpage 实例:
+  1. global or local to tabpage: 强调显式指定选项值的独立性, 强调未显式指定选项值的共享性
+     global value 表用于 local value 表的 fallback
 
-              :setlocal       当前 buffer
-
-global or local to window: 强调在特定 buffer 的 option 的特殊性，强调特定 buffer 的 option 在特定 window 中的特殊性
-              1. 特定窗口中未指定 local value 的 buffer：则 global value 是该 buffer 的 Effect value
-              2. 特定窗口中指定了 local value 的 buffer：则 local value 是该 buffer 的 Effect value，而 local value 初始化为 global value
-
-                      ┌── Buffer A → global value(在该窗口中未指定 local value)
-                      ├── Buffer B → local value1
-                   Window B
-                      │
-                 global value
-                      │
-                   Window A
-                      ├── Buffer A → local value2
-                      └── Buffer B → global value(在该窗口中未指定 local value)
-
-              :setlocal       当前窗口下的当前 buffer
-
-:set 命令
-  缺点：setlocal 只相对于当前 buffer，不够灵活
-
-vim.opt           是 :set 的 lua 实现
-vim.opt_local     是 :setlocal 的 lua 实现
-vim.opt_global    是 :setglobal 的 lua 实现
+     global_value_table = {}
+     tabpage1_global_value_table = global_value_table
+     tabpage1_local_value_table = { __index = tabpage1_global_value_table }
+     tabpage2_global_value_table = tabpage1_global_value_table = global_value_table
+     tabpage2_local_value_table = { __index = tabpage2_global_value_table }
 
 ---------------------------------------------------------------------------------------------------
               命令         全局值    本地值     条件
@@ -101,39 +110,47 @@ vim.opt_global    是 :setglobal 的 lua 实现
   :setlocal option?         -         显示
  :setglobal option?         显示      -
 ---------------------------------------------------------------------------------------------------
+:set              设置 local value  设置 global value
+:setlocal         设置 local value
+:setglobal        设置 global value
 
-vim.o 等命令
-  增加了 setlocal 的灵活性，可以指定 buffer 或者指定 window 下的 current buffer
+vim.opt           :set 的 lua 实现
+vim.opt_local     :setlocal 的 lua 实现
+vim.opt_global    :setglobal 的 lua 实现
 
-  使用思路：
-    1. 确定 Option 类型
-    2. 确定要设置的 value 类型：local value 或者 global value 或者 local and global value
-    3. 根据需求选择对应的 Lua 接口
+缺点: 无法指定实例
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+vim.o             global                                     :set        设置 global value && 设置 local value
+                  local to buffer/global or local to buffer  :set        设置 global value && 设置 current buffer local value
+                  local to window/global or local to window  :set        设置 global value && 设置 current window local value
+                  global or local to tabpage                 :set        设置 global value && 设置 current tabpage local value
 
----------------------------------------------------------------------------------------------------
-Lua                        Like               option type
-vim.o                      :set               global
-                                              local to buffer/global or local to buffer(:setlocal: 设置当前 buffer 的 local value)
-                                              local to window/global or local to window(:setlocal: 设置当前 window 下的 current buffer 的 local value)
+vim.go            ALL                                        :setglobal  设置 global value
 
-vim.go                     :setglobal         ALL
+vim.bo[{buf}]     local to buffer/global or local to buffer  :setlocal   设置 {buf} local value
 
-vim.bo[{bufnr}]            :setlocal          local to buffer
-                           :setlocal          global or local to buffer
+vim.wo[{win}]     local to window                            :set        设置 {win} local value && 设置 global value
+                  global or local to window                  :setlocal   设置 {win} local value
 
-vim.wo[{winid}]            :set               local to window
-                           :setlocal          global or local to window
-vim.wo[w][0]               :setlocal          local to window
-                           :setlocal          global or local to window
----------------------------------------------------------------------------------------------------
+vim.wo[{win}][0]  local to window                            :setlocal   设置 {win} local value
+                  global or local to window                  :setlocal   设置 {win} local value
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+API: nvim_set_option_value
 
-API: nvim_set_option_value 
+scope=nil                   :set              global
+scope=nil, buf={buf}        :set              local to buffer/global or local to buffer
+scope=nil, win={win}        :set              local to window/global or local to window
+scope=nil, tab={tab}        :set              global or local to tabpage
 
-scope=nil                   :set              ALL
-scope=global                :setglobal        ALL
-scope=local                 :setlocal         ALL
-scope=local, buf={bufnr}    :setlocal         local to buffer/global or local to buffer
-scope=local, win={winid}    :setlocal         local to window/global or local to window
+scope=global                :setglobal        global
+scope=global, buf={buf}     :setglobal        local to buffer/global or local to buffer
+scope=global, win={win}     :setglobal        local to window/global or local to window
+scope=global, tab={tab}     :setglobal        global or local to tabpage
+
+scope=local                 :setlocal         global
+scope=local, buf={buf}      :setlocal         local to buffer/global or local to buffer
+scope=local, win={win}      :setlocal         local to window/global or local to window
+scope=local, tab={tab}      :setlocal         global or local to tabpage
 
 
 :set
@@ -154,25 +171,6 @@ Get:
   echo wildignore
   print(vim.o.wildignore)
   print(vim.opt.wildignore:get())
-
-
-
-
-
-
-场景分析：
-1. list 决定是否能显示 listchars
-2. listchars 决定如何显示
-
-1. list 是 local to window:
-      1.不同 buffer list 的独立性
-      2.相同 buffer 在不同的 window 中 list 的独立性：
-
-      在特定窗口哪些 buffer 需要 list
-
-2. listchars 是 global or local to window
-      不同的 window 在同时编辑同一个 buffer，且 list 都为 true
-      可以选择特定窗口显示 local value listchars，也可以选择特定窗口显示 global value listchars
 --]]
 
 vim.o.autowrite = false

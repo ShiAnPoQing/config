@@ -344,7 +344,7 @@ do
     if not last then
       return
     end
-    if limit or #results == limit then
+    if limit and #results == limit then
       local first_match = results[1]
       local col = compute_col(first_match)
       if (not backward and col > _opts.start_col) or (backward and col < _opts.end_col) then

@@ -1,4 +1,34 @@
 return {
+  ["<M-l>"] = {
+    function()
+      local operator = my.v.ioperator
+      if operator == "y" then
+        my.edit.INSERT.yank_cword()
+      elseif operator == "d" then
+      end
+    end,
+    "io",
+  },
+  ["wi"] = {
+    function()
+      local operator = my.v.ioperator
+      if operator == "y" then
+        my.edit.INSERT.yank_cword()
+      elseif operator == "d" then
+      end
+    end,
+    "io",
+  },
+  ["<M-y>"] = {
+    function()
+      local operator = my.v.ioperator
+      if operator == "y" then
+        my.edit.INSERT.yank_line(0)
+      elseif operator == "d" then
+      end
+    end,
+    "io",
+  },
   ["<M-w><M-i>"] = {
     function()
       local operator = my.v.ioperator
@@ -57,13 +87,34 @@ return {
     function()
       local operator = my.v.ioperator
       if operator == "y" then
-        my.edit.INSERT.yank_to_line_start(0)
+        my.edit.INSERT.yank_to_non_blank_line_start(0)
       elseif operator == "d" then
       end
     end,
     "io",
   },
   ["<M-space><M-l>"] = {
+    function()
+      local operator = my.v.ioperator
+      if operator == "y" then
+        my.edit.INSERT.yank_to_non_blank_line_end(0)
+      elseif operator == "d" then
+        -- my.edit.INSERT.delete_to_line_end()
+      end
+    end,
+    "io",
+  },
+  ["<M-space><M-space><M-h>"] = {
+    function()
+      local operator = my.v.ioperator
+      if operator == "y" then
+        my.edit.INSERT.yank_to_line_start(0)
+      elseif operator == "d" then
+      end
+    end,
+    "io",
+  },
+  ["<M-space><M-space><M-l>"] = {
     function()
       local operator = my.v.ioperator
       if operator == "y" then

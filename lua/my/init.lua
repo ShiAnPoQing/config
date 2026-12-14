@@ -756,3 +756,7 @@ do
     my.key.set("<c-space>", "<S-esc>")
   end
 end
+
+do
+  my.wo.cross_line = true
+end

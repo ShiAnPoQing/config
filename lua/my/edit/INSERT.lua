@@ -280,6 +280,11 @@ do
     return "+"
   end
 
+  local function hl_yank(start_row, start_col, end_row, end_col)
+    local ns = vim.api.nvim_create_namespace("my.edit.yank")
+    vim.hl.range(0, ns, "IncSearch", { start_row, start_col }, { end_row - 1, end_col }, { timeout = 100 })
+  end
+
   --- @param count integer
   --- @param regname? string
   function M.yank_to_word_start(count, regname)
@@ -328,6 +333,66 @@ do
     end)
   end
 
+  --- @param regname? string
+  function M.yank_cword(regname)
+    vim.validate("regname", regname, "string", true)
+    regname = regname or get_yank_default_regname()
+    local cursor = vim.api.nvim_win_get_cursor(0)
+    local results = my.buf.search(0, [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)\|\(\s\+\)]], cursor, {
+      strict = false,
+      finish = cursor,
+      kind = "byte",
+    })
+    if #results == 0 then
+      return
+    end
+    local result = results[#results]
+    vim.fn.setreg(regname, result.text)
+    local ns = vim.api.nvim_create_namespace("my.edit.yank")
+    vim.hl.range(
+      0,
+      ns,
+      "IncSearch",
+      { result.start_row - 1, result.start_col },
+      { result.end_row - 1, result.end_col },
+      { timeout = 100 }
+    )
+  end
+
+  --- @param regname? string
+  function M.yank_cWORD(regname)
+    vim.validate("regname", regname, "string", true)
+    regname = regname or get_yank_default_regname()
+  end
+
+  --- @param count integer
+  --- @param regname? string
+  function M.yank_line(count, regname)
+    vim.validate("count", count, "number")
+    vim.validate("regname", regname, "string", true)
+    count = math.floor(count)
+    regname = regname or get_yank_default_regname()
+    local buf = vim.api.nvim_get_current_buf()
+    local cursor = vim.api.nvim_win_get_cursor(0)
+    local start_row, end_row
+    if count <= 0 then
+      end_row = cursor[1]
+      start_row = math.max(end_row + count, 1)
+    else
+      start_row = cursor[1]
+      end_row = math.min(start_row + count, vim.api.nvim_buf_line_count(buf))
+    end
+    local lines = vim.api.nvim_buf_get_lines(buf, start_row - 1, end_row, false)
+    local text = vim.fn.join(lines, "\n")
+    if text == "" then
+      return
+    end
+    text = text .. "\n"
+    vim.fn.setreg(regname, text)
+    local ns = vim.api.nvim_create_namespace("my.edit.yank")
+    vim.hl.range(0, ns, "IncSearch", { start_row - 1, 0 }, { end_row - 1, 0 }, { timeout = 100, regtype = "V" })
+  end
+
   --- @param count integer
   --- @param regname? string
   function M.yank_to_line_start(count, regname)
@@ -350,8 +415,7 @@ do
       return
     end
     vim.fn.setreg(regname, text)
-    local ns = vim.api.nvim_create_namespace("my.edit.yank")
-    vim.hl.range(0, ns, "IncSearch", { start_row, start_col }, { end_row - 1, end_col }, { timeout = 100 })
+    hl_yank(start_row, start_col, end_row, end_col)
   end
 
   --- @param count integer
@@ -377,8 +441,78 @@ do
       return
     end
     vim.fn.setreg(regname, text)
-    local ns = vim.api.nvim_create_namespace("my.edit.yank")
-    vim.hl.range(0, ns, "IncSearch", { start_row, start_col }, { end_row - 1, end_col }, { timeout = 100 })
+    hl_yank(start_row, start_col, end_row, end_col)
+  end
+
+  --- @param count integer
+  --- @param regname? string
+  function M.yank_to_non_blank_line_start(count, regname)
+    vim.validate("count", count, "number")
+    vim.validate("regname", regname, "string", true)
+    count = math.abs(math.floor(count))
+    regname = regname or get_yank_default_regname()
+    local buf = vim.api.nvim_get_current_buf()
+    local cursor = vim.api.nvim_win_get_cursor(0)
+    local lnum = cursor[1]
+    local start_row = math.max(lnum - count - 1, 0)
+    local end_row = lnum
+    local lines = vim.api.nvim_buf_get_lines(buf, start_row, end_row, false)
+    local first_line = lines[1]
+    local start_col = first_line:find("%S") or 1
+    start_col = start_col - 1
+    local end_col = cursor[2]
+    if #lines == 1 then
+      if start_col < cursor[2] then
+        lines[1] = first_line:sub(start_col + 1, cursor[2])
+      else
+        lines[1] = first_line:sub(cursor[2] + 1, start_col)
+      end
+    else
+      lines[1] = first_line:sub(start_col + 1)
+      lines[#lines] = lines[#lines]:sub(1, end_col)
+    end
+    local text = vim.fn.join(lines, "\n")
+    if text == "" then
+      return
+    end
+    vim.fn.setreg(regname, text)
+    hl_yank(start_row, start_col, end_row, end_col)
+  end
+
+  --- @param count integer
+  --- @param regname? string
+  function M.yank_to_non_blank_line_end(count, regname)
+    vim.validate("count", count, "number")
+    vim.validate("regname", regname, "string", true)
+    count = math.abs(math.floor(count))
+    regname = regname or get_yank_default_regname()
+    local buf = vim.api.nvim_get_current_buf()
+    local cursor = vim.api.nvim_win_get_cursor(0)
+    local lnum = cursor[1]
+    local buf_line_count = vim.api.nvim_buf_line_count(buf)
+    local start_row = lnum - 1
+    local start_col = cursor[2]
+    local end_row = math.min(lnum + count, buf_line_count)
+    local lines = vim.api.nvim_buf_get_lines(buf, start_row, end_row, false)
+    local last_line = lines[#lines]
+    local end_col = last_line:find("(%S)%s*$") or math.max(1, #last_line)
+    end_col = end_col - 1
+    if #lines == 1 then
+      if end_col > cursor[2] then
+        lines[1] = lines[1]:sub(start_col + 1, end_col + 1)
+      else
+        lines[1] = lines[1]:sub(end_col + 1 + 1, start_col + 1)
+      end
+    else
+      lines[1] = lines[1]:sub(start_col + 1)
+      lines[#lines] = lines[#lines]:sub(1, end_col)
+    end
+    local text = vim.fn.join(lines, "\n")
+    if text == "" then
+      return
+    end
+    vim.fn.setreg(regname, text)
+    hl_yank(start_row, start_col, end_row, end_col + 1)
   end
 end
 
