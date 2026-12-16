@@ -2,13 +2,6 @@ return {
   name = "command-proxy.nvim",
   event = "CmdlineEnter",
   config = function()
-    local function cmd_to_reg(cmd)
-      if vim.v.register ~= "+" then
-        local output = vim.api.nvim_exec2(cmd, { output = true }).output
-        vim.fn.setreg(vim.v.register, output)
-      end
-    end
-
     local function eye_buffer()
       local curr_win = vim.api.nvim_get_current_win()
       local curr_buf = vim.api.nvim_get_current_buf()
@@ -343,27 +336,6 @@ return {
             return "update"
           end
         end,
-        -- :0close<cr>
-        ["close"] = function(cmd_info)
-          if cmd_info.count == 0 then
-            return true
-          end
-        end,
-        ["delete"] = function(cmd_info)
-          if cmd_info.count == 0 then
-            return true
-          end
-        end,
-        ["cnext"] = function(cmd_info)
-          if cmd_info.count == 0 then
-            return true
-          end
-        end,
-        ["cprevious"] = function(cmd_info)
-          if cmd_info.count == 0 then
-            return true
-          end
-        end,
         -- ["ls"] = function()
         --   -- local buf = vim.api.nvim_create_buf(false, true)
         --   -- local bufs = vim.api.nvim_list_bufs()
@@ -419,18 +391,9 @@ return {
         --   end
         --   -- return true
         -- end,
-        ["buffers"] = function()
-          cmd_to_reg("buffers")
-        end,
-        ["pwd"] = function()
-          cmd_to_reg("pwd")
-        end,
-        ["Fls"] = function()
-          cmd_to_reg("Fls")
-        end,
-        ["global"] = function(cmdinfo)
-          my.v.in_global_cmd = true
-        end,
+        -- ["Fls"] = function()
+        --   cmd_to_reg("Fls")
+        -- end,
       },
     })
     vim.api.nvim_create_autocmd("CmdwinEnter", {

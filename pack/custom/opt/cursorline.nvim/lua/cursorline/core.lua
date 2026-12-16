@@ -66,7 +66,7 @@ end
 
 -- 'cursorline' local to window
 function M:toggle()
-  ---@diagnostic disable-next-line: undefined-field
+  ---@diagnostic disable-next-line: param-type-mismatch
   local cursorline = vim.opt_local.cursorline:get()
   reset_cursorline()
   if cursorline then

@@ -48,10 +48,12 @@ function M:exec()
     local width = vim.api.nvim_win_get_width(win)
     local id = vim.api.nvim_create_autocmd("VimResized", {
       callback = function()
-        local new_height = vim.api.nvim_win_get_height(win)
-        local new_width = vim.api.nvim_win_get_width(win)
-        self.current.height_ratio = new_height / height
-        self.current.width_ratio = new_width / width
+        if win then
+          local new_height = vim.api.nvim_win_get_height(win)
+          local new_width = vim.api.nvim_win_get_width(win)
+          self.current.height_ratio = new_height / height
+          self.current.width_ratio = new_width / width
+        end
       end,
     })
     self.current.clean = function()

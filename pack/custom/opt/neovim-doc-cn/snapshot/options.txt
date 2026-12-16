@@ -3,13 +3,15 @@
 
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
-
+==============================================================================
 Options							*options*
 
 For an overview of options see quickref.txt |option-list|.
 
-Vim has a number of internal variables and switches which can be set to
-achieve special effects.  These options come in three forms:
+Nvim has many options which can be set to achieve special effects.  These
+options come in three forms:
+
+	Kind		Meaning ~
 	boolean		can only be on or off		*boolean* *toggle*
 	number		has a numeric value
 	string		has a string value
@@ -19,8 +21,8 @@ achieve special effects.  These options come in three forms:
 ==============================================================================
 1. Setting options					*set-option* *E764*
 
-							*:se* *:set*
-:se[t][!]		Show all options that differ from their default value.
+:se[t][!]						*:se* *:set*
+			Show all options that differ from their default value.
 			When [!] is present every option is on a separate
 			line.
 
@@ -28,8 +30,8 @@ achieve special effects.  These options come in three forms:
 			When [!] is present every option is on a separate
 			line.
 
-								*E518* *E519*
-:se[t] {option}?	Show value of {option}.
+:se[t] {option}?					*E518* *E519*
+			Show value of {option}.
 			NOTE: some legacy options were removed. |nvim-removed|
 
 :se[t] {option}		Toggle option: set, switch it on.
@@ -38,14 +40,17 @@ achieve special effects.  These options come in three forms:
 
 :se[t] no{option}	Toggle option: Reset, switch it off.
 
-							   *:set-!* *:set-inv*
-:se[t] {option}!   or
-:se[t] inv{option}	Toggle option: Invert value.
+:se[t] {option}!					*:set-!*
+:se[t] inv{option}					*:set-inv*
+			Toggle option: Invert value.
 
-				*:set-default* *:set-&* *:set-&vi* *:set-&vim*
-:se[t] {option}&	Reset option to its default value.
-:se[t] {option}&vi	Reset option to its Vi default value.
-:se[t] {option}&vim	Reset option to its Vim default value.
+
+:se[t] {option}&					*:set-default* *:set-&*
+                        Reset option to its default value.
+:se[t] {option}&vi					*:set-&vi*
+                        Reset option to its Vi default value.
+:se[t] {option}&vim					*:set-&vim*
+			Reset option to its Vim default value.
 
 :se[t] all&		Set all options to their default value.  The values of
 			these options are not changed:
@@ -53,8 +58,7 @@ achieve special effects.  These options come in three forms:
 			  'lines'
 			Warning: This may have a lot of side effects.
 
-					    *:set-args* *:set=* *E487* *E521*
-:se[t] {option}={value}		or
+:se[t] {option}={value}					*:set-args* *:set=* *E487* *E521*
 :se[t] {option}:{value}
 			Set string or number option to {value}.
 			For numeric options the value can be given in decimal,
@@ -133,27 +137,27 @@ and the following arguments will be ignored.
 When 'verbose' is non-zero, displaying an option value will also tell where it
 was last set.  Example: >
 	:verbose set shiftwidth cindent?
-<  shiftwidth=4 ~
-	  Last set from modeline line 1 ~
-  cindent ~
-	  Last set from /usr/local/share/vim/vim60/ftplugin/c.vim line 30 ~
+  shiftwidth=4
+	  Last set from modeline line 1
+  cindent
+	  Last set from /usr/local/share/vim/vim60/ftplugin/c.vim line 30
+<
 This is only done when specific option values are requested, not for ":verbose
 set all" or ":verbose set" without an argument.
 When the option was set by hand there is no "Last set" message.
 When the option was set while executing a function, user command or
 autocommand, the script in which it was defined is reported.
 A few special texts:
-	Last set from modeline line 1 ~
-		Option was set in a |modeline|.
-	Last set from --cmd argument ~
-		Option was set with command line argument |--cmd| or +.
-	Last set from -c argument ~
-		Option was set with command line argument |-c|, +, |-S| or
-		|-q|.
-	Last set from environment variable ~
-		Option was set from $VIMINIT.
-	Last set from error handler ~
-		Option was cleared when evaluating it resulted in an error.
+
+	Message					Meaning ~
+	Last set from modeline line 1		Option was set in a |modeline|.
+	Last set from --cmd argument		Option was set with command line
+						argument |--cmd| or +.
+	Last set from -c argument		Option was set with command line
+						argument |-c|, +, |-S| or |-q|.
+	Last set from environment variable	Option was set from $VIMINIT.
+	Last set from error handler		Option was cleared when evaluating
+						it resulted in an error.
 
 							*option-backslash*
 To include white space in a string option value it has to be preceded with a
@@ -261,12 +265,12 @@ that was last closed are used again.  If this buffer has been edited in this
 window, the values from back then are used.  Otherwise the values from the
 last closed window where the buffer was edited last are used.
 
-It's possible to set a local window option specifically for a type of buffer.
-When you edit another buffer in the same window, you don't want to keep
-using these local window options.  Therefore Vim keeps a global value of the
-local window options, which is used when editing another buffer.  Each window
-has its own copy of these values.  Thus these are local to the window, but
-global to all buffers in the window.  With this you can do: >
+":setlocal" can be used to set a local window option specifically for a type
+of buffer.  When you edit another buffer in the same window, you don't want to
+keep using these local window options.  Meanwhile ":set" also sets a global
+value of a local window option, which is used when editing another buffer.
+Each window has its own copy of these global values, making them local to the
+window, but global to all buffers in the window.  With this you can do: >
 	:e one
 	:set list
 	:e two
@@ -296,6 +300,7 @@ created, thus they behave slightly differently:
 	'winfixbuf'	specific to existing window
 	'winfixheight'	specific to existing window
 	'winfixwidth'	specific to existing window
+	'winpinned'	specific to existing window
 
 Special local buffer options
 
@@ -310,8 +315,8 @@ created, thus they behave slightly differently:
 	'readonly'	will be detected automatically
 	'modified'	will be detected automatically
 
-							*:setl* *:setlocal*
-:setl[ocal][!] ...	Like ":set" but set only the value local to the
+:setl[ocal][!] ...					*:setl* *:setlocal*
+			Like ":set" but set only the value local to the
 			current buffer or window.  Not all options have a
 			local value.  If the option does not have a local
 			value the global value is set.
@@ -339,8 +344,8 @@ created, thus they behave slightly differently:
 Note that the behaviour for |global-local| options is slightly different
 between string and number-based options.
 
-							*:setg* *:setglobal*
-:setg[lobal][!] ...	Like ":set" but set only the global value for a local
+:setg[lobal][!] ...					*:setg* *:setglobal*
+			Like ":set" but set only the global value for a local
 			option without changing the local value.
 			When displaying an option, the global value is shown.
 			With the "all" argument: display global values for all
@@ -349,6 +354,7 @@ between string and number-based options.
 			options which are different from the default.
 
 For buffer-local and window-local options:
+
 	Command		 global value	  local value	       condition ~
       :set option=value	     set	      set
  :setlocal option=value	      -		      set
@@ -393,9 +399,8 @@ Note: In the future more global options can be made |global-local|.  Using
 
 						*option-value-function*
 Some options ('completefunc', 'findfunc', 'omnifunc', 'operatorfunc',
-'quickfixtextfunc', 'tagfunc' and 'thesaurusfunc') are set to a function name
-or a function reference or a lambda function.  When using a lambda it will be
-converted to the name, e.g. "<lambda>123".
+'quickfixtextfunc', 'tagfunc' and 'thesaurusfunc') can be set to a function
+name, a |Funcref|, a |lambda|, or a Lua function.
 Examples:
 >
 	set opfunc=MyOpFunc
@@ -418,13 +423,30 @@ Set using a variable with lambda expression: >
 	let L = {a, b, c -> MyTagFunc(a, b , c)}
 	let &tagfunc = L
 
+Set to a Lua function (from Lua): >lua
+	vim.o.operatorfunc = function(motion) … end
+<
+The value read back from the option reflects how it was set:
+- A Function name or |Funcref| reads back as the function name.
+- A Vimscript |lambda| or partial reads back as an evaluatable string, e.g.
+  `function('<lambda>2')` or `function('MyFunc', [10])`.
+- A |script-local| ("s:") name is expanded to `<SNR>` form.
+- A Lua function is returned as itself from Lua, or as a `"<Lua …>"` hint
+  from Vimscript/RPC.
+  - Note: Lua functions cannot be serialized, so it cannot be saved/restored
+    by |:mksession| |:mkview| |:mkvimrc|.
+
 Calling a function in an expr option			*expr-option-function*
 
-The value of a few options, such as 'foldexpr', is an expression that is
-evaluated to get a value.  The evaluation can have quite a bit of overhead.
-One way to minimize the overhead, and also to keep the option value very
-simple, is to define a function and set the option to call it without
-arguments.  A |v:lua-call| can also be used.  Example: >vim
+The value of an "expr" option ('charconvert', 'diffexpr', 'foldexpr',
+'foldtext', 'formatexpr', 'includeexpr', 'indentexpr', 'patchexpr') is a
+Vimscript expression that is evaluated to get a value.  Context is passed in
+|v:| variables, e.g. 'foldexpr' is evaluated for each line with |v:lnum| set.
+
+The evaluation can have quite a bit of overhead.  One way to minimize the
+overhead, and also to keep the option value very simple, is to define a
+function and set the option to call it without arguments.  A |v:lua-call| can
+also be used.  Example: >vim
 	lua << EOF
 	  function _G.MyFoldFunc()
 	    -- ... compute fold level for line v:lnum
@@ -433,19 +455,28 @@ arguments.  A |v:lua-call| can also be used.  Example: >vim
 	EOF
 	set foldexpr=v:lua.MyFoldFunc()
 
+From Lua the option can also be set directly to a function, which is called
+with no arguments (read the context from |v:| variables): >lua
+	vim.wo.foldexpr = function() return vim.v.lnum == 1 and '>1' or '1' end
+<
+The value read back from the option follows the same rules as
+|option-value-function|: a string reads back as itself, and a Lua function
+reads back as the function (from Lua) or a `"<Lua …>"` hint (Vimscript/RPC).
+
 
 Setting the filetype
 
 :setf[iletype] [FALLBACK] {filetype}			*:setf* *:setfiletype*
-			Set the 'filetype' option to {filetype}, but only if
-			not done yet in a sequence of (nested) autocommands.
+			Set the 'filetype' option to {filetype}, unless it was
+			already set (non-empty) in a sequence of (nested)
+			autocommands.
 			This is short for: >
 				:if !did_filetype()
 				:  setlocal filetype={filetype}
 				:endif
-<			This command is used in a filetype.vim file to avoid
-			setting the 'filetype' option twice, causing different
-			settings and syntax files to be loaded.
+<			Used in a filetype.vim file to avoid setting the
+			'filetype' option twice, causing different settings
+			and syntax files to be loaded.
 
 			When the optional FALLBACK argument is present, a
 			later :setfiletype command will override the
@@ -453,9 +484,10 @@ Setting the filetype
 			detections that are just a guess.  |did_filetype()|
 			will return false after this command.
 
-				*option-window* *optwin*
-:bro[wse] se[t]			*:set-browse* *:browse-set* *:opt* *:options*
-:opt[ions]		Open a window for viewing and setting all options.
+							*option-window* *optwin*
+:bro[wse] se[t]						*:set-browse* *:browse-set*
+:opt[ions]						*:opt* *:options*
+			Open a window for viewing and setting all options.
 			Options are grouped by function.
 			Offers short help for each option.  Hit <CR> on the
 			short help to open a help window with more help for
@@ -514,9 +546,11 @@ automatically in various ways:
 5. 'modeline' settings found at the beginning or end of the file. See below.
 
 					*modeline* *vim:* *vi:* *ex:* *E520*
-There are two forms of modelines.  The first form:
+There are two forms of modelines.  The first form: >
 	[text{white}]{vi:|vim:|ex:}[white]{options}
+<
 
+Part			Meaning ~
 [text{white}]		empty or any text followed by at least one blank
 			character (<Space> or <Tab>); "ex:" always requires at
 			least one blank character
@@ -526,14 +560,15 @@ There are two forms of modelines.  The first form:
 			or ':', where each part between ':' is the argument
 			for a ":set" command (can be empty)
 
-Examples:
-   vi:noai:sw=3 ts=6 ~
-   vim: tw=77 ~
-
+Examples: >
+   vi:noai:sw=3 ts=6
+   vim: tw=77
+<
 The second form (this is compatible with some versions of Vi):
 
 	[text{white}]{vi:|vim:|Vim:|ex:}[white]se[t] {options}:[text]
 
+Part			Meaning ~
 [text{white}]		empty or any text followed by at least one blank
 			character (<Space> or <Tab>); "ex:" always requires at
 			least one blank character
@@ -579,7 +614,7 @@ in another window.  But window-local options will be set.
 
 							*modeline-version*
 If the modeline is only to be used for some versions of Vim, the version
-number can be specified where "vim:" or "Vim:" is used:
+number can be specified where "vim:" or "Vim:" is used: >
 	vim{vers}:	version {vers} or later
 	vim<{vers}:	version before {vers}
 	vim={vers}:	version {vers}
@@ -609,7 +644,7 @@ backslash in front of the ':' will be removed.  Example: >
    /* vi:set fillchars=stl\:^,vert\:\|: */
 This sets the 'fillchars' option to "stl:^,vert:\|".  Only a single backslash
 before the ':' is removed.  Thus to include "\:" you have to specify "\\:".
-							*E992*
+							*E992* *no-modeline-option*
 No other commands than "set" are supported, for security reasons (somebody
 might create a Trojan horse text file with modelines).  And not all options
 can be set.  For some options a flag is set, so that when the value is used
@@ -646,6 +681,7 @@ file.  These can have a different value for each file or buffer.  For example
 the 'textwidth' option can be 78 for a normal text file and 0 for a C
 program.
 
+	Scope			Meaning ~
 	global			one option for all buffers and windows
 	local to window		each window has its own copy of this option
 	local to buffer		each buffer has its own copy of this option
@@ -756,12 +792,17 @@ A jump table for the options with a short description can be found at |Q_op|.
 			*'autochdir'* *'acd'* *'noautochdir'* *'noacd'*
 'autochdir' 'acd'	boolean	(default off)
 			global
-	When on, Vim will change the current working directory whenever you
-	open a file, switch buffers, delete a buffer or open/close a window.
-	It will change to the directory containing the file which was opened
-	or selected.  When a buffer has no name it also has no directory, thus
-	the current directory won't change when navigating to it.
+	When on, Nvim will change its global |current-directory| to the parent
+	of the current file, whenever you open a file, switch buffers, delete
+	a buffer or open/close a window.
+
+	When a buffer has no name it also has no directory, thus the current
+	directory won't change when navigating to it.
+
 	Note: When this option is on some plugins may not work.
+
+	Alternatively, consider using |:bcd|, |:lcd|, or |:tcd| in an autocmd,
+	to selectively set a local (not global) directory. See |project-dir|.
 
 			*'autocomplete'* *'ac'* *'noautocomplete'* *'noac'*
 'autocomplete' 'ac'	boolean	(default off)
@@ -808,11 +849,15 @@ A jump table for the options with a short description can be found at |Q_op|.
 				*'autoread'* *'ar'* *'noautoread'* *'noar'*
 'autoread' 'ar'		boolean	(default on)
 			global or local to buffer |global-local|
-	When a file has been detected to have been changed outside of Vim and
-	it has not been changed inside of Vim, automatically read it again.
-	When the file has been deleted this is not done, so you have the text
-	from before it was deleted.  When it appears again then it is read.
-	|timestamp|
+	When a file was changed outside of Nvim, automatically read it again.
+	Skipped if the file was deleted (so you still have the last-available
+	text). If the file appears again, then it is read; you can |undo| to
+	see the previous contents. |timestamp|
+
+	This is driven (partially) by OS filewatcher events |uv_fs_event_t|,
+	so buffers are updated immediately (instead of only on focus-change or
+	shell-commands).
+
 	If this option has a local value, use this command to switch back to
 	using the global value: >vim
 		set autoread<
@@ -822,10 +867,10 @@ A jump table for the options with a short description can be found at |Q_op|.
 'autowrite' 'aw'	boolean	(default off)
 			global
 	Write the contents of the file, if it has been modified, on each
-	`:next`, `:rewind`, `:last`, `:first`, `:previous`, `:stop`,
-	`:suspend`, `:tag`, `:!`, `:make`, CTRL-] and CTRL-^ command; and when
-	a `:buffer`, CTRL-O, CTRL-I, '{A-Z0-9}, or `{A-Z0-9} command takes one
-	to another file.
+	`:next`, `:rewind`, `:last`, `:first`, `:previous`, `:tag`, `:stop`,
+	`:suspend`, `:!`, `:make`, `:terminal`, CTRL-] or CTRL-^ command; and
+	when a `:buffer`, CTRL-O, CTRL-I, '{A-Z0-9}, or `{A-Z0-9} command
+	switches to another file.
 	A buffer is not written if it becomes hidden, e.g. when 'bufhidden' is
 	set to "hide" and `:next` is used.
 	Note that for some commands the 'autowrite' option is not used, see
@@ -839,8 +884,8 @@ A jump table for the options with a short description can be found at |Q_op|.
 			*'autowriteall'* *'awa'* *'noautowriteall'* *'noawa'*
 'autowriteall' 'awa'	boolean	(default off)
 			global
-	Like 'autowrite', but also used for commands ":edit", ":enew",
-	":quit", ":qall", ":exit", ":xit", ":recover" and closing the Vim
+	Like 'autowrite', but also used for commands `:edit`, `:enew`,
+	`:quit`, `:qall`, `:exit`, `:xit`, `:recover` and closing the Vim
 	window.
 	Setting this option also implies that Vim behaves like 'autowrite' has
 	been set.
@@ -850,11 +895,15 @@ A jump table for the options with a short description can be found at |Q_op|.
 			global
 	When set to "dark" or "light", adjusts the default color groups for
 	that background type.  The |TUI| or other UI sets this on startup
-	(triggering |OptionSet|) if it can detect the background color.
+	if it can detect the background color, and re-detects it whenever a UI
+	attaches later, unless 'background' was set explicitly.  When multiple
+	UIs are attached they share one value, decided by "last wins" (may
+	not be the most recently-attached UI, since it depends on response
+	speed).
 
 	This option does NOT change the background color, it tells Nvim what
-	the "inherited" (terminal/GUI) background looks like.
-	See |:hi-normal| if you want to set the background color explicitly.
+	the "inherited" (terminal/GUI) background looks like. See |:hi-normal|
+	to set the background color explicitly.
 						*g:colors_name*
 	When a color scheme is loaded (the "g:colors_name" variable is set)
 	changing 'background' will cause the color scheme to be reloaded.  If
@@ -862,14 +911,13 @@ A jump table for the options with a short description can be found at |Q_op|.
 	However, if the color scheme sets 'background' itself the effect may
 	be undone.  First delete the "g:colors_name" variable when needed.
 
-	Normally this option would be set in the vimrc file.  Possibly
-	depending on the terminal name.  Example: >vim
+	Historically, this option was set in the vimrc file.  Example: >vim
 		if $TERM ==# "xterm"
 		  set background=dark
 		endif
-<	When this option is changed, the default settings for the highlight groups
-	will change.  To use other settings, place ":highlight" commands AFTER
-	the setting of the 'background' option.
+<	When this option is changed, the defaults for highlight groups
+	will change.  To override those defaults, place ":highlight" commands
+	AFTER setting the 'background' option.
 
 						*'backspace'* *'bs'*
 'backspace' 'bs'	string	(default "indent,eol,start")
@@ -877,6 +925,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	Influences the working of <BS>, <Del>, CTRL-W and CTRL-U in Insert
 	mode.  This is a list of items, separated by commas.  Each item allows
 	a way to backspace over something:
+
 	value	effect	~
 	indent	allow backspacing over autoindent
 	eol	allow backspacing over line breaks (join lines)
@@ -909,11 +958,15 @@ A jump table for the options with a short description can be found at |Q_op|.
 	done.  This is a comma-separated list of words.
 
 	The main values are:
+
+	Value	Meaning ~
 	"yes"	make a copy of the file and overwrite the original one
 	"no"	rename the file and write a new one
 	"auto"	one of the previous, what works best
 
 	Extra values that can be combined with the ones above are:
+
+	Value		Meaning ~
 	"breaksymlink"	always break symlinks when writing
 	"breakhardlink"	always break hardlinks when writing
 
@@ -971,6 +1024,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'backupdir'* *'bdir'*
 'backupdir' 'bdir'	string	(default ".,$XDG_STATE_HOME/nvim/backup//")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	List of directories for the backup file, separated with commas.
 	- The backup file will be created in the first directory in the list
 	  where this is possible.  If none of the directories exist Nvim will
@@ -1001,6 +1055,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	  get one in the option (see |option-backslash|), for example: >vim
 	    set bdir=c:\\tmp,\ dir\\,with\\,commas,\\\ dir\ with\ spaces
 <
+
 	See also 'backup' and 'writebackup' options.
 	If you want to hide your backup files on Unix, consider this value: >vim
 		set backupdir=./.backup,~/.backup,.,/tmp
@@ -1009,8 +1064,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 	The use of |:set+=| and |:set-=| is preferred when adding or removing
 	directories from the list.  This avoids problems when a future version
 	uses another default.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 					*'backupext'* *'bex'* *E589*
 'backupext' 'bex'	string	(default "~")
@@ -1063,31 +1116,31 @@ A jump table for the options with a short description can be found at |Q_op|.
 	mode to be silenced.
 	You can also make it flash by using 'visualbell'.
 
-	item	    meaning when present	~
-	all	    All events.
-	backspace   When hitting <BS> or <Del> and deleting results in an
-		    error.
-	cursor	    Fail to move around using the cursor keys or
-		    <PageUp>/<PageDown> in |Insert-mode|.
-	complete    Error occurred when using |i_CTRL-X_CTRL-K| or
-		    |i_CTRL-X_CTRL-T|.
-	copy	    Cannot copy char from insert mode using |i_CTRL-Y| or
-		    |i_CTRL-E|.
-	ctrlg	    Unknown Char after <C-G> in Insert mode.
-	error	    Other Error occurred (e.g. try to join last line)
-		    (mostly used in |Normal-mode| or |Cmdline-mode|).
-	esc	    hitting <Esc> in |Normal-mode|.
-	hangul	    Ignored.
-	lang	    Calling the beep module for Lua/Mzscheme/TCL.
-	mess	    No output available for |g<|.
-	showmatch   Error occurred for 'showmatch' function.
-	operator    Empty region error |cpo-E|.
-	register    Unknown register after <C-R> in |Insert-mode|.
-	shell	    Bell from shell output |:!|.
-	spell	    Error happened on spell suggest.
-	term	    Bell from |:terminal| output.
-	wildmode    More matches in |cmdline-completion| available
-		    (depends on the 'wildmode' setting).
+	item		meaning when present ~
+	all		All events.
+	backspace	When hitting <BS> or <Del> and deleting results in an
+			error.
+	cursor		Fail to move around using the cursor keys or
+			<PageUp>/<PageDown> in |Insert-mode|.
+	complete	Error occurred when using |i_CTRL-X_CTRL-K| or
+			|i_CTRL-X_CTRL-T|.
+	copy		Cannot copy char from insert mode using |i_CTRL-Y| or
+			|i_CTRL-E|.
+	ctrlg		Unknown Char after <C-G> in Insert mode.
+	error		Other Error occurred (e.g. try to join last line)
+			(mostly used in |Normal-mode| or |Cmdline-mode|).
+	esc		hitting <Esc> in |Normal-mode|.
+	hangul		Ignored.
+	lang		Calling the beep module for Lua/Mzscheme/TCL.
+	mess		No output available for |g<|.
+	showmatch	Error occurred for 'showmatch' function.
+	operator	Empty region error |cpo-E|.
+	register	Unknown register after <C-R> in |Insert-mode|.
+	shell		Bell from shell output |:!|.
+	spell		Error happened on spell suggest.
+	term		Bell from |:terminal| output.
+	wildmode	More matches in |cmdline-completion| available
+			(depends on the 'wildmode' setting).
 
 	This is most useful to fine tune when in Insert mode the bell should
 	be rung.  For Normal mode and Ex commands, the bell is often rung to
@@ -1223,14 +1276,15 @@ A jump table for the options with a short description can be found at |Q_op|.
 'buftype' 'bt'		string	(default "")
 			local to buffer  |local-noglobal|
 	The value of this option specifies the type of a buffer:
-	  <empty>	normal buffer
-	  acwrite	buffer will always be written with |BufWriteCmd|s
-	  help		help buffer (do not set this manually)
-	  nofile	buffer is not related to a file, will not be written
-	  nowrite	buffer will not be written
-	  prompt	buffer where only the last section can be edited, for
+	  (empty)	Normal buffer.
+	  acwrite	Buffer will always be written with |BufWriteCmd|.
+	  help		Help buffer (do not set this manually).
+	  nofile	Buffer is not a file, will not be written.
+	  nowrite	Buffer represents a filepath (such as a directory),
+			but will not be written.
+	  prompt	Buffer where only the last section can be edited, for
 			use by plugins. |prompt-buffer|
-	  quickfix	list of errors |:cwindow| or locations |:lwindow|
+	  quickfix	List of errors |:cwindow| or locations |:lwindow|
 	  terminal	|terminal-emulator| buffer
 
 	This option is used together with 'bufhidden' and 'swapfile' to
@@ -1290,17 +1344,17 @@ A jump table for the options with a short description can be found at |Q_op|.
 				*'cdhome'* *'cdh'* *'nocdhome'* *'nocdh'*
 'cdhome' 'cdh'		boolean	(default on on Unix, off on Windows)
 			global
-	When on, |:cd|, |:tcd| and |:lcd| without an argument changes the
+			Disallowed in |modeline|. |no-modeline-option|
+	When on, |:cd|, |:tcd|, |:lcd| and |:bcd| without an argument changes the
 	current working directory to the |$HOME| directory like in Unix.
 	When off, those commands just print the current directory name.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 					*'cdpath'* *'cd'* *E344* *E346*
 'cdpath' 'cd'		string	(default equivalent to $CDPATH or ",,")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	This is a list of directories which will be searched when using the
-	|:cd|, |:tcd| and |:lcd| commands, provided that the directory being
+	|:cd|, |:tcd|, |:lcd| and |:bcd| commands, provided that the directory being
 	searched for has a relative path, not an absolute part starting with
 	"/", "./" or "../", the 'cdpath' option is not used then.
 	The 'cdpath' option's value has the same form and semantics as
@@ -1312,8 +1366,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 	override it: >vim
 	  let &cdpath = ',' .. substitute(substitute($CDPATH, '[, ]', '\\\0', 'g'), ':', ',', 'g')
 <	Environment variables are expanded |:set_env|.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 	(parts of 'cdpath' can be passed to the shell to expand file names).
 
 							*'cedit'*
@@ -1339,6 +1391,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 				*'charconvert'* *'ccv'* *E202* *E214* *E513*
 'charconvert' 'ccv'	string	(default "")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	An expression that is used for character encoding conversion.  It is
 	evaluated when a file that is to be read or has been written has a
 	different encoding from what is desired.
@@ -1355,14 +1408,13 @@ A jump table for the options with a short description can be found at |Q_op|.
 	Conversion between "latin1", "unicode", "ucs-2", "ucs-4" and "utf-8"
 	is done internally by Vim, 'charconvert' is not used for this.
 	Also used for Unicode conversion.
-	Example: >vim
-		set charconvert=CharConvert()
-		fun CharConvert()
-		  system("recode "
-			\ .. v:charconvert_from .. ".." .. v:charconvert_to
-			\ .. " <" .. v:fname_in .. " >" .. v:fname_out)
-		  return v:shell_error
-		endfun
+	Example: >lua
+		vim.o.charconvert = function()
+		  vim.fn.system(('recode %s..%s <%s >%s'):format(
+		    vim.v.charconvert_from, vim.v.charconvert_to,
+		    vim.v.fname_in, vim.v.fname_out))
+		  return vim.v.shell_error
+		end
 <	The related Vim variables are:
 		v:charconvert_from	name of the current encoding
 		v:charconvert_to	name of the desired encoding
@@ -1379,9 +1431,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 		set charconvert=<SID>SomeConvert()
 <	Otherwise the expression is evaluated in the context of the script
 	where the option was set, thus script-local items are available.
-
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 					*'chistory'* *'chi'* *E1542* *E1543*
 'chistory' 'chi'	number	(default 10)
@@ -1471,11 +1520,11 @@ A jump table for the options with a short description can be found at |Q_op|.
 
 						*'cmdheight'* *'ch'*
 'cmdheight' 'ch'	number	(default 1)
-			global or local to tab page
+			global or local to tabpage
 	Number of screen lines to use for the command-line.  Helps avoiding
 	|hit-enter| prompts.
-	The value of this option is stored with the tab page, so that each tab
-	page can have a different value.
+	The value of this option is stored with the tabpage, so that each
+	tabpage can have a different value.
 
 	When 'cmdheight' is zero, there is no command-line unless it is being
 	used.  The command-line will cover the last line of the screen when
@@ -1599,17 +1648,18 @@ A jump table for the options with a short description can be found at |Q_op|.
 	Note: The match limit takes effect only during forward completion
 	(CTRL-N) and is ignored during backward completion (CTRL-P).
 
+	This option cannot be set in a modeline when 'modelineexpr' is off.
+
 						*'completefunc'* *'cfu'*
 'completefunc' 'cfu'	string	(default "")
 			local to buffer
+			Disallowed in |modeline|. |no-modeline-option|
 	This option specifies a function to be used for Insert mode completion
 	with CTRL-X CTRL-U. |i_CTRL-X_CTRL-U|
 	See |complete-functions| for an explanation of how the function is
 	invoked and what it should return.  The value can be the name of a
 	function, a |lambda| or a |Funcref|.  See |option-value-function| for
 	more information.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 					*'completeitemalign'* *'cia'*
 'completeitemalign' 'cia'	string	(default "abbr,kind,menu")
@@ -1651,8 +1701,8 @@ A jump table for the options with a short description can be found at |Q_op|.
 		    See also |preinserted()|.
 
 	   menu	    Use a popup menu to show the possible completions.  The
-		    menu is only shown when there is more than one match and
-		    sufficient colors are available.  |ins-completion-menu|
+		    menu is only shown when there is more than one match.
+		    |ins-completion-menu|
 
 	   menuone  Use the popup menu also when there is only one match.
 		    Useful when there is additional information about the
@@ -1669,14 +1719,18 @@ A jump table for the options with a short description can be found at |Q_op|.
 		    "menu" or "menuone". No effect if "longest" is present.
 
 	   noselect Same as "noinsert", except that no menu item is
-		    pre-selected.  If both "noinsert" and "noselect" are
-		    present, "noselect" takes precedence.  This is enabled
+		    pre-selected.  Takes precedence over "noinsert". Enabled
 		    automatically when 'autocomplete' is on, unless
 		    "preinsert" is also enabled.
 
 	   nosort   Disable sorting of completion candidates based on fuzzy
 		    scores when "fuzzy" is enabled.  Candidates will appear
 		    in their original order.
+
+	   pathopt  Additionally consult the 'path' option during filename
+		    completion.  Depending on the patterns in 'path', setting
+		    this option may result in performance degradation due to
+		    path expansions |i_CTRL-X_CTRL-F|
 
 	   popup    Show extra information about the currently selected
 		    completion in a popup window.  Only works in combination
@@ -1692,12 +1746,23 @@ A jump table for the options with a short description can be found at |Q_op|.
 		    'ignorecase' is set without 'infercase'.
 		    See also |preinserted()|.
 
+	   preselect
+		    When one of |complete-items| has its "preselect" field set
+		    (e.g., as indicated by an LSP server), select the first
+		    such item in the |popupmenu-completion|. Takes precedence
+		    over "noselect".
+
+		    Unlike the implicit selection behavior (when "noselect" is
+		    not set), this preserves the original sort order and
+		    navigates to the preselect item rather than always
+		    selecting the first item.
+
 	   preview  Show extra information about the currently selected
 		    completion in the preview window.  Only works in
 		    combination with "menu" or "menuone".
 
-	Only "fuzzy", "longest", "popup", "preinsert" and "preview" have an
-	effect when 'autocomplete' is enabled.
+	Only "fuzzy", "longest", "popup", "preinsert", "preselect" and
+	"preview" have an effect when 'autocomplete' is enabled.
 
 	This option does not apply to |cmdline-completion|.  See 'wildoptions'
 	for that.
@@ -1801,7 +1866,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	To avoid problems with flags that are added in the future, use the
 	"+=" and "-=" feature of ":set" |add-option-flags|.
 
-	    contains	behavior	~
+	    contains    behavior        ~
 								*cpo-a*
 		a	When included, a ":read" command with a file name
 			argument will set the alternate file name for the
@@ -2020,7 +2085,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 			following occurrence.
 								*cpo-~*
 		~	When included, don't resolve symbolic links when
-			changing directory with |:cd|, |:lcd|, or |:tcd|.
+			changing directory with |:cd|, |:tcd|, |:lcd|, or |:bcd|.
 			This preserves the symbolic link path in buffer names
 			and when displaying the current directory.  When
 			excluded (default), symbolic links are resolved to
@@ -2055,7 +2120,15 @@ A jump table for the options with a short description can be found at |Q_op|.
 			*'cursorline'* *'cul'* *'nocursorline'* *'nocul'*
 'cursorline' 'cul'	boolean	(default off)
 			local to window
-	Highlight the text line of the cursor with CursorLine |hl-CursorLine|.
+	Highlighting used for the line the cursor is on:
+
+	Group			Highlights ~
+	CursorLine		the text line |hl-CursorLine|
+	CursorLineFold		the fold column |hl-CursorLineFold|
+	CursorLineSign		the sign column |hl-CursorLineSign|
+	CursorLineNr		the line number, when 'cursorlineopt' contains
+				"number" |hl-CursorLineNr|
+
 	Useful to easily spot the cursor.  Will make screen redrawing slower.
 	When Visual mode is active the highlighting isn't used to make it
 	easier to see the selected text.
@@ -2186,10 +2259,9 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'diffexpr'* *'dex'*
 'diffexpr' 'dex'	string	(default "")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	Expression which is evaluated to obtain a diff file (either ed-style
 	or unified-style) from two versions of a file.  See |diff-diffexpr|.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'diffopt'* *'dip'*
 'diffopt' 'dip'		string	(default "internal,filler,closeoff,indent-heuristic,inline:char,linematch:40")
@@ -2212,7 +2284,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 
 		closeoff	When a window is closed where 'diff' is set
 				and there is only one window remaining in the
-				same tab page with 'diff' set, execute
+				same tabpage with 'diff' set, execute
 				`:diffoff` in that window.  This undoes a
 				`:diffsplit` command.
 
@@ -2337,6 +2409,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'directory'* *'dir'*
 'directory' 'dir'	string	(default "$XDG_STATE_HOME/nvim/swap//")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	List of directory names for the swap file, separated with commas.
 
 	Possible items:
@@ -2371,14 +2444,12 @@ A jump table for the options with a short description can be found at |Q_op|.
 	  get one in the option (see |option-backslash|), for example: >vim
 	    set dir=c:\\tmp,\ dir\\,with\\,commas,\\\ dir\ with\ spaces
 <
+
 	Editing the same file twice will result in a warning.  Using "/tmp" on
 	is discouraged: if the system crashes you lose the swap file. And
 	others on the computer may be able to see the files.
 	Use |:set+=| and |:set-=| when adding or removing directories from the
 	list, this avoids problems if the Nvim default is changed.
-
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'display'* *'dy'*
 'display' 'dy'		string	(default "lastline")
@@ -2476,13 +2547,12 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'equalprg'* *'ep'*
 'equalprg' 'ep'		string	(default "")
 			global or local to buffer |global-local|
+			Disallowed in |modeline|. |no-modeline-option|
 	External program to use for "=" command.  When this option is empty
 	the internal formatting functions are used; either 'lisp', 'cindent'
 	or 'indentexpr'.
 	Environment variables are expanded |:set_env|.  See |option-backslash|
 	about including spaces and backslashes.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 			*'errorbells'* *'eb'* *'noerrorbells'* *'noeb'*
 'errorbells' 'eb'	boolean	(default off)
@@ -2496,14 +2566,13 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'errorfile'* *'ef'*
 'errorfile' 'ef'	string	(default "errors.err")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	Name of the errorfile for the QuickFix mode (see |:cf|).
 	When the "-q" command-line argument is used, 'errorfile' is set to the
 	following argument.  See |-q|.
 	NOT used for the ":make" command.  See 'makeef' for that.
 	Environment variables are expanded |:set_env|.
 	See |option-backslash| about including spaces and backslashes.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'errorformat'* *'efm'*
 'errorformat' 'efm'	string	(default is very long)
@@ -2534,8 +2603,10 @@ A jump table for the options with a short description can be found at |Q_op|.
 	Note: The following events are considered to happen outside of a
 	window context and thus cannot be ignored by 'eventignorewin':
 
+		|ChanClose|,
 		|ChanInfo|,
 		|ChanOpen|,
+		|CmdAtom|,
 		|CmdUndefined|,
 		|CmdlineChanged|,
 		|CmdlineEnter|,
@@ -2577,6 +2648,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 		|SessionLoadPost|,
 		|SessionLoadPre|,
 		|SessionWritePost|,
+		|SessionWritePre|,
 		|ShellCmdPost|,
 		|Signal|,
 		|SourceCmd|,
@@ -2591,6 +2663,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 		|TabClosedPre|,
 		|TabEnter|,
 		|TabLeave|,
+		|TabMoved|,
 		|TabNew|,
 		|TabNewEntered|,
 		|TermClose|,
@@ -2622,6 +2695,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	*'exrc'* *'ex'* *'noexrc'* *'noex'* *project-config* *workspace-config*
 'exrc' 'ex'		boolean	(default off)
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	Enables project-local configuration. Nvim will execute any .nvim.lua,
 	.nvimrc, or .exrc file found in the |current-directory| and all parent
 	directories (ordered upwards), if the files are in the |trust| list.
@@ -2643,8 +2717,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 	3. Create ".nvim.lua" in your project root directory with this line: >lua
 	    vim.cmd[[set runtimepath+=.nvim]]
 <
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 					*'fileencoding'* *'fenc'* *E213*
 'fileencoding' 'fenc'	string	(default "")
@@ -2896,6 +2968,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	double-width characters are not supported. |E1512|
 
 	The highlighting used for these items:
+
 	  item		highlight group ~
 	  stl		StatusLine		|hl-StatusLine|
 	  stlnc		StatusLineNC		|hl-StatusLineNC|
@@ -2922,6 +2995,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 					*'findfunc'* *'ffu'* *E1514*
 'findfunc' 'ffu'	string	(default "")
 			global or local to buffer |global-local|
+			Disallowed in |modeline|. |no-modeline-option|
 	Function that is called to obtain the filename(s) for the |:find|
 	command.  When this option is empty, the internal |file-searching|
 	mechanism is used.
@@ -2933,9 +3007,9 @@ A jump table for the options with a short description can be found at |Q_op|.
 	|String| and is the |:find| command argument.  The second argument is
 	a |Boolean| and is set to |v:true| when the function is called to get
 	a List of command-line completion matches for the |:find| command.
-	The function should return a List of strings.
+	The function should return a List, which is handled similarly to the
+	return value of a |:command-completion-customlist| function.
 
-	The function is called only once per |:find| command invocation.
 	The function can process all the directories specified in 'path'.
 
 	If a match is found, the function should return a |List| containing
@@ -2948,24 +3022,22 @@ A jump table for the options with a short description can be found at |Q_op|.
 	It is not allowed to change text or jump to another window while
 	executing the 'findfunc' |textlock|.
 
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 	Examples:
-	>vim
-	    " Use glob()
-	    func FindFuncGlob(cmdarg, cmdcomplete)
-		let pat = a:cmdcomplete ? $'{a:cmdarg}*' : a:cmdarg
-		return glob(pat, v:false, v:true)
-	    endfunc
-	    set findfunc=FindFuncGlob
+	>lua
+	    -- Use vim.fn.glob()
+	    vim.o.findfunc = function(cmdarg, cmdcomplete)
+	      local pat = cmdcomplete and (cmdarg .. '*') or cmdarg
+	      return vim.fn.glob(pat, false, true)
+	    end
 
-	    " Use the 'git ls-files' output
-	    func FindGitFiles(cmdarg, cmdcomplete)
-		let fnames = systemlist('git ls-files')
-		return fnames->filter('v:val =~? a:cmdarg')
-	    endfunc
-	    set findfunc=FindGitFiles
+	    -- Use the "git ls-files" output
+	    vim.o.findfunc = function(cmdarg, cmdcomplete)
+	      local fnames = vim.fn.systemlist('git ls-files')
+	      return vim.tbl_filter(function(v)
+	        return v:lower():find(cmdarg:lower(), 1, true) ~= nil
+	      end, fnames)
+	    end
 <
 
 		*'fixendofline'* *'fixeol'* *'nofixendofline'* *'nofixeol'*
@@ -3115,6 +3187,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 				Also for |[s| and |]s|.
 		tag		jumping to a tag: ":ta", CTRL-T, etc.
 		undo		undo or redo: "u" and CTRL-R
+
 	When a movement command is used for an operator (e.g., "dl" or "y%")
 	this option is not used.  This means the operator will include the
 	whole closed fold.
@@ -3142,6 +3215,13 @@ A jump table for the options with a short description can be found at |Q_op|.
 
 	When set to an empty string, foldtext is disabled, and the line
 	is displayed normally with highlighting and no line wrapping.
+
+						*'follow'* *'nofollow'*
+'follow'		boolean	(default off)
+			local to buffer
+	Enables |multicursor| follow-mode: cursor-relative motions performed
+	by the primary cursor, cascade to all cursors.  Toggled by |q=|
+	(buffer-local).
 
 						*'formatexpr'* *'fex'*
 'formatexpr' 'fex'	string	(default "")
@@ -3212,21 +3292,21 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'formatprg'* *'fp'*
 'formatprg' 'fp'	string	(default "")
 			global or local to buffer |global-local|
-	The name of an external program that will be used to format the lines
-	selected with the |gq| operator.  The program must take the input on
-	stdin and produce the output on stdout.  The Unix program "fmt" is
-	such a program.
-	If the 'formatexpr' option is not empty it will be used instead.
-	Otherwise, if 'formatprg' option is an empty string, the internal
-	format function will be used |C-indenting|.
-	Environment variables are expanded |:set_env|.  See |option-backslash|
-	about including spaces and backslashes.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
+			Disallowed in |modeline|. |no-modeline-option|
+	External program used to format lines with |gq|. Ignored if
+	'formatexpr' is set.
+
+	If empty, the internal |C-indenting| function will be used.
+
+	The program must take input on stdin and produce output on stdout. The
+	Unix program "fmt" is such a program. Environment variables are
+	expanded |:set_env|.  See |option-backslash| about including spaces
+	and backslashes.
 
 					*'fsync'* *'fs'* *'nofsync'* *'nofs'*
 'fsync' 'fs'		boolean	(default on)
 			global or local to buffer |global-local|
+			Disallowed in |modeline|. |no-modeline-option|
 	When on, the OS function fsync() will be called after saving a file
 	(|:write|, |writefile()|, …), |swap-file|, |undo-persistence| and |shada-file|.
 	This flushes the file to disk, ensuring that it is safely written.
@@ -3241,8 +3321,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 
 	This is a |global-local| option, so it can be set per buffer, for
 	example when writing to a slow filesystem.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'grepformat'* *'gfm'*
 'grepformat' 'gfm'	string	(default "%f:%l:%m,%f:%l%m,%f  %l%m")
@@ -3256,6 +3334,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'grepprg'* *'gp'*
 'grepprg' 'gp'		string	(default see below)
 			global or local to buffer |global-local|
+			Disallowed in |modeline|. |no-modeline-option|
 	Program to use for the |:grep| command.
 	Note: if you change this then you must also update 'grepformat'.
 
@@ -3281,9 +3360,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 	You can make ripgrep match Vim's case handling using the
 	-i/--ignore-case and -S/--smart-case options. Handle |OptionSet| to
 	dynamically update 'grepprg' when e.g. 'ignorecase' is changed.
-
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 				*'guicursor'* *'gcr'* *E545* *E546* *E548* *E549*
 'guicursor' 'gcr'	string	(default "n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20,t:block-blinkon500-blinkoff500-TermCursor")
@@ -3451,9 +3527,9 @@ A jump table for the options with a short description can be found at |Q_op|.
 	attempt to set 'guifontwide' to a matching double-width font.
 
 						*'helpfile'* *'hf'*
-'helpfile' 'hf'		string	(default (MS-Windows) "$VIMRUNTIME\doc\help.txt"
-                                         (others) "$VIMRUNTIME/doc/help.txt")
+'helpfile' 'hf'		string	(default "$VIMRUNTIME/doc/help.txt")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	Name of the main help file.  All distributed help files should be
 	placed together in one directory.  Additionally, all "doc" directories
 	in 'runtimepath' will be used.
@@ -3461,8 +3537,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 	"$VIMRUNTIME/doc/help.txt".  If $VIMRUNTIME is not set, $VIM is also
 	tried.  Also see |$VIMRUNTIME| and |option-backslash| about including
 	spaces and backslashes.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'helpheight'* *'hh'*
 'helpheight' 'hh'	number	(default 20)
@@ -3610,6 +3684,8 @@ A jump table for the options with a short description can be found at |Q_op|.
 	type.
 
 	Possible values:
+
+		Value	Meaning ~
 		nosplit	Shows the effects of a command incrementally in the
 			buffer.
 		split	Like "nosplit", but also shows partial off-screen
@@ -3699,7 +3775,8 @@ A jump table for the options with a short description can be found at |Q_op|.
 	command line has no uppercase characters, the added character is
 	converted to lowercase.
 	CTRL-R CTRL-W can be used to add the word at the end of the current
-	match, excluding the characters that were already typed.
+	match, excluding the characters that were already typed (starting from
+	the beginning of the word).
 
 						*'indentexpr'* *'inde'*
 'indentexpr' 'inde'	string	(default "")
@@ -3817,19 +3894,14 @@ A jump table for the options with a short description can be found at |Q_op|.
 	See |option-backslash| about including spaces and backslashes.
 
 						*'isident'* *'isi'*
-'isident' 'isi'		string	(default for Windows:
-                                           "@,48-57,_,128-167,224-235"
-                                otherwise: "@,48-57,_,192-255")
+'isident' 'isi'		string	(default "@,48-57,_,192-255")
 			global
 	The characters given by this option are included in identifiers.
-	Identifiers are used in recognizing environment variables and after a
-	match of the 'define' option.  It is also used for "\i" in a
-	|pattern|.  See 'isfname' for a description of the format of this
-	option.  For '@' only characters up to 255 are used.
-	Careful: If you change this option, it might break expanding
-	environment variables.  E.g., when '/' is included and Vim tries to
-	expand "$HOME/.local/state/nvim/shada/main.shada".  Maybe you should
-	change 'iskeyword' instead.
+	Identifiers are used after a match of the 'define' option.  It is also
+	used for "\i" in a |pattern|.  See 'isfname' for a description of the
+	format of this option.  For '@' only characters up to 255 are used.
+
+	Does not affect environment variable names |expr-env|.
 
 						*'iskeyword'* *'isk'*
 'iskeyword' 'isk'	string	(default "@,48-57,_,192-255")
@@ -3852,36 +3924,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 	When the 'lisp' option is on the '-' character is always included.
 	This option also influences syntax highlighting, unless the syntax
 	uses |:syn-iskeyword|.
-
-						*'isprint'* *'isp'*
-'isprint' 'isp'		string	(default "@,161-255")
-			global
-	The characters given by this option are displayed directly on the
-	screen.  It is also used for "\p" in a |pattern|.  The characters from
-	space (ASCII 32) to '~' (ASCII 126) are always displayed directly,
-	even when they are not included in 'isprint' or excluded.  See
-	'isfname' for a description of the format of this option.
-
-	Non-printable characters are displayed with two characters:
-		  0 -  31	"^@" - "^_"
-		 32 - 126	always single characters
-		   127		"^?"
-		128 - 159	"~@" - "~_"
-		160 - 254	"| " - "|~"
-		   255		"~?"
-	Illegal bytes from 128 to 255 (invalid UTF-8) are
-	displayed as <xx>, with the hexadecimal value of the byte.
-	When 'display' contains "uhex" all unprintable characters are
-	displayed as <xx>.
-	The SpecialKey highlighting will be used for unprintable characters.
-	|hl-SpecialKey|
-
-	Multi-byte characters 256 and above are always included, only the
-	characters up to 255 are specified with this option.  When a character
-	is printable but it is not available in the current font, a
-	replacement character will be shown.
-	Unprintable and zero-width Unicode characters are displayed as <xxxx>.
-	There is no option to specify these characters.
 
 			*'joinspaces'* *'js'* *'nojoinspaces'* *'nojs'*
 'joinspaces' 'js'	boolean	(default off)
@@ -3906,7 +3948,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 
 	  clean         Remove unloaded buffers from the jumplist.
 
-						*'keymap'* *'kmp'*
+						*'keymap'* *'kmp'* *E544*
 'keymap' 'kmp'		string	(default "")
 			local to buffer
 	Name of a keyboard mapping.  See |mbyte-keymap|.
@@ -3930,6 +3972,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'keywordprg'* *'kp'*
 'keywordprg' 'kp'	string	(default ":Man", Windows: ":help")
 			global or local to buffer |global-local|
+			Disallowed in |modeline|. |no-modeline-option|
 	Program to use for the |K| command.  Environment variables are
 	expanded |:set_env|.
 
@@ -3939,7 +3982,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	  which is now deprecated.)
 	- ":help!" performs |:help!| (DWIM) on the |WORD| at cursor.
 	- If the value starts with ":", it is invoked as an Ex command
-	  prefixed with [count].
+	  and [count] is passed as the first argument, if present.
 	- If "man" or "man -s", [count] is the manpage section number.
 
 	See |option-backslash| about including spaces and backslashes.
@@ -3949,12 +3992,11 @@ A jump table for the options with a short description can be found at |Q_op|.
 		set keywordprg=man\ -s
 		set keywordprg=:Man
 <
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 					*'langmap'* *'lmap'* *E357* *E358*
 'langmap' 'lmap'	string	(default "")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	This option allows switching your keyboard into a special language
 	mode.  When you are typing text in Insert mode the characters are
 	inserted directly.  When in Normal mode the 'langmap' option takes
@@ -3965,8 +4007,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 	mapped in Insert mode.
 	Also consider setting 'langremap' to off, to prevent 'langmap' from
 	applying to characters resulting from a mapping.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 	Example (for Greek, in UTF-8):				*greek*  >vim
 	    set langmap=ΑA,ΒB,ΨC,ΔD,ΕE,ΦF,ΓG,ΗH,ΙI,ΞJ,ΚK,ΛL,ΜM,ΝN,ΟO,ΠP,QQ,ΡR,ΣS,ΤT,ΘU,ΩV,WW,ΧX,ΥY,ΖZ,αa,βb,ψc,δd,εe,φf,γg,ηh,ιi,ξj,κk,λl,μm,νn,οo,πp,qq,ρr,σs,τt,θu,ωv,ςw,χx,υy,ζz
@@ -4033,6 +4073,10 @@ A jump table for the options with a short description can be found at |Q_op|.
 		1: only if there are at least two windows
 		2: always
 		3: always and ONLY the last window
+
+	Here "last window" means the last window in a column, i.e. the bottom-
+	most one, just above the command line.
+
 	The screen looks nicer with a status line if you have several
 	windows, but it takes another screen line. |status-line|
 
@@ -4194,7 +4238,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 			combine it with "tab:", for example: >vim
 				set listchars+=tab:>-,lead:.
 <
-							*lcs-leadmultispace*
+	                                *lcs-leadmultispace* *indent-guides*
 	  leadmultispace:c...
 			Like the |lcs-multispace| value, but for leading
 			spaces only.  Also overrides |lcs-lead| for leading
@@ -4205,6 +4249,13 @@ A jump table for the options with a short description can be found at |Q_op|.
 <
 			Where "XXX" denotes the first non-blank characters in
 			the line.
+
+	                Combined with |lcs-leadtab|, this can be used to show
+	                "indentation guides" (vertical lines).
+			For example, with 'shiftwidth' 2: >vim
+				set list listchars=leadtab:\ \ │,tab:\ \ │,leadmultispace:\ \ │
+<		For richer rendering (per-level colors, treesitter-aware
+			scopes, etc.) use a third-party plugin.
 							*lcs-leadtab*
 	  leadtab:xy[z]
 			Like |lcs-tab|, but only for leading tabs.  When
@@ -4264,6 +4315,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'makeef'* *'mef'*
 'makeef' 'mef'		string	(default "")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	Name of the errorfile for the |:make| command (see |:make_makeprg|)
 	and the |:grep| command.
 	When it is empty, an internally generated temp file will be used.
@@ -4273,8 +4325,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 	NOT used for the ":cf" command.  See 'errorfile' for that.
 	Environment variables are expanded |:set_env|.
 	See |option-backslash| about including spaces and backslashes.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'makeencoding'* *'menc'*
 'makeencoding' 'menc'	string	(default "")
@@ -4294,6 +4344,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'makeprg'* *'mp'*
 'makeprg' 'mp'		string	(default "make")
 			global or local to buffer |global-local|
+			Disallowed in |modeline|. |no-modeline-option|
 	Program to use for the ":make" command.  See |:make_makeprg|.
 	This option may contain '%' and '#' characters (see  |:_%| and |:_#|),
 	which are expanded to the current and alternate file name.  Use |::S|
@@ -4307,8 +4358,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 <	The placeholder "$*" can be given (even multiple times) to specify
 	where the arguments will be included, for example: >vim
 	    set makeprg=latex\ \\\\nonstopmode\ \\\\input\\{$*}
-<	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
+<
 
 						*'matchpairs'* *'mps'*
 'matchpairs' 'mps'	string	(default "(:),{:},[:]")
@@ -4404,10 +4454,23 @@ A jump table for the options with a short description can be found at |Q_op|.
 	hit-enter	Use a |hit-enter| prompt when the message is longer than
 			'cmdheight' size.
 
+	maxheight:{n}	|ui2| only.  Maximum height of the expanded cmdline
+			for message display, as a percentage of 'lines'.
+			A message longer than this is "collapsed", with
+			a `[+x]` "spill" indicator.  (default: 50)
+
+	pager:{key}	|ui2| only.  Key that enters the message pager after an
+			interactive |:| command showed a collapsed message.  Use
+			|key-notation|, e.g. `<CR>`.  A literal comma must be
+			given as "<Char-44>".  Empty: no such key.
+
 	progress:{s}	Determines where to show progress messages.
 			Valid values are:
 			  - empty: Progress messages not shown in cmdline.
 			  - "c": Progress messages are shown in cmdline.
+
+	timeout:{n}	|ui2| only.  Time in milliseconds that a message is
+			visible in the message window.
 
 	wait:{n}	Deprecated with |ui2|.
 			Instead of a |hit-enter| prompt, simply wait for {n}
@@ -4420,6 +4483,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'mkspellmem'* *'msm'*
 'mkspellmem' 'msm'	string	(default "460000,2000,500")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	Parameters for |:mkspell|.  This tunes when to start compressing the
 	word tree.  Compression can be slow when there are many words, but
 	it's needed to avoid running out of memory.  The amount of memory used
@@ -4453,8 +4517,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 <	If you have less than 512 Mbyte |:mkspell| may fail for some
 	languages, no matter what you set 'mkspellmem' to.
 	Environment variables are expanded |:set_env|.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 				*'modeline'* *'ml'* *'nomodeline'* *'noml'*
 'modeline' 'ml'		boolean	(default on (off for root))
@@ -4466,11 +4528,10 @@ A jump table for the options with a short description can be found at |Q_op|.
 			*'modelineexpr'* *'mle'* *'nomodelineexpr'* *'nomle'*
 'modelineexpr' 'mle'	boolean	(default off)
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	When on allow some options that are an expression to be set in the
 	modeline.  Check the option for whether it is affected by
 	'modelineexpr'.  Also see |modeline|.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'modelines'* *'mls'*
 'modelines' 'mls'	number	(default 5)
@@ -4478,7 +4539,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 	If 'modeline' is on 'modelines' gives the number of lines that is
 	checked for set commands.  If 'modeline' is off or 'modelines' is zero
 	no lines are checked.  See |modeline|.
-
 
 			*'modifiable'* *'ma'* *'nomodifiable'* *'noma'* *E21*
 'modifiable' 'ma'	boolean	(default on)
@@ -4535,6 +4595,8 @@ A jump table for the options with a short description can be found at |Q_op|.
 	the mouse.
 
 	Mouse support can be enabled for different modes:
+
+		Flag	Mode ~
 		n	Normal mode
 		v	Visual mode
 		i	Insert mode
@@ -4559,6 +4621,8 @@ A jump table for the options with a short description can be found at |Q_op|.
 	"* register if possible. See also 'clipboard'.
 
 	Related options:
+
+	Option		Description ~
 	'mousefocus'	window focus follows mouse pointer
 	'mousemodel'	what mouse button does which action
 	'mousehide'	hide mouse pointer while typing text
@@ -4597,7 +4661,10 @@ A jump table for the options with a short description can be found at |Q_op|.
 			be acted upon, i.e. no cursor move.  This implies of
 			course, that right clicking outside a selection will
 			end Visual mode.
-	Overview of what button does what for each model:
+
+	For a detailed description of 'mousemodel' behaviour see
+	|mouse-mode-table|.  Overview of what button does what for each model:
+
 	mouse		    extend		popup(_setpos) ~
 	left click	    place cursor	place cursor
 	left drag	    start selection	start selection
@@ -4631,7 +4698,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	    "g<LeftMouse>"  is "<C-LeftMouse>	(jump to tag under mouse click)
 	    "g<RightMouse>" is "<C-RightMouse>	("CTRL-T")
 
-*'mousemoveevent'* *'mousemev'* *'nomousemoveevent'* *'nomousemev'* *mouse-hover*
+	*'mousemoveevent'* *'mousemev'* *'nomousemoveevent'* *'nomousemev'* *mouse-hover*
 'mousemoveevent' 'mousemev'	boolean	(default off)
 			global
 	When on, mouse move events are delivered to the input queue and are
@@ -4753,6 +4820,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'omnifunc'* *'ofu'*
 'omnifunc' 'ofu'	string	(default "")
 			local to buffer
+			Disallowed in |modeline|. |no-modeline-option|
 	This option specifies a function to be used for Insert mode omni
 	completion with CTRL-X CTRL-O. |i_CTRL-X_CTRL-O|
 	See |complete-functions| for an explanation of how the function is
@@ -4761,28 +4829,30 @@ A jump table for the options with a short description can be found at |Q_op|.
 	more information.
 	This option is usually set by a filetype plugin:
 	|:filetype-plugin-on|
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 					*'operatorfunc'* *'opfunc'*
 'operatorfunc' 'opfunc'	string	(default "")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	This option specifies a function to be called by the |g@| operator.
 	See |:map-operator| for more info and an example.  The value can be
 	the name of a function, a |lambda| or a |Funcref|.  See
 	|option-value-function| for more information.
 
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
+						*'packlockfile'* *'plf'*
+'packlockfile' 'plf'	string	(default "$XDG_CONFIG_HOME/nvim/nvim-pack-lock.json")
+			global
+			Disallowed in |modeline|. |no-modeline-option|
+	Path of |vim.pack-lockfile|. Must be set before the first usage of any
+	|vim.pack| function. Environment variables are expanded |:set_env|.
 
 						*'packpath'* *'pp'*
 'packpath' 'pp'		string	(default see 'runtimepath')
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	Directories used to find packages.
 	See |packages| and |packages-runtimepath|.
 	Environment variables are expanded |:set_env|.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'paragraphs'* *'para'*
 'paragraphs' 'para'	string	(default "IPLPPPQPP TPHPLIPpLpItpplpipbp")
@@ -4793,10 +4863,9 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'patchexpr'* *'pex'*
 'patchexpr' 'pex'	string	(default "")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	Expression which is evaluated to apply a patch to a file and generate
 	the resulting new version of the file.  See |diff-patchexpr|.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 					*'patchmode'* *'pm'* *E205* *E206*
 'patchmode' 'pm'	string	(default "")
@@ -4850,7 +4919,9 @@ A jump table for the options with a short description can be found at |Q_op|.
 		set path=.,c:\\include
 <	  Or just use '/' instead: >vim
 		set path=.,c:/include
-<	Don't forget "." or files won't even be found in the same directory as
+<
+
+	Don't forget "." or files won't even be found in the same directory as
 	the file!
 	The maximum length is limited.  How much depends on the system, mostly
 	it is something like 256 or 1024 characters.
@@ -4890,6 +4961,28 @@ A jump table for the options with a short description can be found at |Q_op|.
 			global
 	Default height for a preview window.  Used for |:ptag| and associated
 	commands.  Used for |CTRL-W_}| when no count is given.
+
+						*'previewpopup'* *'pvp'*
+'previewpopup' 'pvp'	string	(default "")
+			global
+	When not empty a floating window is used for commands that would open
+	a preview window.  See |preview-popup|.
+	The option is a comma-separated list of these items:
+	   height  Height of the window.  When omitted, it is derived from
+	           the content.
+	   width   Width of the window.  When omitted, it is derived from
+	           the content.
+	   border  One of the 'winborder' styles.  When omitted, 'winborder'
+	           is used.  A custom (comma separated) border cannot be
+	           given here, use 'winborder'.
+	The window background uses |hl-NormalFloat| and the border uses
+	|hl-FloatBorder|.
+	Not used for the insert completion info, add "popup" to 'completeopt'
+	for that.
+
+	Example: >vim
+		set previewpopup=height:10,width:60,border:rounded
+<
 
 		*'previewwindow'* *'pvw'* *'nopreviewwindow'* *'nopvw'* *E590*
 'previewwindow' 'pvw'	boolean	(default off)
@@ -4950,16 +5043,15 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'pyxversion'* *'pyx'*
 'pyxversion' 'pyx'	number	(default 3)
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	Specifies the python version used for pyx* functions and commands
 	|python_x|.  As only Python 3 is supported, this always has the value
 	`3`. Setting any other value is an error.
 
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
-
 					*'quickfixtextfunc'* *'qftf'*
 'quickfixtextfunc' 'qftf'	string	(default "")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	This option specifies a function to be used to get the text to display
 	in the quickfix and location list windows.  This can be used to
 	customize the information displayed in the quickfix or location window
@@ -4971,9 +5063,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 
 	It is not allowed to change text or jump to another window while
 	evaluating 'qftf' |textlock|.
-
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'quoteescape'* *'qe'*
 'quoteescape' 'qe'	string	(default "\")
@@ -5123,42 +5212,51 @@ A jump table for the options with a short description can be found at |Q_op|.
 					*'ruler'* *'ru'* *'noruler'* *'noru'*
 'ruler' 'ru'		boolean	(default on)
 			global
-	Show the line and column number of the cursor position, separated by a
-	comma.  When there is room, the relative position of the displayed
-	text in the file is shown on the far right:
-		Top	first line is visible
-		Bot	last line is visible
-		All	first and last line are visible
-		45%	relative position in the file
-	If 'rulerformat' is set, it will determine the contents of the ruler.
-	Each window has its own ruler.  If a window has a status line, the
-	ruler is shown there.  If a window doesn't have a status line and
-	'cmdheight' is zero, the ruler is not shown.  Otherwise it is shown in
-	the last line of the screen.  If the statusline is given by
-	'statusline' (i.e. not empty), this option takes precedence over
-	'ruler' and 'rulerformat'.
+	When on, show some buffer information in the ruler.  Each window has
+	its own ruler.  The ruler of the active window is shown in the last
+	line of the screen, unless 'cmdheight' is zero, or the window has a
+	status line, which (by default) contains the window's ruler.
+
+	'rulerformat' determines the contents of the ruler.
+	By default, the line and column number of the current cursor position
+	are shown, separated by a comma.
 	If the number of characters displayed is different from the number of
 	bytes in the text (e.g., for a TAB or a multibyte character), both
 	the text column (byte number) and the screen column are shown,
 	separated with a dash.
 	For an empty line "0-1" is shown.
 	For an empty buffer the line number will also be zero: "0,0-1".
+	Finally, the relative position of the displayed text in the file is
+	shown on the far right:
+		Top	first line is visible
+		Bot	last line is visible
+		All	first and last line are visible
+		45%	relative position in the file
+
 	If you don't want to see the ruler all the time but want to know where
 	you are, use "g CTRL-G" |g_CTRL-G|.
+	When 'ruler' is on, the output of |CTRL-G| doen't contain the current
+	line number of the cursor position.
 
 						*'rulerformat'* *'ruf'*
-'rulerformat' 'ruf'	string	(default "")
+'rulerformat' 'ruf'	string	(default "%18(%l,%c%V%= %P%)%<")
 			global
-	When this option is not empty, it determines the content of the ruler
-	string, as displayed for the 'ruler' option.
+	This option determines the content of the ruler string, as displayed
+	for the 'ruler' option.
 	The format of this option is like that of 'statusline'.
+	Setting to empty (`:set rulerformat=`) sets the value to the default.
 	This option cannot be set in a modeline when 'modelineexpr' is off.
 
-	The default ruler width is 17 characters.  To make the ruler 15
-	characters wide, put "%15(" at the start and "%)" at the end.
-	Example: >vim
-		set rulerformat=%15(%c%V\ %p%%%)
-<
+	When 'ruler' is on, the default 'statusline' includes 'rulerformat'.
+
+	The default ruler width is 18 characters, which is configured with
+	what looks like an item group.  But there are some differences in this
+	particular case.  Most notably, the width is fixed and not a minimum,
+	and the ruler is left-aligned, whereas the alignment of item groups is
+	configurable and right-aligned by default.
+
+	When |ui2| is enabled, the ruler no longer has a fixed width and the
+	item group syntax has no special meaning for 'rulerformat'.
 
 					*'runtimepath'* *'rtp'* *vimfiles*
 'runtimepath' 'rtp'	string	(default "$XDG_CONFIG_HOME/nvim,
@@ -5179,6 +5277,7 @@ A jump table for the options with a short description can be found at |Q_op|.
                                                $XDG_CONFIG_DIRS[1]/nvim/after,
                                                $XDG_CONFIG_HOME/nvim/after")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	List of directories to be searched for these runtime files:
 	  filetype.lua	filetypes |new-filetype|
 	  autoload/	automatically loaded scripts |autoload-functions|
@@ -5244,8 +5343,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 
 	With |--clean| the home directory entries are not included.
 	Environment variables are expanded |:set_env|.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'scroll'* *'scr'*
 'scroll' 'scr'		number	(default half the window height)
@@ -5264,23 +5361,24 @@ A jump table for the options with a short description can be found at |Q_op|.
 	Maximum number of lines kept beyond the visible screen. Lines at the
 	top are deleted if new lines exceed this limit.
 	Minimum is 1, maximum is 1000000.
-	Only in |terminal| buffers.
+	Only in |terminal| and |prompt-buffer| buffers.
 
-	Note: Lines that are not visible and kept in scrollback are not
+	Note: Lines that are not visible and kept in terminal scrollback are not
 	reflown when the terminal buffer is resized horizontally.
 
 			*'scrollbind'* *'scb'* *'noscrollbind'* *'noscb'*
 'scrollbind' 'scb'	boolean	(default off)
 			local to window
-	See also |scroll-binding|.  When this option is set, scrolling the
-	current window also scrolls other scrollbind windows (windows that
-	also have this option set).  This option is useful for viewing the
-	differences between two versions of a file, see 'diff'.
-	See 'scrollopt' for options that determine how this option should be
-	interpreted.
-	This option is mostly reset when splitting a window to edit another
-	file.  This means that ":split | edit file" results in two windows
-	with scroll-binding, but ":split file" does not.
+	Enables synchronized scrolling (in all windows with this option set).
+	Useful for comparing two versions of a file, see 'diff'.
+	Behavior is controlled by 'scrollopt'. See |scroll-binding|.
+
+	This option is (usually) reset when splitting a window to edit another
+	file: ":split | edit file" results in two windows with scroll-binding,
+	but ":split file" does not.
+
+	Note: Consider calling |:syncbind| on |WinResized|, |WinEnter| events
+	(scoped to relevant buffers).
 
 						*'scrolljump'* *'sj'*
 'scrolljump' 'sj'	number	(default 1)
@@ -5298,13 +5396,35 @@ A jump table for the options with a short description can be found at |Q_op|.
 	Minimal number of screen lines to keep above and below the cursor.
 	This will make some context visible around where you are working.  If
 	you set it to a very large value (999) the cursor line will always be
-	in the middle of the window (except at the start or end of the file or
-	when long lines wrap).
+	in the middle of the window (except at the start or end of the file,
+	see 'scrolloffpad', or when long lines wrap).
 	After using the local value, go back the global value with one of
 	these two: >vim
 		setlocal scrolloff<
 		setlocal scrolloff=-1
 <	For scrolling horizontally see 'sidescrolloff'.
+
+						*'scrolloffpad'* *'sop'*
+'scrolloffpad' 'sop'	number	(default 0)
+			global or local to window |global-local|
+	When 'scrolloff' and 'scrolloffpad' are greater than zero, allow
+	the cursor to remain centered when at the end of the file.
+	Normally, 'scrolloff' will not keep the cursor centered at the
+	end of the file.
+
+	A value of 0 disables this feature.  Any value above 0 enables it.
+	For a window-local value, -1 means to use the global value.
+	Values below -1 are invalid.
+
+	Example: >vim
+		:set scrolloff=99 scrolloffpad=1
+<
+
+	After using the local value, go back the global value with one of
+	these two: >vim
+		setlocal scrolloffpad<
+		setlocal scrolloffpad=-1
+<
 
 						*'scrollopt'* *'sbo'*
 'scrollopt' 'sbo'	string	(default "ver,jump")
@@ -5350,10 +5470,12 @@ A jump table for the options with a short description can be found at |Q_op|.
 	This option defines the behavior of the selection.  It is only used
 	in Visual and Select mode.
 	Possible values:
-	   value	past line     inclusive ~
+
+	   value		past line	inclusive ~
 	   old		   no		yes
 	   inclusive	   yes		yes
 	   exclusive	   yes		no
+
 	"past line" means that the cursor is allowed to be positioned one
 	character past the line.
 	"inclusive" means that the last character of the selection is included
@@ -5389,6 +5511,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	Changes the effect of the |:mksession| command.  It is a comma-
 	separated list of words.  Each word enables saving and restoring
 	something:
+
 	   word		save and restore ~
 	   blank	empty windows
 	   buffers	hidden and unloaded buffers, not just those in windows
@@ -5402,16 +5525,16 @@ A jump table for the options with a short description can be found at |Q_op|.
 	   localoptions	options and mappings local to a window or buffer (not
 			global values for local options)
 	   options	all options and mappings (also global values for local
-			options)
+			options), except Lua functions |option-value-function|.
 	   skiprtp	exclude 'runtimepath' and 'packpath' from the options
 	   resize	size of the Vim window: 'lines' and 'columns'
 	   sesdir	the directory in which the session file is located
 			will become the current directory (useful with
 			projects accessed over a network from different
 			systems)
-	   tabpages	all tab pages; without this only the current tab page
+	   tabpages	all tabpages; without this only the current tabpage
 			is restored, so that you can make a session for each
-			tab page separately
+			tabpage separately
 	   terminal	include terminal windows where the command can be
 			restored
 	   winpos	position of the whole Vim window
@@ -5427,6 +5550,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 					*'shada'* *'sd'* *E526* *E527* *E528*
 'shada' 'sd'		string	(default "!,'100,<50,s10,h,r/tmp/,r/private/")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	When non-empty, the shada file is read upon startup and written
 	when exiting Vim (see |shada-file|).  The string should be a comma-
 	separated list of parameters, each consisting of a single character
@@ -5435,6 +5559,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	character is left out, then the default value is used for that
 	parameter.  The following is a list of the identifying characters and
 	the effect of their value.
+
 	CHAR	VALUE	~
 							*shada-!*
 	!	When included, save and restore global variables that start
@@ -5535,23 +5660,20 @@ A jump table for the options with a short description can be found at |Q_op|.
 	When setting 'shada' from an empty value you can use |:rshada| to
 	load the contents of the file, this is not done automatically.
 
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
-
 						*'shadafile'* *'sdf'*
 'shadafile' 'sdf'	string	(default "")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	When non-empty, overrides the file name used for |shada| (viminfo).
 	When equal to "NONE" no shada file will be read or written.
 	This option can be set with the |-i| command line flag.  The |--clean|
 	command line flag sets it to "NONE".
 	Environment variables are expanded |:set_env|.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'shell'* *'sh'* *E91*
 'shell' 'sh'		string	(default $SHELL or "sh", Win32: "cmd.exe")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	Name of the shell to use for ! and :! commands.  When changing the
 	value also check these options: 'shellpipe', 'shellslash'
 	'shellredir', 'shellquote', 'shellxquote' and 'shellcmdflag'.
@@ -5559,7 +5681,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	See |option-backslash| about including spaces and backslashes.
 	Environment variables are expanded |:set_env|.
 
-	If the name of the shell contains a space, you need to ring it in
+	If the name of the shell contains a space, you need to enclose it in
 	quotes.  Example with quotes: >vim
 		set shell=\"c:\program\ files\unix\sh.exe\"\ -f
 <	Note the backslash before each quote (to avoid starting a comment) and
@@ -5585,6 +5707,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	   'a"b', '"a\b"' is the same as "a\b" again.
 	4. Outside of quotes backslash always means itself, it cannot be used
 	   to escape quote: 'a\"b"' is the same as "a\b".
+
 	Note that such processing is done after |:set| did its own round of
 	unescaping, so to keep yourself sane use |:let-&| like shown above.
 							*shell-powershell*
@@ -5604,12 +5727,12 @@ A jump table for the options with a short description can be found at |Q_op|.
 	   " Workaround (may not be needed in future version of pwsh):
 	   let $__SuppressAnsiEscapeSequences = 1
 <
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'shellcmdflag'* *'shcf'*
-'shellcmdflag' 'shcf'	string	(default "-c"; Windows: "/s /c")
+'shellcmdflag' 'shcf'	string	(default "-c"; Windows, when 'shell'
+                                           contains "cmd" somewhere: "/s /c")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	Flag passed to the shell to execute "!" and ":!" commands; e.g.,
 	`bash.exe -c ls` or `cmd.exe /s /c "dir"`.  For MS-Windows, the
 	default is set according to the value of 'shell', to reduce the need
@@ -5619,12 +5742,11 @@ A jump table for the options with a short description can be found at |Q_op|.
 	See |option-backslash| about including spaces and backslashes.
 	See |shell-unquoting| which talks about separating this option into
 	multiple arguments.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'shellpipe'* *'sp'*
 'shellpipe' 'sp'	string	(default ">", "| tee", "|& tee" or "2>&1| tee")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	String to be used to put the output of the ":make" command in the
 	error file.  See also |:make_makeprg|.  See |option-backslash| about
 	including spaces and backslashes.
@@ -5634,12 +5756,12 @@ A jump table for the options with a short description can be found at |Q_op|.
 	For MS-Windows the default is "2>&1| tee".  The stdout and stderr are
 	saved in a file and echoed to the screen.
 	For Unix the default is "| tee".  The stdout of the compiler is saved
-	in a file and echoed to the screen.  If the 'shell' option is "csh" or
-	"tcsh" after initializations, the default becomes "|& tee".  If the
-	'shell' option is "sh", "ksh", "mksh", "pdksh", "zsh", "zsh-beta",
-	"bash", "fish", "ash" or "dash" the default becomes "2>&1| tee".  This
-	means that stderr is also included.  Before using the 'shell' option a
-	path is removed, thus "/bin/sh" uses "sh".
+	in a file and echoed to the screen.  If the 'shell' option contains
+	"csh" (e.g. "tcsh") after initializations, the default becomes
+	"|& tee".  Otherwise, if it contains "sh" (e.g. "bash", "zsh"), the
+	default becomes "2>&1| tee".  This means that stderr is also included.
+	Before using the 'shell' option a path is removed, thus "/bin/sh" uses
+	"sh".
 	The initialization of this option is done after reading the vimrc
 	and the other initializations, so that when the 'shell' option is set
 	there, the 'shellpipe' option changes automatically, unless it was
@@ -5654,13 +5776,13 @@ A jump table for the options with a short description can be found at |Q_op|.
 	Note: When using a pipe like "| tee", you'll lose the exit code of the
 	shell command.  This might be configurable by your shell, look for
 	the pipefail option (for bash and zsh, use ":set -o pipefail").
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
+	Only a single "%s" value is allowed.
 
 						*'shellquote'* *'shq'*
 'shellquote' 'shq'	string	(default ""; Windows, when 'shell'
                                         contains "sh" somewhere: "\"")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	Quoting character(s), put around the command passed to the shell, for
 	the "!" and ":!" commands.  The redirection is kept outside of the
 	quoting.  See 'shellxquote' to include the redirection.  It's
@@ -5670,24 +5792,23 @@ A jump table for the options with a short description can be found at |Q_op|.
 	or bash, where it should be "\"".  The default is adjusted according
 	the value of 'shell', to reduce the need to set this option by the
 	user.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'shellredir'* *'srr'*
 'shellredir' 'srr'	string	(default ">", ">&" or ">%s 2>&1")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	String to be used to put the output of a filter command in a temporary
 	file.  See also |:!|.  See |option-backslash| about including spaces
 	and backslashes.
 	The name of the temporary file can be represented by "%s" if necessary
 	(the file name is appended automatically if no %s appears in the value
 	of this option).
-	The default is ">".  For Unix, if the 'shell' option is "csh" or
-	"tcsh" during initializations, the default becomes ">&".  If the
-	'shell' option is "sh", "ksh", "mksh", "pdksh", "zsh", "zsh-beta",
-	"bash" or "fish", the default becomes ">%s 2>&1".  This means that
-	stderr is also included.  For Win32, the Unix checks are done and
-	additionally "cmd" is checked for, which makes the default ">%s 2>&1".
+	The default is ">".  For Unix, if the 'shell' option contains "csh"
+	(e.g. "tcsh") during initializations, the default becomes ">&".
+	Otherwise, if it contains "sh" (e.g. "bash", "zsh"), the default
+	becomes ">%s 2>&1". This means that stderr is also included.  For
+	Win32, the Unix checks are done and additionally "cmd" is checked
+	for, which makes the default ">%s 2>&1".
 	Also, the same names with ".exe" appended are checked for.
 	The initialization of this option is done after reading the vimrc
 	and the other initializations, so that when the 'shell' option is set
@@ -5695,11 +5816,12 @@ A jump table for the options with a short description can be found at |Q_op|.
 	explicitly set before.
 	In the future pipes may be used for filtering and this option will
 	become obsolete (at least for Unix).
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
+								*E1577*
+	Only a single "%s" item is allowed in the option value.
 
 			*'shellslash'* *'ssl'* *'noshellslash'* *'nossl'*
-'shellslash' 'ssl'	boolean	(default on, Windows: off)
+'shellslash' 'ssl'	boolean	(default on; Windows: off, except when 'shell'
+                                         contains "sh" somewhere)
 			global
 			only modifiable in MS-Windows
 	When set, a forward slash is used when expanding file names.  This is
@@ -5731,15 +5853,16 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'shellxescape'* *'sxe'*
 'shellxescape' 'sxe'	string	(default "")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	When 'shellxquote' is set to "(" then the characters listed in this
 	option will be escaped with a '^' character.  This makes it possible
 	to execute most external commands with cmd.exe.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'shellxquote'* *'sxq'*
-'shellxquote' 'sxq'	string	(default "", Windows: "\"")
+'shellxquote' 'sxq'	string	(default ""; Windows, when 'shell'
+                                         contains "cmd" somewhere: "\"")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	Quoting character(s), put around the command passed to the shell, for
 	the "!" and ":!" commands.  Includes the redirection.  See
 	'shellquote' to exclude the redirection.  It's probably not useful
@@ -5747,8 +5870,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 	When the value is '(' then ')' is appended.  When the value is '"('
 	then ')"' is appended.
 	When the value is '(' then also see 'shellxescape'.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 			*'shiftround'* *'sr'* *'noshiftround'* *'nosr'*
 'shiftround' 'sr'	boolean	(default off)
@@ -5768,47 +5889,49 @@ A jump table for the options with a short description can be found at |Q_op|.
 					*'shortmess'* *'shm'* *E1336*
 'shortmess' 'shm'	string	(default "ltToOCF")
 			global
-	This option helps to avoid all the |hit-enter| prompts caused by file
-	messages, for example with CTRL-G, and to avoid some other messages.
-	It is a list of flags:
-	 flag	meaning when present	~
-	  l	use "999L, 888B" instead of "999 lines, 888 bytes"	*shm-l*
-	  m	use "[+]" instead of "[Modified]"			*shm-m*
-	  r	use "[RO]" instead of "[readonly]"			*shm-r*
-	  w	use "[w]" instead of "written" for file write message	*shm-w*
-		and "[a]" instead of "appended" for ':w >> file' command
-	  a	all of the above abbreviations				*shm-a*
+	Controls display of file messages (e.g. CTRL-G) and various other
+	messages.
 
-	  o	overwrite message for writing a file with subsequent	*shm-o*
+	It is a list of flags:
+
+	 flag	meaning when present	~
+	  l	use "999L, 888B" instead of "999 lines, 888 bytes"      *shm-l*
+	  m	use "[+]" instead of "[Modified]"                       *shm-m*
+	  r	use "[RO]" instead of "[readonly]"                      *shm-r*
+	  w	use "[w]" instead of "written" for file write message   *shm-w*
+		and "[a]" instead of "appended" for ':w >> file' command
+	  a	all of the above abbreviations                          *shm-a*
+	----------------------------------------------------------------------
+	  o	overwrite message for writing a file with subsequent    *shm-o*
 		message for reading a file (useful for ":wn" or when
 		'autowrite' on)
-	  O	message for reading a file overwrites any previous	*shm-O*
+	  O	message for reading a file overwrites any previous      *shm-O*
 		message;  also for quickfix message (e.g., ":cn")
-	  s	don't give "search hit BOTTOM, continuing at TOP" or	*shm-s*
+	  s	don't give "search hit BOTTOM, continuing at TOP" or    *shm-s*
 		"search hit TOP, continuing at BOTTOM" messages; when using
 		the search count do not show "W" before the count message
 		(see |shm-S| below)
-	  t	truncate file message at the start if it is too long	*shm-t*
+	  t	truncate file message at the start if it is too long    *shm-t*
 		to fit on the command-line, "<" will appear in the left most
 		column; ignored in Ex mode
-	  T	truncate other messages in the middle if they are too	*shm-T*
+	  T	truncate other messages in the middle if they are too   *shm-T*
 		long to fit on the command line; "..." will appear in the
 		middle; ignored in Ex mode
-	  W	don't give "written" or "[w]" when writing a file	*shm-W*
-	  A	don't give the "ATTENTION" message when an existing	*shm-A*
+	  W	don't give "written" or "[w]" when writing a file       *shm-W*
+	  A	don't give the "ATTENTION" message when an existing     *shm-A*
 		swap file is found
-	  I	don't give the intro message when starting Vim,		*shm-I*
+	  I	don't give the intro message when starting Vim,         *shm-I*
 		see |:intro|
-	  c	don't give |ins-completion-menu| messages; for		*shm-c*
+	  c	don't give |ins-completion-menu| messages; for          *shm-c*
 		example, "-- XXX completion (YYY)", "match 1 of 2", "The only
 		match", "Pattern not found", "Back at original", etc.
-	  C	don't give messages while scanning for ins-completion	*shm-C*
+	  C	don't give messages while scanning for ins-completion   *shm-C*
 		items, for instance "scanning tags"
-	  q	do not show "recording @a" when recording a macro	*shm-q*
-	  F	don't give the file info when editing a file, like	*shm-F*
+	  q	do not show "recording @a" when recording a macro       *shm-q*
+	  F	don't give the file info when editing a file, like      *shm-F*
 		`:silent` was used for the command; note that this also
 		affects messages from 'autoread' reloading
-	  S	do not show search count message when searching, e.g.	*shm-S*
+	  S	do not show search count message when searching, e.g.   *shm-S*
 		"[1/5]".  When the "S" flag is not present (e.g. search count
 		is shown), the "search hit BOTTOM, continuing at TOP" and
 		"search hit TOP, continuing at BOTTOM" messages are only
@@ -5816,6 +5939,9 @@ A jump table for the options with a short description can be found at |Q_op|.
 		search count statistics.  The maximum limit can be set with
 		the 'maxsearchcount' option, see also |searchcount()|
 		function.
+	  u	don't give undo and redo messages like                  *shm-u*
+		"1 line less; before #1  1 second ago", "Already at oldest
+		change" or "Already at newest change"
 
 	This gives you the opportunity to avoid that a change between buffers
 	requires you to hit <Enter>, but still gives as useful a message as
@@ -5916,14 +6042,10 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'showtabline'* *'stal'*
 'showtabline' 'stal'	number	(default 1)
 			global
-	The value of this option specifies when the line with tab page labels
-	will be displayed:
+	Specifies when the |tabpage| labels will be displayed:
 		0: never
-		1: only if there are at least two tab pages
+		1: only if there are at least two tabpages
 		2: always
-	This is both for the GUI and non-GUI implementation of the tab pages
-	line.
-	See |tab-page| for more information about tab pages.
 
 						*'sidescroll'* *'ss'*
 'sidescroll' 'ss'	number	(default 1)
@@ -6079,6 +6201,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'spellfile'* *'spf'*
 'spellfile' 'spf'	string	(default "")
 			local to buffer
+			Disallowed in |modeline|. |no-modeline-option|
 	Name of the word list file where words are added for the |zg| and |zw|
 	commands.  It must end in ".{encoding}.add".  You need to include the
 	path, otherwise the file is placed in the current directory.
@@ -6098,8 +6221,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 	'spellfile' is set to it, for entries in 'spelllang' only files
 	without region name will be found.
 	Environment variables are expanded |:set_env|.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'spelllang'* *'spl'*
 'spelllang' 'spl'	string	(default "en")
@@ -6144,6 +6265,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'spelloptions'* *'spo'*
 'spelloptions' 'spo'	string	(default "")
 			local to buffer
+			Disallowed in |modeline|. |no-modeline-option|
 	A comma-separated list of options for spell checking:
 	camel		When a word is CamelCased, assume "Cased" is a
 			separate word: every upper-case character in a word
@@ -6154,9 +6276,10 @@ A jump table for the options with a short description can be found at |Q_op|.
 			designated regions of the buffer are spellchecked in
 			this case.
 
-						*'spellsuggest'* *'sps'*
+					*'spellsuggest'* *'sps'* *E5700*
 'spellsuggest' 'sps'	string	(default "best")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	Methods used for spelling suggestions.  Both for the |z=| command and
 	the |spellsuggest()| function.  This is a comma-separated list of
 	items:
@@ -6189,9 +6312,9 @@ A jump table for the options with a short description can be found at |Q_op|.
 	file:{filename} Read file {filename}, which must have two columns,
 			separated by a slash.  The first column contains the
 			bad word, the second column the suggested good word.
-			Example:
-				theribal/terrible ~
-			Use this for common mistakes that do not appear at the
+			Example: >
+				theribal/terrible
+<			Use this for common mistakes that do not appear at the
 			top of the suggestion list with the internal methods.
 			Lines without a slash are ignored, use this for
 			comments.
@@ -6207,9 +6330,9 @@ A jump table for the options with a short description can be found at |Q_op|.
 			|v:val| holds the badly spelled word.  The expression
 			must evaluate to a List of Lists, each with a
 			suggestion and a score.
-			Example:
-				[['the', 33], ['that', 44]] ~
-			Set 'verbose' and use |z=| to see the scores that the
+			Example: >
+				[['the', 33], ['that', 44]]
+<			Set 'verbose' and use |z=| to see the scores that the
 			internal methods use.  A lower score is better.
 			This may invoke |spellsuggest()| if you temporarily
 			set 'spellsuggest' to exclude the "expr:" part.
@@ -6220,8 +6343,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 	appear several times in any order.  Example: >vim
 		set sps=file:~/.config/nvim/sugg,best,expr:MySuggest()
 <	Environment variables are expanded |:set_env|.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 			*'splitbelow'* *'sb'* *'nosplitbelow'* *'nosb'*
 'splitbelow' 'sb'	boolean	(default off)
@@ -6236,6 +6357,8 @@ A jump table for the options with a short description can be found at |Q_op|.
 	closing or resizing horizontal splits.
 
 	Possible values are:
+
+	  Value		Meaning ~
 	  cursor	Keep the same relative cursor position.
 	  screen	Keep the text on the same screen line.
 	  topline	Keep the topline the same.
@@ -6269,6 +6392,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'statuscolumn'* *'stc'*
 'statuscolumn' 'stc'	string	(default "")
 			local to window
+			Disallowed in |modeline|. |no-modeline-option|
 	When non-empty, this option determines the content of the area to the
 	side of a window, normally containing the fold, sign and number columns.
 	The format of this option is like that of 'statusline'.
@@ -6276,6 +6400,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	Some of the items from the 'statusline' format are different for
 	'statuscolumn':
 
+	Item	Meaning ~
 	%l	line number column for currently drawn line
 	%s	sign column for currently drawn line
 	%C	fold column for currently drawn line
@@ -6296,11 +6421,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 
 	When using |v:relnum|, keep in mind that cursor movement by itself will
 	not cause the 'statuscolumn' to update unless 'relativenumber' is set.
-
-	NOTE: The %@ click execute function item is supported as well but the
-	specified function will be the same for each row in the same column.
-	It cannot be switched out through a dynamic 'statuscolumn' format, the
-	handler should be written with this in mind.
 
 	Examples: >vim
 		" Line number with bar separator and click handlers:
@@ -6327,11 +6447,13 @@ A jump table for the options with a short description can be found at |Q_op|.
 			global or local to window |global-local|
 	Sets the |status-line|.
 
-	The option consists of printf style '%' items interspersed with
-	normal text.  Each status line item is of the form:
+	Contains printf-style "%" items interspersed with normal text, where
+	each item has the form: >
 	  %-0{minwid}.{maxwid}{item}
-	All fields except the {item} are optional.  A single percent sign can
-	be given as "%%".
+<
+	All fields except {item} are optional.  Use "%%" to show a literal "%"
+	char.  Setting to empty (`:set statusline=`) sets the global value to
+	the default.
 
 							*stl-%!*
 	When the option starts with "%!" then it is used as an expression,
@@ -6349,15 +6471,17 @@ A jump table for the options with a short description can be found at |Q_op|.
 	would loop.  When the result contains unprintable characters the
 	result is unpredictable.
 
-	Note that the only effect of 'ruler' when this option is set (and
-	'laststatus' is 2 or 3) is controlling the output of |CTRL-G|.
+	When 'ruler' is on, the default 'statusline' includes 'rulerformat'.
+	See note below.
+	Note that if 'statusline' is configured without including the ruler,
+	the only effect of 'ruler' when this option is set (and 'laststatus'
+	is 2 or 3) is controlling the output of |CTRL-G|.
 
 	field	    meaning ~
-	-	    Left justify the item.  The default is right justified
+	`-`	    Left justify the item.  The default is right justified
 		    when minwid is larger than the length of the item.
 	0	    Leading zeroes in numeric items.  Overridden by "-".
 	minwid	    Minimum width of the item, padding as set by "-" & "0".
-		    Value must be 50 or less.
 	maxwid	    Maximum width of the item.  Truncation occurs with a "<"
 		    on the left for text items.  Numeric items will be
 		    shifted down to maxwid-2 digits followed by ">"number
@@ -6367,10 +6491,10 @@ A jump table for the options with a short description can be found at |Q_op|.
 
 	Following is a description of the possible statusline items.  The
 	second character in "item" is the type:
-		N for number
-		S for string
-		F for flags as described below
-		- not applicable
+		"N" for number
+		"S" for string
+		"F" for flags as described below
+		"-" not applicable
 
 	item  meaning ~
 	f S   Path to the file in the buffer, as typed or relative to current
@@ -6411,7 +6535,8 @@ A jump table for the options with a short description can be found at |Q_op|.
 	{ NF  Evaluate expression between "%{" and "}" and substitute result.
 	      Note that there is no "%" before the closing "}".  The
 	      expression cannot contain a "}" character, call a function to
-	      work around that.  See |stl-%{| below.
+	      work around that.  See |stl-%{| below.  Use "%0{" to insert the
+	      result verbatim.
 	`{%` -  This is almost same as "{" except the result of the expression is
 	      re-evaluated as a statusline format string.  Thus if the
 	      return value of expr contains "%" items they will get expanded.
@@ -6423,18 +6548,20 @@ A jump table for the options with a short description can be found at |Q_op|.
 		endfunc
 <	        `stl=%{Stl_filename()}`   results in `"%t"`
 	        `stl=%{%Stl_filename()%}` results in `"Name of current file"`
+	      The default status line uses this to include 'rulerformat', see
+	      note below.
 	%} -  End of "{%" expression
 	( -   Start of item group.  Can be used for setting the width and
 	      alignment of a section.  Must be followed by %) somewhere.
 	) -   End of item group.  No width fields allowed.
-	T N   For 'tabline': start of tab page N label.  Use %T or %X to end
+	T N   For 'tabline': start of tabpage N label.  Use %T or %X to end
 	      the label.  Clicking this label with left mouse button switches
-	      to the specified tab page, while clicking it with middle mouse
-	      button closes the specified tab page.
+	      to the specified tabpage, while clicking it with middle mouse
+	      button closes the specified tabpage.
 	X N   For 'tabline': start of close tab N label.  Use %X or %T to end
 	      the label, e.g.: %3Xclose%X.  Use %999X for a "close current
 	      tab" label.  Clicking this label with left mouse button closes
-	      the specified tab page.
+	      the specified tabpage.
 	@ N   Start of execute function label. Use %X or %T to end the label,
 	      e.g.: %10@SwitchBuffer@foo.c%X.  Clicking this label runs the
 	      specified function: in the example when clicking once using left
@@ -6459,14 +6586,20 @@ A jump table for the options with a short description can be found at |Q_op|.
 	         is a bug that denotes that new mouse button recognition was
 	         added without modifying code that reacts on mouse clicks on
 	         this label.
+
 	      Use |getmousepos()|.winid in the specified function to get the
-	      corresponding window id of the clicked item.
-	< -   Where to truncate line if too long.  Default is at the start.
+	      corresponding |window-ID| of the clicked item.
+	< -   Where to truncate line if too long.  Default is at the first
+	      item.  Truncation markers within item groups apply to the
+	      truncation of that group until its maxwid is reached.
+	      In case of several competing truncation markers, the first wins.
 	      No width fields allowed.
 	= -   Separation point between alignment sections.  Each section will
 	      be separated by an equal number of spaces.  With one %= what
 	      comes after it will be right-aligned.  With two %= there is a
 	      middle part, with white space left and right of it.
+	      Alignment sections within item groups will be separated until
+	      minwid of the group is reached.
 	      No width fields allowed.
 	# -   Set highlight group.  The name must follow and then a # again.
 	      Thus use %#HLname# for highlight group HLname.  The same
@@ -6480,6 +6613,9 @@ A jump table for the options with a short description can be found at |Q_op|.
 	      applied to StatusLineNC for the statusline of non-current
 	      windows.
 	      The number N must be between 1 and 9.  See |hl-User1..9|
+	#( -  Start of a highlight scope.  The exact highlighting before the
+	      scope is reset at the end.  No width fields allowed.
+	#) -  End of highlight scope.  No width fields allowed.
 
 	When displaying a flag, Vim removes the leading comma, if any, when
 	that flag comes right after plaintext.  This will make a nice display
@@ -6514,18 +6650,20 @@ A jump table for the options with a short description can be found at |Q_op|.
 	A result of all digits is regarded a number for display purposes.
 	Otherwise the result is taken as flag text and applied to the rules
 	described above.
+								*stl-%0{*
+	With %0{ neither applies: the result is inserted as a literal string.
 
 	Watch out for errors in expressions.  They may render Vim unusable!
 	If you are stuck, hold down ':' or 'Q' to get a prompt, then quit and
 	edit your vimrc or whatever with "vim --clean" to get it right.
 
 	Examples:
-	Emulate standard status line with 'ruler' set >vim
-	  set statusline=%<%f\ %h%w%m%r%=%-14.(%l,%c%V%)\ %P
+	A simple version of the standard status line with 'ruler' set >vim
+	  set statusline=%f\ %h%w%m%r%=\ %-14.(%l,%c%V%)\ %P
 <	Similar, but add ASCII value of char under the cursor (like "ga") >vim
-	  set statusline=%<%f%h%m%r%=%b\ 0x%B\ \ %l,%c%V\ %P
+	  set statusline=%f%h%m%r%=\ %b\ 0x%B\ \ %l,%c%V\ %P
 <	Display byte count and byte value, modified flag in red. >vim
-	  set statusline=%<%f%=\ [%1*%M%*%n%R%H]\ %-19(%3l,%02c%03V%)%O'%02b'
+	  set statusline=%f%=\ [%1*%M%*%n%R%H]\ %-19(%3l,%02c%03V%)%O'%02b'
 	  hi User1 term=inverse,bold cterm=inverse,bold ctermfg=red
 <	Display a ,GZ flag if a compressed file is loaded >vim
 	  set statusline=...%r%{VarExists('b:gzflag','\ [GZ]')}%h...
@@ -6537,6 +6675,17 @@ A jump table for the options with a short description can be found at |Q_op|.
 	  function VarExists(var, val)
 	      if exists(a:var) | return a:val | else | return '' | endif
 	  endfunction
+<
+	Note: By default, the status line is truncated from the left, and the
+	ruler from the right.  But the status line can include the ruler.
+	To ensure that a top-level (i.e. not inside an item group) `%<` in
+	'rulerformat' doesn't change the truncation of the status line,
+	- 'statusline' can be prepended with an explicit `%<`, which otherwise
+	  would not be necessary. Example: >vim
+	    set statusline=%<%f%=\ %{%&rulerformat%}
+<	- Or the ruler can be wrapped in an item group, which also collapses
+	  any top-level `%=` in 'rulerformat' unless minwid is specified: >vim
+	    set statusline=%f%=\ %(%{%&rulerformat%}%)
 <
 
 						*'suffixes'* *'su'*
@@ -6564,24 +6713,20 @@ A jump table for the options with a short description can be found at |Q_op|.
 				*'swapfile'* *'swf'* *'noswapfile'* *'noswf'*
 'swapfile' 'swf'	boolean	(default on)
 			local to buffer
-	Use a swapfile for the buffer.  This option can be reset when a
-	swapfile is not wanted for a specific buffer.  For example, with
-	confidential information that even root must not be able to access.
-	Careful: All text will be in memory:
-		- Don't use this for big files.
-		- Recovery will be impossible!
-	A swapfile will only be present when 'updatecount' is non-zero and
-	'swapfile' is set.
-	When 'swapfile' is reset, the swap file for the current buffer is
-	immediately deleted.  When 'swapfile' is set, and 'updatecount' is
-	non-zero, a swap file is immediately created.
-	Also see |swap-file|.
-	If you want to open a new buffer without creating a swap file for it,
-	use the |:noswapfile| modifier.
-	See 'directory' for where the swap file is created.
+	Use a |swap-file| for the buffer (if 'updatecount' is non-zero). The
+	'directory' option decides where swapfiles are stored.
 
-	This option is used together with 'bufhidden' and 'buftype' to
-	specify special kinds of buffers.   See |special-buffers|.
+	To open a new buffer without creating a swapfile, use |:noswapfile|.
+	To disable for an existing buffer, reset its 'swapfile' option.
+	Careful:
+		- Recovery will be impossible!
+		- The entire file will be in memory.
+
+	When reset, the swapfile for the current buffer is immediately
+	deleted.  When re-enabled (and 'updatecount' is non-zero), a swapfile
+	is immediately created.
+
+	Used with 'bufhidden' and 'buftype' to specify |special-buffers|.
 
 						*'switchbuf'* *'swb'*
 'switchbuf' 'swb'	string	(default "uselast")
@@ -6596,18 +6741,18 @@ A jump table for the options with a short description can be found at |Q_op|.
 	  |:sbnext|, or |:sbrewind|).
 	Possible values (comma-separated list):
 	   useopen	If included, jump to the first open window in the
-			current tab page that contains the specified buffer
+			current tabpage that contains the specified buffer
 			(if there is one).  Otherwise: Do not examine other
 			windows.
-	   usetab	Like "useopen", but also consider windows in other tab
-			pages.
+	   usetab	Like "useopen", but also consider windows in other
+			tabpages.
 	   split	If included, split the current window before loading
 			a buffer for a |quickfix| command that display errors.
 			Otherwise: do not split, use current window (when used
 			in the quickfix window: the previously used window or
 			split if there is no other window).
 	   vsplit	Just like "split" but split vertically.
-	   newtab	Like "split", but open a new tab page.  Overrules
+	   newtab	Like "split", but open a new tabpage.  Overrules
 			"split" when both are present.
 	   uselast	If included, jump to the previously used window when
 			jumping to errors with |quickfix| commands.
@@ -6654,27 +6799,29 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'tabclose'* *'tcl'*
 'tabclose' 'tcl'	string	(default "")
 			global
-	This option controls the behavior when closing tab pages (e.g., using
-	|:tabclose|).  When empty Vim goes to the next (right) tab page.
+	This option controls the behavior when closing tabpages (e.g., using
+	|:tabclose|).  When empty Vim goes to the next (right) tabpage.
 
 	Possible values (comma-separated list):
-	   left		If included, go to the previous tab page instead of
+
+	   Value	Meaning ~
+	   left		If included, go to the previous tabpage instead of
 			the next one.
-	   uselast	If included, go to the previously used tab page if
+	   uselast	If included, go to the previously used tabpage if
 			possible.  This option takes precedence over the
 			others.
 
 						*'tabline'* *'tal'*
 'tabline' 'tal'		string	(default "")
 			global
-	When non-empty, this option determines the content of the tab pages
+	When non-empty, this option determines the content of the tabpages
 	line at the top of the Vim window.  When empty Vim will use a default
-	tab pages line.  See |setting-tabline| for more info.
+	tabpages line.  See |setting-tabline| for more info.
 
-	The tab pages line only appears as specified with the 'showtabline'
+	The tabpages line only appears as specified with the 'showtabline'
 	option and only when there is no GUI tab line.  When 'e' is in
 	'guioptions' and the GUI supports a tab line 'guitablabel' is used
-	instead.  Note that the two tab pages lines are very different.
+	instead.  Note that the two tabpages lines are very different.
 
 	The value is evaluated like with 'statusline'.  You can use
 	|tabpagenr()|, |tabpagewinnr()| and |tabpagebuflist()| to figure out
@@ -6685,13 +6832,13 @@ A jump table for the options with a short description can be found at |Q_op|.
 	trigger it to be updated, use |:redrawtabline|.
 	This option cannot be set in a modeline when 'modelineexpr' is off.
 
-	Keep in mind that only one of the tab pages is the current one, others
+	Keep in mind that only one of the tabpages is the current one, others
 	are invisible and you can't jump to their windows.
 
 						*'tabpagemax'* *'tpm'*
 'tabpagemax' 'tpm'	number	(default 50)
 			global
-	Maximum number of tab pages to be opened by the |-p| command line
+	Maximum number of tabpages to be opened by the |-p| command line
 	argument or the ":tab all" command. |tabpage|
 
 						*'tabstop'* *'ts'*
@@ -6770,6 +6917,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'tagfunc'* *'tfu'*
 'tagfunc' 'tfu'		string	(default "")
 			local to buffer
+			Disallowed in |modeline|. |no-modeline-option|
 	This option specifies a function to be used to perform tag searches
 	(including |taglist()|).
 	The function gets the tag pattern and should return a List of matching
@@ -6777,8 +6925,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 	function and an example.  The value can be the name of a function, a
 	|lambda| or a |Funcref|.  See |option-value-function| for more
 	information.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'taglength'* *'tl'*
 'taglength' 'tl'	number	(default 0)
@@ -6847,7 +6993,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	(unless explicitly disabled by the user).
 
 					*'termpastefilter'* *'tpf'*
-'termpastefilter' 'tpf'	string	(default "BS,HT,ESC,DEL")
+'termpastefilter' 'tpf'	string	(default "BS,ESC,DEL")
 			global
 	A comma-separated list of options for specifying control characters
 	to be removed from the text pasted into the terminal window. The
@@ -6908,13 +7054,11 @@ A jump table for the options with a short description can be found at |Q_op|.
 					*'thesaurusfunc'* *'tsrfu'*
 'thesaurusfunc' 'tsrfu'	string	(default "")
 			global or local to buffer |global-local|
+			Disallowed in |modeline|. |no-modeline-option|
 	This option specifies a function to be used for thesaurus completion
 	with CTRL-X CTRL-T.  |i_CTRL-X_CTRL-T| See |compl-thesaurusfunc|.
 	The value can be the name of a function, a |lambda| or a |Funcref|.
 	See |option-value-function| for more information.
-
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 				*'tildeop'* *'top'* *'notildeop'* *'notop'*
 'tildeop' 'top'		boolean	(default off)
@@ -6967,10 +7111,9 @@ A jump table for the options with a short description can be found at |Q_op|.
 							*'titleold'*
 'titleold'		string	(default "")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	If not empty, this option will be used to set the window title when
 	exiting.  Only if 'title' is enabled.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 							*'titlestring'*
 'titlestring'		string	(default "")
@@ -6982,7 +7125,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	error will be given.
 
 	The default (empty) behaviour is equivalent to: >vim
-	    set titlestring=%t%(\ %M%)%(\ \(%{expand(\"%:~:h\")}\)%)%a\ -\ Nvim
+	    set titlestring=%t%(\ %M%)%(\ \(%{expand('%:p:~:h')}\)%)%a\ -\ Nvim
 <
 	Example: >vim
 	    auto BufEnter * let &titlestring = hostname() .. "/" .. expand("%:p")
@@ -7004,17 +7147,20 @@ A jump table for the options with a short description can be found at |Q_op|.
 					*'ttimeout'* *'nottimeout'*
 'ttimeout'		boolean	(default on)
 			global
-	This option and 'ttimeoutlen' determine the behavior when part of a
-	key code sequence has been received by the |TUI|.
+	This option and 'ttimeoutlen' decide how the |TUI| treats a (possibly)
+	incomplete key code sequence.
 
 	For example if <Esc> (the \x1b byte) is received and 'ttimeout' is
-	set, Nvim waits 'ttimeoutlen' milliseconds for the terminal to
+	enabled, Nvim waits 'ttimeoutlen' milliseconds for the terminal to
 	complete a key code sequence. If no input arrives before the timeout,
-	a single <Esc> is assumed. Many TUI cursor key codes start with <Esc>.
+	a single <Esc> is assumed.
 
-	On very slow systems this may fail, causing cursor keys not to work
-	sometimes.  If you discover this problem you can ":set ttimeoutlen=9999".
-	Nvim will wait for the next character to arrive after an <Esc>.
+	On very slow systems this may fail, so e.g. cursor keys may not work
+	consistently (they often start with <Esc>). If you discover this
+	problem you can try ":set ttimeoutlen=9999", then Nvim will wait for
+	the next character to arrive after an <Esc>.
+
+	If 'ttimeout' is disabled, Nvim does not wait (same as 'ttimeoutlen'=0).
 
 						*'ttimeoutlen'* *'ttm'*
 'ttimeoutlen' 'ttm'	number	(default 50)
@@ -7023,9 +7169,27 @@ A jump table for the options with a short description can be found at |Q_op|.
 	used for CTRL-\ CTRL-N and CTRL-\ CTRL-G when part of a command has
 	been typed.
 
+	*'ttyfast'* *'tf'* *'nottyfast'* *'notf'* *E1568* *$NVIM_NOTTYFAST*
+'ttyfast' 'tf'		boolean	(default on)
+			global
+	Enables Nvim |TUI| features which assume a fast (usually local) host
+	terminal. During startup, Nvim queries the terminal (for 'background'
+	detection, etc.) and must wait for a response (or timeout).
+
+	If your terminal environment is slow (e.g. remote SSH), or broken
+	(doesn't respond to queries), Nvim startup may be slower. Therefore
+	you can disable this option by setting the `$NVIM_NOTTYFAST`
+	environment variable before starting Nvim: >
+		NVIM_NOTTYFAST=1 nvim
+<
+
+	The queries are performed early, before |--cmd| and user |config|, so
+	`:set nottyfast` in your config happens too late.
+
 					*'undodir'* *'udir'* *E5003*
 'undodir' 'udir'	string	(default "$XDG_STATE_HOME/nvim/undo//")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	List of directory names for undo files, separated with commas.
 	See 'backupdir' for details of the format.
 	"." means using the directory of the file.  The undo file name for
@@ -7041,8 +7205,6 @@ A jump table for the options with a short description can be found at |Q_op|.
 	given, no further entry is used.
 	See |undo-persistence|.
 	Environment variables are expanded |:set_env|.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 	Note that unlike 'directory' and 'backupdir', 'undodir' always acts as
 	though the trailing slashes are present (see 'backupdir' for what this
@@ -7099,17 +7261,15 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'updatecount'* *'uc'*
 'updatecount' 'uc'	number	(default 200)
 			global
-	After typing this many characters the swap file will be written to
-	disk.  When zero, no swap file will be created at all (see chapter on
-	recovery |crash-recovery|).  'updatecount' is set to zero by starting
-	Vim with the "-n" option, see |startup|.  When editing in readonly
-	mode this option will be initialized to 10000.
-	The swapfile can be disabled per buffer with 'swapfile'.
-	When 'updatecount' is set from zero to non-zero, swap files are
-	created for all buffers that have 'swapfile' set.  When 'updatecount'
-	is set to zero, existing swap files are not deleted.
-	This option has no meaning in buffers where 'buftype' is "nofile" or
-	"nowrite".
+	The |swap-file| will be written after typing this many characters.
+
+	- Ignored in buffers where 'buftype' is "nofile" or "nowrite".
+	- Initialized to 10000 when editing in readonly |-R| mode.
+	- To disable swapfiles per-buffer, unset the 'swapfile' option.
+	- To disable swapfiles globally, set this option to zero (or start
+	  with |-n|). See |crash-recovery|. Existing swapfiles are not deleted.
+	- When re-enabled (from zero to non-zero), swapfiles are created for
+	  all buffers that have 'swapfile' set.
 
 						*'updatetime'* *'ut'*
 'updatetime' 'ut'	number	(default 4000)
@@ -7166,8 +7326,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	If greater than or equal to a given level, Nvim produces the following
 	messages:
 
-	Level   Messages ~
-	----------------------------------------------------------------------
+	Level	Messages ~
 	1	Enables Lua tracing (see above). Does not produce messages.
 	2	When a file is ":source"'ed, or |shada| file is read or written.
 	3	UI info, terminal capabilities.
@@ -7187,6 +7346,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 						*'verbosefile'* *'vfile'*
 'verbosefile' 'vfile'	string	(default "")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	When not empty all messages are written in a file with this name.
 	When the file exists messages are appended.
 	Writing to the file ends when Vim exits or when 'verbosefile' is made
@@ -7195,30 +7355,29 @@ A jump table for the options with a short description can be found at |Q_op|.
 	The difference with |:redir| is that verbose messages are not
 	displayed when 'verbosefile' is set.
 	Environment variables are expanded |:set_env|.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'viewdir'* *'vdir'*
 'viewdir' 'vdir'	string	(default "$XDG_STATE_HOME/nvim/view//")
 			global
+			Disallowed in |modeline|. |no-modeline-option|
 	Name of the directory where to store files for |:mkview|.
 	Environment variables are expanded |:set_env|.
-	This option cannot be set from a |modeline| or in the |sandbox|, for
-	security reasons.
 
 						*'viewoptions'* *'vop'*
 'viewoptions' 'vop'	string	(default "folds,cursor,curdir")
 			global
 	Changes the effect of the |:mkview| command.  It is a comma-separated
 	list of words.  Each word enables saving and restoring something:
+
 	   word		save and restore ~
 	   cursor	cursor position in file and in window
 	   curdir	local current directory, if set with |:lcd|
 	   folds	manually created folds, opened/closed folds and local
 			fold options
 	   options	options and mappings local to a window or buffer (not
-			global values for local options)
-	   localoptions same as "options"
+	                global values for local options), except Lua functions
+			|option-value-function|.
+	   localoptions	same as "options"
 	   slash	|deprecated| Always enabled. Uses "/" in filenames.
 	   unix		|deprecated| Always enabled. Uses "\n" line endings.
 
@@ -7269,6 +7428,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 	Allow specified keys that move the cursor left/right to move to the
 	previous/next line when the cursor is on the first/last character in
 	the line.  Concatenate characters to allow this for these keys:
+
 		char   key	  mode	~
 		 b    <BS>	 Normal and Visual
 		 s    <Space>	 Normal and Visual
@@ -7279,6 +7439,7 @@ A jump table for the options with a short description can be found at |Q_op|.
 		 ~    "~"	 Normal
 		 [    <Left>	 Insert and Replace
 		 ]    <Right>	 Insert and Replace
+
 	For example: >vim
 		set ww=<,>,[,]
 <	allows wrap only when cursor keys are used.
@@ -7418,13 +7579,20 @@ A jump table for the options with a short description can be found at |Q_op|.
 			applies to buffer name completion.
 	"noselect"	If 'wildmenu' is enabled, show the menu but do not
 			preselect the first item.
-	If only one match exists, it is completed fully, unless "noselect" is
-	specified.
+	"noinsert"	If 'wildmenu' is enabled, show the menu and preselect
+			the first match, but do not insert it in the command
+			line.  If both "noinsert" and "noselect" are present,
+			"noselect" takes precedence.
+	If only one match exists, it is completed fully, unless "noselect" or
+	"noinsert" is specified without "longest".
 
 	Some useful combinations of colon-separated values:
+
+	Value			Meaning ~
 	"longest:full"		Start with the longest common string and show
 				'wildmenu' (if enabled).  Does not cycle
-				through full matches.
+				through full matches, "longest:noselect"
+				and "longest:noinsert" work the same.
 	"list:full"		List all matches and complete first match.
 	"list:longest"		List all matches and complete till the longest
 				common prefix.
@@ -7485,7 +7653,10 @@ A jump table for the options with a short description can be found at |Q_op|.
 			is not supported for file and directory names and
 			instead wildcard expansion is used.
 	  pum		Display the completion matches using the popup menu in
-			the same style as the |ins-completion-menu|.
+			the same style as the |ins-completion-menu|.  When an
+			info popup is shown next to the menu, it can be
+			scrolled by moving the mouse pointer on top of it and
+			using the scroll wheel.
 	  tagfile	When using CTRL-D to list matching tags, the kind of
 			tag and the file of the tag is listed.	Only one match
 			is displayed per line.  Often used tag kinds are:
@@ -7552,9 +7723,12 @@ A jump table for the options with a short description can be found at |Q_op|.
 	- "shadow": Drop shadow effect, by blending with the background.
 	- "single": Single-line box.
 	- "solid": Adds padding by a single whitespace cell.
-	- custom: comma-separated list of exactly 8 characters in clockwise
-	  order starting from topleft. Example: >lua
-	     vim.o.winborder='+,-,+,|,+,-,+,|'
+	- custom: comma-separated list of exactly 8 entries in clockwise
+	  order starting from topleft. Each entry may be a single char, a
+	  single space (filled with the background), or empty (no border on
+	  that side). Example: >lua
+	     vim.o.winborder = '+,-,+,|,+,-,+,|'
+	     vim.o.winborder = ',,, ,,,, '  -- left/right padding only
 <
 
 							*'window'* *'wi'*
@@ -7662,6 +7836,13 @@ A jump table for the options with a short description can be found at |Q_op|.
 	large number, it will cause errors when opening more than a few
 	windows.  A value of 0 to 12 is reasonable.
 
+				*'winpinned'* *'wp'* *'nowinpinned'* *'nowp'*
+'winpinned' 'wp'	boolean	(default off)
+			local to window  |local-noglobal|
+	If enabled, the window is pinned and will not be closed by |:only|
+	and |:fclose|. Only commands specifically targeting the window can
+	close it.
+
 						*'winwidth'* *'wiw'* *E592*
 'winwidth' 'wiw'	number	(default 20)
 			global
@@ -7753,3 +7934,4 @@ A jump table for the options with a short description can be found at |Q_op|.
 	The number of milliseconds to wait after each line or each flush
 
  vim:tw=78:ts=8:noet:ft=help:norl:
+

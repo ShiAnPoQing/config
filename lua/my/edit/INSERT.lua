@@ -285,13 +285,23 @@ do
     vim.hl.range(0, ns, "IncSearch", { start_row, start_col }, { end_row - 1, end_col }, { timeout = 100 })
   end
 
+  --- @param count number
+  local function normalize_nonzero_count(count)
+    local raw_count = count
+    count = count >= 0 and math.floor(count) or math.ceil(count)
+    if count == 0 then
+      error(string.format("count must be a non-zero integer, got %s (rounds to 0)", vim.inspect(raw_count)), 2)
+    end
+    return count
+  end
+
   --- @param count integer
   --- @param regname? string
   function M.yank_to_word_start(count, regname)
     vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
+    count = normalize_nonzero_count(count)
     regname = regname or get_yank_default_regname()
-    count = math.floor(count)
     my.win.cursor.each(0, function(cursor)
       yank_to_pattern_pos(word_pattern, get_pattern_start, cursor, count, regname)
     end)
@@ -302,7 +312,7 @@ do
   function M.yank_to_WORD_start(count, regname)
     vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
-    count = math.floor(count)
+    count = normalize_nonzero_count(count)
     regname = regname or get_yank_default_regname()
     my.win.cursor.each(0, function(cursor)
       yank_to_pattern_pos(WORD_pattern, get_pattern_start, cursor, count, regname)
@@ -312,9 +322,9 @@ do
   --- @param count integer
   --- @param regname? string
   function M.yank_to_word_end(count, regname)
-    vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
-    count = math.floor(count)
+    vim.validate("count", count, "number")
+    count = normalize_nonzero_count(count)
     regname = regname or get_yank_default_regname()
     my.win.cursor.each(0, function(cursor)
       yank_to_pattern_pos(word_pattern, get_pattern_end, cursor, count, regname)
@@ -326,7 +336,7 @@ do
   function M.yank_to_WORD_end(count, regname)
     vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
-    count = math.floor(count)
+    count = normalize_nonzero_count(count)
     regname = regname or get_yank_default_regname()
     my.win.cursor.each(0, function(cursor)
       yank_to_pattern_pos(WORD_pattern, get_pattern_end, cursor, count, regname)
@@ -398,7 +408,10 @@ do
   function M.yank_to_line_start(count, regname)
     vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
-    count = math.abs(math.floor(count))
+    if count < 0 then
+      error("count must be >= 0, but got " .. count, 2)
+    end
+    count = math.floor(count)
     regname = regname or get_yank_default_regname()
     local buf = vim.api.nvim_get_current_buf()
     local cursor = vim.api.nvim_win_get_cursor(0)
@@ -418,12 +431,15 @@ do
     hl_yank(start_row, start_col, end_row, end_col)
   end
 
-  --- @param count integer
+  --- @param count integer >= 0
   --- @param regname? string
   function M.yank_to_line_end(count, regname)
     vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
-    count = math.abs(math.floor(count))
+    if count < 0 then
+      error("count must be >= 0, but got " .. count, 2)
+    end
+    count = math.floor(count)
     regname = regname or get_yank_default_regname()
     local buf = vim.api.nvim_get_current_buf()
     local cursor = vim.api.nvim_win_get_cursor(0)

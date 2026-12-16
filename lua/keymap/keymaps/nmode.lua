@@ -1,5 +1,29 @@
 --- @type table<string, my.keymap2.set._Spec>
 return {
+  ["<leader>k"] = {
+    "K",
+    "n",
+  },
+  -- Refresh lsp codelens
+  ["<leader>cR"] = {
+    function()
+      vim.lsp.codelens.enable(true)
+    end,
+    "n",
+    desc = "Refresh lsp codelens",
+  },
+  ["gd"] = {
+    "<C-]>",
+    "n",
+  },
+  ["<M-space><M-space><M-h>"] = {
+    "<Home>i",
+    "n",
+  },
+  ["<M-space><M-space><M-l>"] = {
+    "<End>a",
+    "n",
+  },
   ["<space>h"] = {
     "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_start(0)<Cr>",
     "n",
@@ -599,5 +623,362 @@ return {
     end,
     "s",
     desc = "yank select",
+  },
+
+  -- Window
+  ["<C-w><C-w>v"] = {
+    function()
+      local splitright = vim.o.splitright
+      if splitright then
+        vim.cmd("leftabove vsplit")
+      else
+        vim.cmd("rightbelow vsplit")
+      end
+    end,
+    "n",
+  },
+  ["<C-w><C-w>s"] = {
+    function()
+      local splitbelow = vim.o.splitbelow
+      if splitbelow then
+        vim.cmd("leftabove split")
+      else
+        vim.cmd("rightbelow split")
+      end
+    end,
+    "n",
+  },
+  ["<C-w><C-w><C-v>"] = {
+    function()
+      local splitright = vim.o.splitright
+      if splitright then
+        vim.cmd("leftabove vsplit")
+      else
+        vim.cmd("rightbelow vsplit")
+      end
+    end,
+    "n",
+  },
+  ["<C-w><C-w><C-s>"] = {
+    function()
+      local splitbelow = vim.o.splitbelow
+      if splitbelow then
+        vim.cmd("leftabove split")
+      else
+        vim.cmd("rightbelow split")
+      end
+    end,
+    "n",
+  },
+
+  --- QuickFix
+  -- Open QuickFix List
+  -- ["<leader>qo"] = {
+  --   "<cmd>copen<cr>zz",
+  --   "n",
+  --   desc = "Open QuickFix List",
+  -- },
+  ["<leader>qo"] = {
+    function()
+      ---@diagnostic disable-next-line: param-type-mismatch
+      pcall(vim.cmd, "cnewer" .. vim.v.count1)
+    end,
+    "n",
+    desc = "Newer QuickFix List",
+  },
+  ["<leader>qi"] = {
+    function()
+      ---@diagnostic disable-next-line: param-type-mismatch
+      pcall(vim.cmd, "colder" .. vim.v.count1)
+    end,
+    "n",
+    desc = "Older QuickFix List",
+  },
+  ["<leader>qc"] = {
+    "<cmd>cclose<cr>zz",
+    "n",
+    desc = "Close QuickFix List",
+  },
+  ["<leader>qq"] = {
+    function()
+      local function callback()
+        require("builtin.quickfix").toggle()
+        require("repeat").set_motion(callback)
+      end
+      callback()
+    end,
+    "n",
+    desc = "Toggle QuickFix List",
+  },
+  ["[q"] = {
+    function()
+      local function callback()
+        require("builtin.quickfix").goto_prev_error()
+        require("repeat").set_motion(callback)
+      end
+      callback()
+    end,
+    "n",
+    desc = "Display the [count] previous error in the list that includes a file name.",
+  },
+  ["]q"] = {
+    function()
+      local function callback()
+        require("builtin.quickfix").goto_next_error()
+        require("repeat").set_motion(callback)
+      end
+      callback()
+    end,
+    "n",
+    desc = "Display the [count] next error in the list that includes a file name.",
+  },
+  -- "[Q"
+  -- "]Q"
+  ["[<C-q>"] = {
+    function()
+      local count = vim.v.count1
+      --- @diagnostic disable-next-line
+      local ok = pcall(vim.cmd, count .. "cpfile")
+      if not ok then
+        vim.cmd("clast")
+      end
+    end,
+    "n",
+    desc = "Display the last error in the [count] previous file in the list that includes a file name.",
+  },
+  ["]<C-q>"] = {
+    function()
+      local count = vim.v.count1
+      --- @diagnostic disable-next-line
+      local ok = pcall(vim.cmd, count .. "cnfile")
+      if not ok then
+        vim.cmd("cfirst")
+      end
+    end,
+    "n",
+    desc = "Display the first error in the [count] next file in the list that includes a file name.",
+  },
+
+  --- Switch Option
+  -- ["<leader>wb"] = {
+  --   function()
+  --     local winbar = vim.opt.winbar:get()
+  --   end,
+  --   "n",
+  -- },
+  ["<leader>bg"] = {
+    function()
+      local bg = vim.o.background
+      if bg == "dark" then
+        vim.o.background = "light"
+      else
+        vim.o.background = "dark"
+      end
+    end,
+    "n",
+  },
+  ["<leader>so"] = {
+    function()
+      --'scrolloff': global or local to window
+      local scrolloff = vim.wo.scrolloff
+      if scrolloff ~= 999 then
+        vim.wo.scrolloff = 999
+      else
+        vim.wo.scrolloff = 0
+      end
+    end,
+    "n",
+    desc = "Switch the cursor line will always be in the middle of the window or not",
+  },
+  ["<leader>vso"] = {
+    function()
+      --'sidescrolloff': global or local to window
+      local sidescrolloff = vim.wo.sidescrolloff
+      if sidescrolloff ~= 999 then
+        vim.wo.sidescrolloff = 999
+      else
+        vim.wo.sidescrolloff = 999
+      end
+    end,
+    "n",
+    desc = "Switch the cursor line will always be in the middle of the window or not",
+  },
+  ["<leader>st"] = {
+    function()
+      ---@diagnostic disable-next-line: param-type-mismatch
+      local laststatus = vim.opt.laststatus:get()
+      if laststatus == 0 then
+        vim.opt.laststatus = 3
+      else
+        vim.opt.laststatus = 0
+      end
+    end,
+    "n",
+    desc = "Switch laststatus",
+  },
+  ["<leader>vt"] = {
+    function()
+      -- 'virtualedit': global or local to window
+      ---@diagnostic disable-next-line: param-type-mismatch
+      local value = vim.opt.virtualedit:get()[1]
+      if value == "all" then
+        vim.opt.virtualedit = "none"
+      else
+        vim.opt.virtualedit = "all"
+      end
+    end,
+    "n",
+    desc = "Switch virtualedit",
+  },
+  ["<space><space>-"] = {
+    function()
+      -- 'wrap': local to window
+      local wrap = vim.wo[0][0].wrap
+      if wrap then
+        vim.wo[0][0].wrap = false
+      else
+        vim.wo[0][0].wrap = true
+      end
+    end,
+    "n",
+    desc = "Switch wrap",
+  },
+  ["<leader>sh"] = {
+    function()
+      -- 'signcolumn': local to window
+      local value = vim.wo[0][0].signcolumn
+      if string.sub(value, 1, 1) == "y" then
+        vim.wo[0][0].signcolumn = "no"
+      else
+        vim.wo[0][0].signcolumn = "yes:1"
+      end
+    end,
+    "n",
+    desc = "Switch signcolumn",
+  },
+  ["<leader>nb"] = {
+    function()
+      -- 'number': local to window
+      local value = vim.wo[0][0].number
+      if value then
+        vim.wo[0][0].number = false
+      else
+        vim.wo[0][0].number = true
+      end
+    end,
+    "n",
+    desc = "Switch number",
+  },
+  ["<leader>Nb"] = {
+    function()
+      -- 'relativenumber': local to window
+      local value = vim.wo[0][0].relativenumber
+      if value then
+        vim.wo[0][0].relativenumber = false
+      else
+        vim.wo[0][0].relativenumber = true
+      end
+    end,
+    "n",
+    desc = "Switch relativenumber",
+  },
+  ["<leader>NB"] = {
+    function()
+      ---@diagnostic disable-next-line: undefined-field
+      if vim.opt["relativenumber"]:get() or vim.opt.number:get() then
+        vim.opt.relativenumber = false
+        vim.opt.number = false
+        return
+      end
+
+      if not vim.opt["relativenumber"]:get() and not vim.opt.number:get() then
+        vim.opt.relativenumber = true
+        vim.opt.number = true
+      end
+    end,
+    "n",
+    desc = "Switch number column",
+  },
+  ["<leader>cll"] = {
+    function()
+      -- 'colorcolumn': local to window
+      if vim.wo[0][0].colorcolumn == "" then
+        vim.wo[0][0].colorcolumn = "72"
+      else
+        vim.wo[0][0].colorcolumn = ""
+      end
+    end,
+    "n",
+    desc = "Switch colorcolumn",
+  },
+  ["<leader>ig"] = {
+    function()
+      -- 'ignorecase': global
+      vim.o.ignorecase = not vim.o.ignorecase
+    end,
+    "n",
+    desc = "Switch ignorecase",
+  },
+  -- ["<leader>li"] = {
+  --   function()
+  --     -- 'list': local to window
+  --     vim.wo[0][0].list = not vim.wo[0][0].list
+  --   end,
+  --   "n",
+  --   desc = "Switch list",
+  -- },
+  ["<leader>hl"] = {
+    function()
+      -- 'hlsearch': global
+      vim.o.hlsearch = not vim.o.hlsearch
+    end,
+    "n",
+    desc = "Switch hlsearch",
+  },
+
+  ["<BS>"] = {
+    { "s", "n", desc = "same as 's'" },
+    { "d", "x", desc = "same as 'd'" },
+  },
+  ["<S-BS>"] = {
+    { "x", "n" },
+    desc = "Delete character after the cursor",
+  },
+  ["<C-bs>"] = {
+    { '"_ciw', "n" },
+    desc = "Delete cword(before)",
+  },
+  ["<M-BS>"] = {
+    { '"_ciw', "n" },
+    desc = "Delete the cword(after)",
+  },
+  ["<C-S-BS>"] = {
+    { '"_ciW', "n" },
+    desc = "Delete the CWORD(before)",
+  },
+  ["<M-S-BS>"] = {
+    { '"_ciW', "n" },
+    desc = "Delete the CWORD(after)",
+  },
+
+  ["<leader>cd"] = {
+    "<cmd>Cd<CR>",
+    "n",
+    desc = "Change directory to file(Global)",
+  },
+  ["<leader>tcd"] = {
+    "<cmd>Tcd<CR>",
+    "n",
+    desc = "Change directory to file(Current Tabpage)",
+  },
+  ["<leader>lcd"] = {
+    "<cmd>Lcd<CR>",
+    "n",
+    desc = "Change directory to file(Current Window)",
+  },
+  ["<leader>bcd"] = {
+    "<cmd>Bcd<CR>",
+    "n",
+    desc = "Change directory to file(Current Buffer)",
   },
 }

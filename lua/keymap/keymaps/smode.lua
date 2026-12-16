@@ -1,4 +1,28 @@
 return {
+  ["<C-space><C-l>"] = {
+    function()
+      require("custom.plugins.move-select").select_start_end_move("right")
+    end,
+    "s",
+  },
+  ["<C-space><C-h>"] = {
+    function()
+      require("custom.plugins.move-select").select_start_end_move("left")
+    end,
+    "s",
+  },
+  ["<C-o>"] = {
+    function()
+      require("custom.plugins.move-select").select_word_move("right")
+    end,
+    "s",
+  },
+  ["<C-i>"] = {
+    function()
+      require("custom.plugins.move-select").select_word_move("left")
+    end,
+    "s",
+  },
   --- Motion
   ["<M-j>"] = { "<down>", "s" },
   ["<M-k>"] = { "<up>", "s" },

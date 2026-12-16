@@ -138,10 +138,3 @@ return {
   --   desc = "Jump to the definition of the keyword under the cursor",
   -- },
 }
-
---[[
-
-:[count]ta[g][!] {name}
-:[count]po[p][!]
-
---]]

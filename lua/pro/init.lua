@@ -63,8 +63,3 @@ my.keymap.set("s", "<bs>", " <bs>")
 
 my.keymap.set("n", "<M-space><M-h>", "<cmd>lua my.insert.NORMAL.first_non_blank()<cr>")
 my.keymap.set("n", "<M-space><M-l>", "<cmd>lua my.insert.NORMAL.last_non_blank()<cr>")
-
-my.keymap.set("n", "<M-space><M-space><M-h>", "<Home>i")
-my.keymap.set("n", "<M-space><M-space><M-l>", "<End>a")
-
--- my.keymap.set("n", "@", "<cmd>lua my.macro._repeat()<cr>")

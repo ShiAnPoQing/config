@@ -32,4 +32,3 @@ return {
 --map('c', '<C-space><C-space><C-v>', '<C-G>u<C-R><C-o>*', Opts)
 -- Map('c', '<C-space><C-v>', '<C-G>u<C-R><C-o>a', Opts)
 --map('c', '<C-space><C-space><C-v>', '<C-G>u<C-R><C-o>*', Opts)
---???? 非粘贴模式
