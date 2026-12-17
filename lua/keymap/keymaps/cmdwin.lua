@@ -62,36 +62,29 @@ local function toggle_cmdwin(cmdwintype)
 end
 
 return {
-  ["<C-8>"] = {
-    function()
-      vim.print(vim.fn.getcmdwintype())
-      -- my.cmdwin.close({ tab = 0, type = ":" })
-    end,
-    "n",
-  },
-  ["q:"] = {
-    function()
-      my.cmdwin.toggle(":")
-    end,
-    { "n", "x" },
-    exclude_ft = { "pager", "qf", "buflist" },
-    desc = "[q:]Toggle the command-line window",
-  },
-  ["q/"] = {
-    function()
-      my.cmdwin.toggle("/")
-      -- toggle_cmdwin("/")
-    end,
-    { "n", "x" },
-    exclude_ft = { "pager", "qf", "buflist" },
-    desc = "[q/]Toggle the command-line window",
-  },
-  ["q?"] = {
-    function()
-      my.cmdwin.toggle("?")
-    end,
-    { "n", "x" },
-    exclude_ft = { "pager", "qf", "buflist" },
-    desc = "[q/]Toggle the command-line window",
-  },
+  -- ["q:"] = {
+  --   function()
+  --     my.cmdwin.toggle(":")
+  --   end,
+  --   { "n", "x" },
+  --   exclude_ft = { "pager", "qf", "buflist" },
+  --   desc = "[q:]Toggle the command-line window",
+  -- },
+  -- ["q/"] = {
+  --   function()
+  --     my.cmdwin.toggle("/")
+  --     -- toggle_cmdwin("/")
+  --   end,
+  --   { "n", "x" },
+  --   exclude_ft = { "pager", "qf", "buflist" },
+  --   desc = "[q/]Toggle the command-line window",
+  -- },
+  -- ["q?"] = {
+  --   function()
+  --     my.cmdwin.toggle("?")
+  --   end,
+  --   { "n", "x" },
+  --   exclude_ft = { "pager", "qf", "buflist" },
+  --   desc = "[q/]Toggle the command-line window",
+  -- },
 }

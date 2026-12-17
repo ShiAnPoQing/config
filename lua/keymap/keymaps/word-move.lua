@@ -52,25 +52,4 @@ return {
     { "n", "x" },
     expr = true,
   },
-
-  ["<M-i>"] = {
-    "bi",
-    "n",
-    desc = "Backward to the start of word[count] and start insert mode",
-  },
-  ["<M-o>"] = {
-    "ea",
-    "n",
-    desc = "Forword to the end of the word[count] and start insert mode",
-  },
-  ["<M-S-i>"] = {
-    "Bi",
-    "n",
-    desc = "Backward to the start of WORD and start insert mode",
-  },
-  ["<M-S-o>"] = {
-    "Ea",
-    "n",
-    desc = "Forword to the end of the WORD and start insert mode",
-  },
 }

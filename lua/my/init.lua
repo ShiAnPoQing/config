@@ -14,7 +14,6 @@
 --- @field keymap my.keymap
 --- @field keymap2 my.keymap2
 --- @field window my.window
---- @field scroll my.scroll
 --- @field multicursor my.multicursor
 --- @field insert my.insert
 --- @field operator my.operator
@@ -65,7 +64,6 @@ my._submodules = {
   var = true,
   util = true,
   env = true,
-  scroll = true,
   lsp = true,
   atom = true,
   motion = true,

@@ -1,13 +1,6 @@
 vim.g.mapleader = ";"
 vim.g.maplocalleader = "\\"
 
-vim.api.nvim_create_autocmd("TermEnter", {
-  once = true,
-  callback = function()
-    my.keymap2.set(require("keymap.keymaps.terminal"))
-  end,
-})
-
 local mode_pending_load_modules = {
   ["no"] = "keymap.keymaps.omode",
   ["i"] = "keymap.keymaps.imode",
@@ -16,17 +9,6 @@ local mode_pending_load_modules = {
   ["c"] = "keymap.keymaps.cmode",
   ["x"] = "keymap.keymaps.xmode",
 }
-
-my.autocmd.create("MyModeEnter:io", {
-  callback = function()
-    local pending = mode_pending_load_modules["io"]
-    if not pending then
-      return
-    end
-    my.keymap2.set(require(pending))
-    mode_pending_load_modules["io"] = nil
-  end,
-})
 
 vim.api.nvim_create_autocmd("ModeChanged", {
   callback = function()
@@ -47,27 +29,36 @@ vim.api.nvim_create_autocmd("ModeChanged", {
   end,
 })
 
+vim.api.nvim_create_autocmd("TermEnter", {
+  once = true,
+  callback = function()
+    my.keymap2.set(require("keymap.keymaps.tmode"))
+  end,
+})
+
+my.autocmd.create("MyModeEnter:io", {
+  callback = function()
+    local pending = mode_pending_load_modules["io"]
+    if not pending then
+      return
+    end
+    my.keymap2.set(require(pending))
+    mode_pending_load_modules["io"] = nil
+  end,
+})
+
 local paths = {
-  -- "test",
   -- "dir",
   "nmode",
   "buffer",
-  "file",
   "insert-line",
   "misc",
   "move",
-  "nop",
   "paste",
   "search",
-  "start-insert-mode",
   "tabpage",
-  "tagstack",
-  "textobject",
-  "window",
   "word-move",
   "test",
-  "cmdwin",
-  "multicursor",
 }
 
 for _, path in ipairs(paths) do
@@ -76,6 +67,5 @@ for _, path in ipairs(paths) do
     my.keymap2.set(keymaps)
   end
 end
-my.keymap2.del({
-  ["in"] = { "x", "o" },
-})
+
+my.keymap2.del({ ["in"] = { "x", "o" } })

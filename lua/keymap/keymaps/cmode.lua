@@ -269,4 +269,7 @@ return {
     "c",
     desc = "[edit]: delete to last character",
   },
+
+  --- Nop
+  ["<C-W>"] = { "<nop>", "c" },
 }

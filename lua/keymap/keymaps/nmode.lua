@@ -24,6 +24,26 @@ return {
     "<End>a",
     "n",
   },
+  ["<M-i>"] = {
+    "bi",
+    "n",
+    desc = "Backward to the start of word[count] and start insert mode",
+  },
+  ["<M-o>"] = {
+    "ea",
+    "n",
+    desc = "Forword to the end of the word[count] and start insert mode",
+  },
+  ["<M-S-i>"] = {
+    "Bi",
+    "n",
+    desc = "Backward to the start of WORD and start insert mode",
+  },
+  ["<M-S-o>"] = {
+    "Ea",
+    "n",
+    desc = "Forword to the end of the WORD and start insert mode",
+  },
   ["<space>h"] = {
     "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_start(0)<Cr>",
     "n",
@@ -981,4 +1001,760 @@ return {
     "n",
     desc = "Change directory to file(Current Buffer)",
   },
+  --- CmdWin
+  ["q:"] = {
+    function()
+      my.cmdwin.toggle(":")
+    end,
+    { "n", "x" },
+    exclude_ft = { "pager", "qf", "buflist" },
+    desc = "Toggle cmdwin[:]",
+  },
+  ["q/"] = {
+    function()
+      my.cmdwin.toggle("/")
+    end,
+    { "n", "x" },
+    exclude_ft = { "pager", "qf", "buflist" },
+    desc = "Toggle cmdwin[/]",
+  },
+  ["q?"] = {
+    function()
+      my.cmdwin.toggle("?")
+    end,
+    { "n", "x" },
+    exclude_ft = { "pager", "qf", "buflist" },
+    desc = "Toggle cmdwin[?]",
+  },
+
+  --- Start Insert Mode
+  ["<space><M-i>"] = {
+    { "gea", "n", desc = "Start insert mode at previous word end" },
+  },
+  -- normal mode into insert mode Ea
+  ["<space><M-S-i>"] = {
+    { "gEa", "n", desc = "Start insert mode at previous WORD end" },
+  },
+  -- normal mode into insert mode: wi
+  ["<space><M-o>"] = {
+    { "wi", "n", desc = "Start insert mode at next word start" },
+  },
+  -- normal mode into insert mode: Wi
+  ["<space><M-S-o>"] = {
+    { "Wi", "n", desc = "Start insert mode at next WORD start" },
+  },
+  ["aw"] = {
+    function()
+      local count = vim.v.count1
+      -- <Esc> used to clear count
+      return "<esc>g^" .. count .. "i"
+    end,
+    "n",
+    expr = true,
+    desc = "insert: screen first non-blank character",
+  },
+  ["ae"] = {
+    function()
+      local count = vim.v.count1
+      -- <Esc> used to clear count
+      return "<esc>g<end>" .. count .. "a"
+    end,
+    "n",
+    expr = true,
+    desc = "insert: screen last non-blank character",
+  },
+  ["aaw"] = {
+    function()
+      local count = vim.v.count1
+      -- <Esc> used to clear count(虽然 g0 不支持计数)
+      return "<esc>g0" .. count .. "i"
+    end,
+    "n",
+    expr = true,
+    desc = "insert: screen first character",
+  },
+  ["aae"] = {
+    function()
+      local count = vim.v.count1
+      -- <Esc> used to clear count
+      return "<esc>g$" .. count .. "a"
+    end,
+    "n",
+    expr = true,
+    desc = "insert: screen last character",
+  },
+  ["aW"] = {
+    function()
+      local count = vim.v.count1
+      -- <Esc> used to clear count(虽然 g0 不支持计数)
+      return "<esc>g0" .. count .. "i"
+    end,
+    "n",
+    expr = true,
+    desc = "insert: screen first character",
+  },
+  ["aE"] = {
+    function()
+      local count = vim.v.count1
+      -- <Esc> used to clear count
+      return "<esc>g$" .. count .. "a"
+    end,
+    "n",
+    expr = true,
+    desc = "insert: screen last character",
+  },
+  ["gw"] = {
+    "gi",
+    "n",
+    desc = "Insert text in the same position as where Insert mode was stopped last time in the current buffer.",
+  },
+  ["ge"] = {
+    "gi",
+    "n",
+    desc = "Insert text in the same position as where Insert mode was stopped last time in the current buffer.",
+  },
+
+  --- Multicursor
+  ["<S-space>h"] = {
+    function()
+      vim.cmd("normal! 1q=")
+      vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<space>h", true, false, true), "mt", false)
+      vim.api.nvim_create_autocmd("CmdAtom", {
+        callback = function()
+          vim.cmd("normal! 2q=")
+          return true
+        end,
+      })
+    end,
+    "n",
+  },
+  ["<S-space>l"] = {
+    function()
+      vim.cmd("normal! 1q=")
+      vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<space>l", true, false, true), "mt", false)
+      vim.api.nvim_create_autocmd("CmdAtom", {
+        callback = function()
+          vim.cmd("normal! 2q=")
+          return true
+        end,
+      })
+    end,
+    "n",
+  },
+  ["<S-space><S-space>h"] = {
+    function()
+      vim.cmd("normal! 1q=")
+      vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<space><space>h", true, false, true), "mt", false)
+      vim.api.nvim_create_autocmd("CmdAtom", {
+        callback = function()
+          vim.cmd("normal! 2q=")
+          return true
+        end,
+      })
+    end,
+    "n",
+  },
+  ["<S-space><S-space>l"] = {
+    function()
+      vim.cmd("normal! 1q=")
+      vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<space><space>l", true, false, true), "mt", false)
+      vim.api.nvim_create_autocmd("CmdAtom", {
+        callback = function()
+          vim.cmd("normal! 2q=")
+          return true
+        end,
+      })
+    end,
+    "n",
+  },
+  -- ["ao"] = {
+  --   function()
+  --     vim.cmd("normal! Q" .. vim.v.count1 .. "e")
+  --   end,
+  --   "n",
+  -- },
+  ["[c"] = {
+    function()
+      if not my.multicursor.active() then
+        return
+      end
+      vim.cmd("normal! Q" .. vim.v.count1 .. "[CQ")
+    end,
+    "n",
+    desc = "Swap primary and secondary roles with the next [count] cursor",
+  },
+  ["]c"] = {
+    function()
+      if not my.multicursor.active() then
+        return
+      end
+      vim.cmd("normal! Q" .. vim.v.count1 .. "]CQ")
+    end,
+    "n",
+    desc = "Swap primary and secondary roles with the previous [count] cursor",
+  },
+  --- multi-cursor yank
+  --- 1. 目前指针对于 unamed register 有效，同时考虑 */+ 寄存器继承问题
+  ---    因为 "ay 总是需要显式 yank，所以有待考量
+  --- 2. 非显式 yank 时，默认合并
+  --- 3. 显式 yank 时，不合并
+  -- ["y"] = {
+  --   function()
+  --     --- For clipboard = unamedplus
+  --     --- yy ==
+  --     -- vim.print(vim.v.register)
+  --     if #vim.api.nvim_buf_get_extmarks(0, mc, 0, -1, { limit = 1 }) > 0 then
+  --       yanking = true
+  --       multicursor_yanks = {}
+  --       vim.api.nvim_create_autocmd("CmdAtom", {
+  --         callback = function(ev)
+  --           local data = ev.data --[[@as vim.event.cmdatom.data]]
+  --           --- Perform an explicit yank during multi-cursor editing; do not concatenate or merge.
+  --           --- 保留原始行为
+  --           -- if data.operator == "y" and data.reg and data.reg ~= "" then
+  --           -- else
+  --           --   vim.fn.setreg(data.reg)
+  --           -- end
+  --           -- vim.print(multicursor_yanks)
+  --           yanking = nil
+  --           multicursor_yanks = nil
+  --           return true
+  --         end,
+  --       })
+  --     end
+  --     return "y"
+  --   end,
+  --   "n",
+  --   expr = true,
+  -- },
+  ["<leader>/"] = {
+    function()
+      my.multicursor.add_by_search()
+    end,
+    { "n", "x" },
+  },
+  ["<C-LeftMouse>"] = {
+    function()
+      my.multicursor.mouse.click()
+    end,
+    { "n", "i" },
+  },
+  ["<C-LeftDrag>"] = {
+    function()
+      my.multicursor.mouse.drag()
+    end,
+    { "n", "i" },
+  },
+  ["<C-LeftRelease>"] = {
+    function()
+      my.multicursor.mouse.release()
+    end,
+    { "n", "i" },
+  },
+  ["q-"] = {
+    function()
+      vim.cmd("normal! 1q=")
+      vim.api.nvim_create_autocmd("CmdAtom", {
+        callback = function(ev)
+          if ev.data.lhs == "q-" then
+            return -- Skip the mapping itself.
+          end
+          vim.cmd("normal! 2q=")
+          return true -- Delete the handler.
+        end,
+      })
+    end,
+    "n",
+    exclude_ft = { "cmd", "msg", "pager", "dialog", "qf", "buflist" },
+    desc = "q-{motion}: multicursor: follow {motion} once",
+  },
+
+  --- File
+  ["<leader>ms"] = {
+    function()
+      vim.system({ "tree" }, { text = true }, function(out)
+        vim.print(out.stdout)
+      end)
+    end,
+    "n",
+    desc = "Show Current Directory Tree",
+  },
+  ["<leader>md"] = {
+    function()
+      local win = vim.api.nvim_get_current_win()
+      local cwd = vim.fn.getcwd(win)
+      vim.ui.input({
+        prompt = "Create New Directory: " .. cwd .. "/",
+        completion = "dir_in_path",
+      }, function(input)
+        if input then
+          local name = cwd .. "/" .. input
+          vim.fn.mkdir(name, "p")
+          vim.notify("Success Created New Directory: " .. name)
+        end
+      end)
+    end,
+    "n",
+    desc = "Create New Directory",
+  },
+  ["<leader>mf"] = {
+    function()
+      local win = vim.api.nvim_get_current_win()
+      local cwd = vim.fn.getcwd(win)
+      vim.ui.input({
+        prompt = "Create New File: " .. cwd .. "/",
+        completion = "dir_in_path",
+      }, function(input)
+        if not input then
+          return
+        end
+
+        local name = cwd .. "/" .. input
+        vim.fn.writefile({}, name)
+        vim.notify("Success Created New File: " .. name)
+      end)
+    end,
+    "n",
+    desc = "Create New File",
+  },
+  ["<leader>mF"] = {
+    function()
+      local win = vim.api.nvim_get_current_win()
+      local cwd = vim.fn.getcwd(win)
+      vim.ui.input({
+        prompt = "Delete File: " .. cwd .. "/",
+        completion = "file_in_path",
+      }, function(input)
+        if not input then
+          return
+        end
+        vim.fn.delete(cwd .. "/" .. input)
+        vim.notify("Success Deleted File: " .. cwd .. "/" .. input)
+      end)
+    end,
+    "n",
+    desc = "Delete File",
+  },
+  ["<leader>mD"] = {
+    function()
+      local win = vim.api.nvim_get_current_win()
+      local cwd = vim.fn.getcwd(win)
+      vim.ui.input({
+        prompt = "Delete Directory: " .. cwd .. "/",
+        completion = "dir_in_path",
+      }, function(input)
+        if not input then
+          return
+        end
+        vim.fn.delete(cwd .. "/" .. input, "d")
+        vim.notify("Success Deleted Directory: " .. cwd .. "/" .. input)
+      end)
+    end,
+    "n",
+    desc = "Delete Directory",
+  },
+  ["<leader>mr"] = {
+    function()
+      local path = vim.fn.expand("%:p")
+      vim.ui.input({
+        prompt = "Rename Current File " .. path .. " → ",
+      }, function(input)
+        if not input then
+          return
+        end
+        local dir = vim.fn.fnamemodify(path, ":h")
+        local new_name = dir .. "/" .. input
+        local ok = pcall(vim.fn.rename, path, new_name)
+        if ok then
+          vim.cmd("e " .. new_name)
+        end
+      end)
+    end,
+    "n",
+    desc = "Rename Current File",
+  },
+  ["<leader>yfn"] = {
+    '<cmd>let @+ = expand("%")<CR>',
+    "n",
+    desc = "Copy file name",
+  },
+  ["<leader>yfp"] = {
+    '<cmd>let @+ = expand("%:p")<CR>',
+    "n",
+    desc = "Copy file path",
+  },
+
+  --- Tagstack
+  ["<C-]>"] = {
+    function()
+      -- Shut up!!!!!
+      vim.cmd("silent! normal! " .. vim.keycode("<C-]>"))
+    end,
+    "n",
+  },
+  ["[t"] = {
+    function()
+      ---@diagnostic disable-next-line: param-type-mismatch
+      local ok = pcall(vim.cmd, vim.v.count1 .. "tprevious")
+      if vim.v.count1 == 1 then
+        if not ok then
+          ---@diagnostic disable-next-line: param-type-mismatch
+          pcall(vim.cmd, "tlast")
+        end
+      else
+        if not ok then
+          ---@diagnostic disable-next-line: param-type-mismatch
+          pcall(vim.cmd, "trewind")
+        end
+      end
+    end,
+    "n",
+    desc = ":tprevious",
+  },
+  ["]t"] = {
+    function()
+      ---@diagnostic disable-next-line: param-type-mismatch
+      local ok = pcall(vim.cmd, vim.v.count1 .. "tnext")
+      if vim.v.count1 == 1 then
+        if not ok then
+          ---@diagnostic disable-next-line: param-type-mismatch
+          pcall(vim.cmd, "trewind")
+        end
+      else
+        if not ok then
+          ---@diagnostic disable-next-line: param-type-mismatch
+          pcall(vim.cmd, "tlast")
+        end
+      end
+    end,
+    "n",
+    desc = ":tnext",
+  },
+  -- 如果当前不在 tagstack 栈顶或栈底
+  -- :0tag<cr> 和 :0pop<cr> 跳转到当前 tag 位置
+  ["{t"] = {
+    {
+      function()
+        return "<cmd>" .. vim.v.count1 .. "pop | tags<cr>"
+      end,
+      "n",
+      expr = true,
+      desc = "Jump to [count] older entry in the tag stack (default 1)",
+    },
+  },
+  ["}t"] = {
+    {
+      function()
+        return "<cmd>" .. vim.v.count1 .. "tag | tags<cr>"
+      end,
+      "n",
+      expr = true,
+      desc = "Jump to [count] older entry in tag stack (default 1)",
+    },
+    { "<nop>", "x" },
+  },
+  -- ["<space>]"] = {
+  --   function()
+  --     -- return "<C-]>"
+  --     -- local cwin = vim.api.nvim_get_current_win()
+  --     -- local tagstack = vim.fn.gettagstack(cwin)
+  --     -- local has
+  --     -- for _, value in ipairs(tagstack.items) do
+  --     --   if value.tagname == vim.fn.expand("<cword>") then
+  --     --     has = true
+  --     --     break
+  --     --   end
+  --     -- end
+  --     -- if not has then
+  --     --   return "<C-]>"
+  --     -- end
+  --
+  --     local name = vim.fn.expand("<cword>") -- 默认使用光标下单词
+  --
+  --     -- 获取所有匹配 tag
+  --     local tags = vim.fn.taglist(name)
+  --     if #tags == 0 then
+  --       print("No tags found for: " .. name)
+  --       return
+  --     end
+  --
+  --     -- 转成 location list entry
+  --     local loclist = {}
+  --     for _, t in ipairs(tags) do
+  --       table.insert(loclist, {
+  --         filename = t.filename,
+  --         lnum = t.cmd:gsub(".*\\v(%d+).*", "%1"), -- 从 cmd 提取行号
+  --         col = 1,
+  --         text = t.name,
+  --       })
+  --     end
+  --
+  --     -- 把 location list 写入当前窗口
+  --     vim.fn.setloclist(0, {}, " ", { title = "Tag matches: " .. name, items = loclist })
+  --
+  --     -- 打开 location list
+  --     vim.cmd("lopen")
+  --   end,
+  --   { "n", "x" },
+  --   -- expr = true,
+  --   desc = "Jump to the definition of the keyword under the cursor",
+  -- },
+
+  --- Window
+  --- Nvim buitin: <C-w><C-w> Same as <C-w>w, see |CTRL-W_w|
+  --- My choice: <C-w><C-w> used to a new leader key
+  --- NOTE: breaking change
+  ["<C-w><C-w>"] = { "<nop>", { "n", "x" } },
+
+  ["<C-w>="] = {
+    function()
+      require("builtin.maximize-window").equal_size()
+    end,
+    { "n", "x" },
+    desc = 'Same as "CTRL-W =", but allows restoring the layout before "CTRL-W ="',
+  },
+  ["<C-w>|"] = {
+    function()
+      require("builtin.maximize-window").max_width()
+    end,
+    { "n", "x" },
+    desc = 'Same as "CTRL-W |", but allows restoring the layout before "CTRL-W |"',
+  },
+  ["<C-w>_"] = {
+    function()
+      require("builtin.maximize-window").max_height()
+    end,
+    { "n", "x" },
+    desc = 'Same as "CTRL-W _", but allows restoring the layout before "CTRL-W _"',
+  },
+  ["<C-w>m"] = {
+    function()
+      require("builtin.maximize-window").max_size()
+    end,
+    { "n", "x" },
+    desc = 'Same as "CTRL-W | CTRL-W _", but allows restoring the layout before "CTRL-W | CTRL-W _"',
+  },
+  ["<C-w><C-m>"] = {
+    function()
+      require("builtin.maximize-window").max_size()
+    end,
+    { "n", "x" },
+    desc = 'Same as "CTRL-W | CTRL-W _", but allows restoring the layout before "CTRL-W | CTRL-W _"',
+  },
+  -- ["<M-v>"] = {
+  --   "<cmd>vsplit<cr>",
+  --   "n",
+  -- },
+  -- ["<M-S-V>"] = {
+  --   "<cmd>split<cr>",
+  --   "n",
+  -- },
+  -- ["<M-=>"] = { "<C-w>=", "n" },
+  -- ["<M-n>"] = { "<C-w>n", "n" },
+  -- ["<space><C-M-n>"] = {
+  --   function()
+  --     vim.api.nvim_exec2(
+  --       [[
+  --   vsplit
+  --   e n
+  --   ]],
+  --       {}
+  --     )
+  --   end,
+  --   "n",
+  -- },
+  -- ["<C-M-space><C-M-n>"] = {
+  --   -- function()
+  --   --   vim.api.nvim_exec2(
+  --   --     [[
+  --   -- vsplit
+  --   -- e n
+  --   -- ]],
+  --   --     {}
+  --   --   )
+  --   -- end,
+  --   -- "n",
+  -- },
+  -- ["<M-q>"] = {
+  --   "<C-w>q",
+  --   "n",
+  --   desc = "Quit current window",
+  -- },
+  -- ["<M-=>"] = {
+  --   function()
+  --     require("builtin.window-resize").resize("increase", "horizontal")
+  --   end,
+  --   "n",
+  -- },
+  -- ["<M-->"] = {
+  --   function()
+  --     require("builtin.window-resize").resize("decrease", "horizontal")
+  --   end,
+  --   "n",
+  -- },
+  ["M-space><M-k>"] = {
+    "<C-w>K",
+    { "n", "x" },
+    desc = "Move the current window to be at the very top, using the full width of the screen",
+  },
+  ["M-space><M-j>"] = {
+    "<C-w>J",
+    { "n", "x" },
+    desc = "Move the current window to be at the very bottom, using the full width of the screen",
+  },
+  ["M-space><M-h>"] = {
+    "<C-w>H",
+    { "n", "x" },
+    desc = "Move the current window to be at the far left, using the full height of the screen",
+  },
+  ["M-space><M-l>"] = {
+    "<C-w>L",
+    { "n", "x" },
+    desc = "Move the current window to be at the far right, using the full height of the screen",
+  },
+
+  --- Window Switching
+  ["<C-w><C-w>h"] = { "10<C-w>h", { "n", "x" }, desc = "Goto the leftmost window" },
+  ["<C-w><C-w><C-h>"] = { "10<C-w>h", { "n", "x" }, desc = "Goto the leftmost window" },
+  ["<C-w><C-w>l"] = { "10<C-w>l", { "n", "x" }, desc = "Goto the rightmost window" },
+  ["<C-w><C-w><C-l>"] = { "10<C-w>l", { "n", "x" }, desc = "Goto the rightmost window" },
+  ["<C-w><C-w>k"] = { "10<C-w>k", { "n", "x" }, desc = "Goto the topmost window" },
+  ["<C-w><C-w><C-k>"] = { "10<C-w>k", { "n", "x" }, desc = "Goto the topmost window" },
+  ["<C-w><C-w>j"] = { "10<C-w>j", { "n", "x" }, desc = "Goto the bottommost window" },
+  ["<C-w><C-w><C-j>"] = { "10<C-w>j", { "n", "x" }, desc = "Goto the bottommost window" },
+  -- Close window
+  ["<C-w>C"] = { "<cmd>close!<cr>", { "n", "x" }, desc = ":close!" },
+  -- Close floating window
+  ["<C-w><C-w>c"] = { "<cmd>fclose<cr>", { "n", "x" }, desc = ":fclose" },
+  ["<C-w><C-w>C"] = { "<cmd>fclose!<cr>", { "n", "x" }, desc = ":fclose!" },
+
+  -- Window movement
+  -- NOTE: breaking change
+  -- Nvim builtin: |CTRL-W_H| 将当前窗口移动到最左边
+  -- My choice: buffer swap
+  --            <C-W>H 将当前窗口 buffer 与左边窗口 buffer 交换
+  --            <C-W><C-W>H 将当前窗口与最左边窗口交换
+  --- see  .config/nvim/pack/custom/opt/buffer-swap
+  -- ["<C-w>H"] = { },
+  -- ["<C-w>L"] = { },
+  -- ["<C-w>J"] = { },
+  -- ["<C-w>K"] = { },
+  -- ["<C-w><C-w>H"] = { },
+  -- ["<C-w><C-w>L"] = { },
+  -- ["<C-w><C-w>J"] = { },
+  -- ["<C-w><C-w>K"] = { },
+
+  --- Register
+  -- Nvim buitin: = filter operation
+  -- My change: "{reg}= replace register
+  -- NOTE: 这是两个完全不相关的功能，只不过 "{reg}=，刚好与原生 ={motion} 冲突，所以做了代理
+
+  -- neovim 原生手动修改寄存器的方法:
+  --        :let @/="Hello"
+  ["="] = {
+    function()
+      local clipboard = vim.opt.clipboard:get() --[[@as table<string>]]
+      local default_register = '"'
+      if vim.tbl_contains(clipboard, "unnamedplus") then
+        default_register = "+"
+      elseif vim.tbl_contains(clipboard, "unnamed") then
+        default_register = "*"
+      end
+
+      local register = vim.v.register
+      if register == default_register then
+        vim.api.nvim_feedkeys("=", "n", false)
+      else
+        local prompt
+        if register:match("%u") ~= nil then
+          prompt = "Register [" .. register .. "] append ⇒ "
+        else
+          prompt = "Register [" .. register .. "] replace ⇒ "
+        end
+        vim.ui.input({
+          prompt = prompt,
+          highlight = function(cmdline)
+            local ret = {}
+            local i = 0
+            while i < #cmdline do
+              table.insert(ret, { i, i + 1, "WarningMsg" })
+              i = i + 1
+            end
+            return ret
+          end,
+        }, function(input)
+          if not input then
+            return
+          end
+          vim.fn.setreg(register, input)
+        end)
+      end
+    end,
+    "n",
+  },
+  ["<leader>crg"] = {
+    function()
+      vim.ui.input({
+        prompt = "Clear register: ",
+      }, function(input)
+        if input then
+          local reg_str = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"'
+          local regs = {}
+          local clear_regs = {}
+          for c in reg_str:gmatch(".") do
+            table.insert(regs, c)
+          end
+          for c in input:gmatch(".") do
+            table.insert(clear_regs, c)
+          end
+
+          for _, value in ipairs(clear_regs) do
+            if vim.list_contains(regs, value) then
+              vim.fn.setreg(value, "")
+            end
+          end
+        end
+      end)
+    end,
+    "n",
+    desc = "Clear registers",
+  },
+
+  ["gi"] = {
+    function()
+      local changelist = vim.fn.getchangelist(vim.api.nvim_get_current_buf())
+      local idx = changelist[2]
+      if idx > 0 then
+        return "g;"
+      end
+      vim.notify("Already at the start change")
+    end,
+    "n",
+    expr = true,
+    desc = "Go to [count] older position in change list.",
+  },
+  ["go"] = {
+    function()
+      local changelist = vim.fn.getchangelist(vim.api.nvim_get_current_buf())
+      local list = changelist[1]
+      local idx = changelist[2]
+      if idx < #list - 1 then
+        return "g,"
+      end
+      vim.notify("Already at the last change")
+    end,
+    "n",
+    expr = true,
+    desc = "Go to [count] newer position in change list.",
+  },
+
+  --- Nop
+  ["<space>"] = { "<nop>", "n" },
+  ["<tab>"] = { "<nop>", "n" },
+  ["<C-W>"] = { "<nop>", "c" },
+  ["s"] = { "<nop>", "n" },
+  ["a"] = { "<nop>", "n" },
+  ["<S-cr>"] = { "<nop>", "n" },
+  ["{"] = { "<nop>", "n" },
+  ["}"] = { "<nop>", "n" },
 }

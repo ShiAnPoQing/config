@@ -99,7 +99,6 @@ return {
       if operator == "y" then
         my.edit.INSERT.yank_to_non_blank_line_end(0)
       elseif operator == "d" then
-        -- my.edit.INSERT.delete_to_line_end()
       end
     end,
     "io",
@@ -120,7 +119,6 @@ return {
       if operator == "y" then
         my.edit.INSERT.yank_to_line_end(0)
       elseif operator == "d" then
-        -- my.edit.INSERT.delete_to_line_start()
       end
     end,
     "io",

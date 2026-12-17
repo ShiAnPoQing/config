@@ -1,3 +1,24 @@
+-- {motion}
+--    1.string/expr: "h", "j", "k", "l", "<cmd>normal! v{textobject}<cr>"
+--    2.feedkeys("viw", "nx", false)
+
+--- 兼容 visual block 模式
+local function visual_mode_textobject(textobject)
+  local mode = vim.api.nvim_get_mode().mode
+  if mode == "" then
+    local cursor = vim.api.nvim_win_get_cursor(0)
+    vim.api.nvim_feedkeys(textobject .. vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "nx", false)
+    local start_row = unpack(vim.api.nvim_buf_get_mark(0, "<"))
+    local end_row = unpack(vim.api.nvim_buf_get_mark(0, ">"))
+
+    vim.api.nvim_win_set_cursor(0, { start_row, cursor[2] })
+    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<C-v>", true, false, true), "nx", false)
+    vim.api.nvim_win_set_cursor(0, { end_row, cursor[2] })
+  else
+    vim.api.nvim_feedkeys(textobject, "nx", false)
+  end
+end
+
 return {
   --- Motion
   ["i"] = {
@@ -114,4 +135,144 @@ return {
     expr = true,
     desc = "[operator]: lowercase",
   },
+
+  --- Start Insert Mode
+  ["<space>W"] = {
+    function()
+      local count = vim.v.count1
+      vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<esc>", true, false, true), "nx", true)
+      local start_row = unpack(vim.api.nvim_buf_get_mark(0, "<"))
+      return start_row .. "G" .. count .. "I"
+    end,
+    "x",
+    expr = true,
+  },
+  ["<space>E"] = {
+    function()
+      local count = vim.v.count1
+      vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<esc>", true, true, true), "nx", true)
+      local end_row, end_col = unpack(vim.api.nvim_buf_get_mark(0, ">"))
+      vim.api.nvim_win_set_cursor(0, { end_row, end_col })
+      vim.api.nvim_feedkeys(count .. "A", "n", false)
+    end,
+    "x",
+  },
+  ["<space><space>W"] = {
+    function()
+      local count = vim.v.count1
+      return "<esc>" .. count .. "gI"
+    end,
+    "x",
+    expr = true,
+  },
+  ["<space><space>E"] = {
+    function()
+      local count = vim.v.count1
+      return "<esc>$" .. count .. "a"
+    end,
+    "x",
+    expr = true,
+  },
+
+  ["ei"] = { "aw", "x", desc = "[textobject]: outer word" },
+  ["wi"] = { "iw", "x", desc = "[textobject]: inner word" },
+  ["eI"] = { "aW", "x", desc = "[textobject]: outer WORD" },
+  ["wI"] = { "iW", "x", desc = "[textobject]: inner WORD" },
+  ["eo"] = { "aw", "x", desc = "[textobject]: outer word" },
+  ["wo"] = { "iw", "x", desc = "[textobject]: inner word" },
+  ["eO"] = { "aW", "x", desc = "[textobject]: outer WORD" },
+  ["wO"] = { "iW", "x", desc = "[textobject]: inner WORD" },
+  ["e["] = { "a[", "x", desc = "[textobject]: outer []" },
+  ["w["] = { "i[", "x", desc = "[textobject]: inner []" },
+  ["e]"] = { "a]", "x", desc = "[textobject]: outer []" },
+  ["w]"] = { "i]", "x", desc = "[textobject]: inner []" },
+  ["e{"] = { "a}", "x", desc = "[textobject]: outer {}" },
+  ["w{"] = { "i}", "x", desc = "[textobject]: inner {}" },
+  ["e}"] = { "a}", "x", desc = "[textobject]: outer {}" },
+  ["w}"] = { "i}", "x", desc = "[textobject]: inner {}" },
+  ["e("] = { "a)", "x", desc = "[textobject]: outer ()" },
+  ["w("] = { "i)", "x", desc = "[textobject]: inner ()" },
+  ["e)"] = { "a)", "x", desc = "[textobject]: outer ()" },
+  ["w)"] = { "i)", "x", desc = "[textobject]: inner ()" },
+  ["e>"] = { "a>", "x", desc = "[textobject]: outer <>" },
+  ["w>"] = { "i>", "x", desc = "[textobject]: inner <>" },
+  ["e<"] = { "a>", "x", desc = "[textobject]: outer <>" },
+  ["w<"] = { "i>", "x", desc = "[textobject]: inner <>" },
+  ['e"'] = { 'a"', "x", desc = '[textobject]: outer ""' },
+  ['w"'] = { 'i"', "x", desc = '[textobject]: inner ""' },
+  ["e'"] = { "a'", "x", desc = "[textobject]: outer ''" },
+  ["w'"] = { "i'", "x", desc = "[textobject]: inner ''" },
+  ["e`"] = { "a`", "x", desc = "[textobject]: outer ``" },
+  ["w`"] = { "i`", "x", desc = "[textobject]: inner ``" },
+  ["et"] = { "at", "x", desc = "[textobject]: outer tag block" },
+  ["wt"] = { "it", "x", desc = "[textobject]: inner tag block" },
+  ["wl"] = { "^og_", "x", desc = "[textobject]: inner line" },
+  ["es"] = {
+    function()
+      visual_mode_textobject("as")
+    end,
+    "x",
+    desc = "[textobject]: outer sentence",
+  },
+  ["ws"] = {
+    function()
+      visual_mode_textobject("is")
+    end,
+    "x",
+    desc = "[textobject]: inner sentence",
+  },
+  ["ep"] = {
+    function()
+      visual_mode_textobject("ap")
+    end,
+    "x",
+    desc = "[textobject]: outer paragraph",
+  },
+  ["wp"] = {
+    function()
+      visual_mode_textobject("ip")
+    end,
+    "x",
+    desc = "[textobject]: inner paragraph",
+  },
+  ["ea"] = {
+    "vggVG",
+    "x",
+    desc = "[textobject]: all buffer",
+  },
+  ["wa"] = {
+    "vgovG$",
+    "x",
+    desc = "[textobject]: all buffer",
+  },
+  --- /usr/share/nvim/runtime/lua/vim/_core/defaults.lua
+  --- an
+  ["en"] = {
+    function()
+      if vim.treesitter.get_parser(nil, nil, { error = false }) then
+        require("vim.treesitter._select").select_parent(vim.v.count1)
+      else
+        vim.lsp.buf.selection_range(vim.v.count1)
+      end
+    end,
+    "x",
+    desc = "[textobject]: outer treesitter node",
+  },
+  ["wn"] = {
+    function()
+      if vim.treesitter.get_parser(nil, nil, { error = false }) then
+        require("vim.treesitter._select").select_child(vim.v.count1)
+      else
+        vim.lsp.buf.selection_range(-vim.v.count1)
+      end
+    end,
+    "x",
+    desc = "[textobject]: inner treesitter node",
+  },
+
+  --- Nop
+  ["<space>"] = { "<nop>", "x" },
+  ["s"] = { "<nop>", "x" },
+  ["{"] = { "<nop>", "x" },
+  ["}"] = { "<nop>", "x" },
 }
