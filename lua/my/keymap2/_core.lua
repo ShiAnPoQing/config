@@ -3,13 +3,9 @@ local M = {
   del_keymaps = {},
   filetypes = {},
   exclude_filetypes = {},
-  --- @type table<string, fun()[]>
-  events = {
-    FileType = {},
-  },
-  --- @type table<string, integer>
-  autcmds = {},
 }
+
+local autocmds = {}
 local EVENT_GROUP_NAME = "my.keymap2"
 local IGNORE_FILETYPES = { "blink-cmp-menu", "fzf" }
 
@@ -17,6 +13,61 @@ local IGNORE_FILETYPES = { "blink-cmp-menu", "fzf" }
 local KEYMAP_SET_OPTS = { noremap = true, nowait = true, silent = true, script = true, expr = true, unique = true, callback = true, desc = true, replace_keycodes = true, buf = true, remap = true, }
 -- stylua: ignore
 local KEYMAP_DEL_OPTS = { buf = true, }
+
+--- @param buf integer
+local function set_filetype_keymap(buf)
+  local filetype = vim.bo[buf].filetype
+  for _, data in ipairs(M.exclude_filetypes) do
+    if not vim.list_contains(data.filetypes, filetype) and not vim.list_contains(IGNORE_FILETYPES, filetype) then
+      data.callback(buf)
+    end
+  end
+  for _, cb in ipairs(M.filetypes[filetype] or {}) do
+    cb(buf)
+  end
+end
+
+local buf_new_pendings = {}
+
+--- @type table<string, fun(ev)[]>
+local events = {
+  FileType = {
+    function(ev)
+      set_filetype_keymap(ev.buf)
+    end,
+  },
+  BufNew = {
+    function(ev)
+      buf_new_pendings[ev.buf] = {
+        function()
+          set_filetype_keymap(ev.buf)
+        end,
+      }
+
+      vim.schedule(function()
+        buf_new_pendings[ev.buf][#buf_new_pendings[ev.buf]]()
+        buf_new_pendings[ev.buf] = nil
+      end)
+
+      vim.api.nvim_create_autocmd({ "BufNewFile", "BufReadPost" }, {
+        buf = ev.buf,
+        callback = function(ev)
+          if buf_new_pendings[ev.buf] then
+            table.insert(buf_new_pendings[ev.buf], function()
+              set_filetype_keymap(ev.buf)
+            end)
+          end
+          return true
+        end,
+      })
+    end,
+  },
+  VimEnter = {
+    function(ev)
+      set_filetype_keymap(ev.buf)
+    end,
+  },
+}
 
 --- @param where table
 --- @param lhs any
@@ -186,8 +237,8 @@ local function collect_event_keymap(where, event, callback)
 
   for _, e in ipairs(event) do
     if type(e) == "string" then
-      M.events[e] = M.events[e] or {}
-      table.insert(M.events[e], callback)
+      events[e] = events[e] or {}
+      table.insert(events[e], callback)
     else
       vim.api.nvim_echo({
         {
@@ -331,7 +382,6 @@ end
 --- @param set? fun()
 local function parse_set_spec(where, lhs, config, set)
   local opts = filter_opts(config) --[[@as my.keymap2.set.Opts]]
-
   if is_rhs(config[1]) then
     parse_one_rhs(where, lhs, config --[[@as my.keymap2.set.Spec]], opts, set)
   elseif type(config[1]) == "table" then
@@ -341,34 +391,18 @@ local function parse_set_spec(where, lhs, config, set)
   end
 end
 
-local function create_hook()
+local function create_autocmd()
   local group = vim.api.nvim_create_augroup(EVENT_GROUP_NAME, { clear = false })
-  for event, callbacks in pairs(M.events) do
-    if not M.autcmds[event] then
-      local opts = {
+  for event, callbacks in pairs(events) do
+    if not autocmds[event] then
+      autocmds[event] = vim.api.nvim_create_autocmd(event, {
         group = group,
-      }
-      if event == "FileType" then
-        opts.pattern = "*"
-        opts.callback = function(ev)
-          local filetype = vim.bo.filetype
-          for _, data in ipairs(M.exclude_filetypes) do
-            if not vim.tbl_contains(data.filetypes, filetype) and not vim.tbl_contains(IGNORE_FILETYPES, filetype) then
-              data.callback(ev.buf)
-            end
-          end
-          for _, cb in ipairs(M.filetypes[filetype] or {}) do
-            cb(ev.buf)
-          end
-        end
-      else
-        opts.callback = function()
+        callback = function(ev)
           for _, cb in ipairs(callbacks) do
-            cb()
+            cb(ev)
           end
-        end
-      end
-      M.autcmds[event] = vim.api.nvim_create_autocmd(event, opts)
+        end,
+      })
     end
   end
 end
@@ -423,7 +457,7 @@ function M.set(keymaps, set)
     validate_set_spec(where, config)
     parse_set_spec(where, lhs, config, set)
   end
-  create_hook()
+  create_autocmd()
 end
 
 --- @param keymaps table<string, my.keymap2.del._Spec>
@@ -434,7 +468,7 @@ function M.del(keymaps)
     validate_del_spec(where, config)
     parse_del_spec(where, lhs, config)
   end
-  create_hook()
+  create_autocmd()
 end
 
 --- @param lhs string|nil

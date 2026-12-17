@@ -21,7 +21,7 @@ function M.exist(buf)
 end
 
 --- @param buf integer
---- @param callback fun(cursor: [integer, integer]): [integer, integer]|nil (1,0)-indexed
+--- @param callback fun(cursor: [integer, integer], id: integer): [integer, integer]|nil (1,0)-indexed
 function M.update(buf, callback)
   vim.validate("buf", buf, "number")
   vim.validate("callback", callback, "function")
@@ -32,7 +32,7 @@ function M.update(buf, callback)
   local cursors = vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1)
   vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
   for _, cursor in ipairs(cursors) do
-    local new_cursor = callback({ cursor[2] + 1, cursor[3] })
+    local new_cursor = callback({ cursor[2] + 1, cursor[3] }, cursor[1])
     if type(new_cursor) == "table" then
       vim.api.nvim_buf_set_extmark(buf, ns, new_cursor[1] - 1, new_cursor[2], {})
     end

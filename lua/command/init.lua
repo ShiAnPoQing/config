@@ -135,6 +135,21 @@ my.command.proxy.create("cprevious", function(cmd_info)
   end
 end)
 
+my.command.create("CmdwinClose", function(ev)
+  if not vim.list_contains({ ":", "?", "/", "" }, ev.args) then
+    vim.notify("unknown cmdwin type", vim.log.levels.ERROR)
+    return
+  end
+  my.cmdwin.close({
+    type = ev.args ~= "" and ev.args or nil,
+  })
+end, {
+  nargs = "?",
+  complete = function()
+    return { ":", "?", "/" }
+  end,
+})
+
 -- vim.api.nvim_create_user_command("LineConcatInput", function()
 --   require("custom.plugins.line-concat").line_concat({
 --     trim_blank = false,

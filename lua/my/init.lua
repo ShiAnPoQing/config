@@ -41,6 +41,7 @@
 --- @field key my.key
 --- @field autocmd my.autocmd
 --- @field mode my.mode
+--- @field cmdwin my.cmdwin
 _G.my = _G.my
   or {
     [-1] = setmetatable({}, {
@@ -78,6 +79,7 @@ my._submodules = {
   key = true,
   autocmd = true,
   mode = true,
+  cmdwin = true,
 }
 
 local function accesss_my(paths)

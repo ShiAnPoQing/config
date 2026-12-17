@@ -73,10 +73,10 @@ vim.api.nvim_create_autocmd("CmdwinEnter", {
 
     --- Goto cmdwin
     vim.keymap.set("n", "<tab>j", function()
-      require("builtin.cmdwin").switch_cmdwin(1)
+      my.cmdwin.switch(1)
     end, { buf = buf, desc = "Switch next cmdwin[q: or q/ or q?]" })
     vim.keymap.set("n", "<tab>k", function()
-      require("builtin.cmdwin").switch_cmdwin(-1)
+      my.cmdwin.switch(-1)
     end, { buf = buf, desc = "Switch prev cmdwin[q: or q/ or q?]" })
     pcall(vim.keymap.del, { "n", "i" }, "<tab>", { buf = buf })
   end,

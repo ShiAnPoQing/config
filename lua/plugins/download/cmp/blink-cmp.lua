@@ -167,6 +167,7 @@ return {
           accept = { auto_brackets = { enabled = true } },
         },
         cmdline = {
+          enabled = true,
           keymap = {
             preset = "none",
             ["<C-c>"] = {
@@ -308,18 +309,18 @@ return {
             },
           },
           providers = {
-            cmdline = {
-              -- min_keyword_length = function(ctx)
-              --   --- 手动激活
-              --   if ctx.trigger.initial_kind == "manual" then
-              --     return 0
-              --   end
-              --   if ctx.mode == "cmdline" and string.find(ctx.line, " ") == nil then
-              --     return 3
-              --   end
-              --   return 0
-              -- end,
-            },
+            -- cmdline = {
+            -- min_keyword_length = function(ctx)
+            --   --- 手动激活
+            --   if ctx.trigger.initial_kind == "manual" then
+            --     return 0
+            --   end
+            --   if ctx.mode == "cmdline" and string.find(ctx.line, " ") == nil then
+            --     return 3
+            --   end
+            --   return 0
+            -- end,
+            -- },
             snippets = {
               transform_items = function(_, items)
                 for _, item in ipairs(items) do
@@ -564,7 +565,11 @@ return {
             "fallback_to_mappings",
           },
         },
-        -- opts_extend = { "lesources.default" },
+        -- opts_extend = {
+        --   "sources.completion.enabled_providers",
+        --   "sources.compat",
+        --   "sources.default",
+        -- },
       })
       vim.api.nvim_set_hl(0, "BlinkCmpLabelMatch", {
         link = "PmenuKind",

@@ -1,7 +1,13 @@
 --[[
+页级滚动：
+  1. 页级滚动的原因：1.可能要编辑某一页的具体位置的内容 2. 可能仅仅要预览而已(预览后，总要回去...)
+  2. 预览是它的最低期许位置：预览完毕，我想回家，家在哪？
+
+页级滚动强调的是滚动，因此预期是**仅滚动**
+
 原生滚动：
-  1. 不能完全保证 cursor 相对于 screen 不变
-  2. non-virtual-edit: 限制了水平滚动(cursor can't move to virt col)
+  1. 无法满足预期： 非虚拟编辑水平滚动会撞墙(此状态光标无法移动到虚拟列，不能因为当前行太短，我就不能滚动？预览又不是只预览当前行)
+  2. 预期之外：会移动 cursor
 
 方案一: 手动计算：更新 view，更新 cursor
 
@@ -10,12 +16,12 @@
       ✓ `nvim_win_text_height`
   2. scroll 必须尊重 char width、<tab>等
       ✓ `virtcol2col`
-  3. cursor 必须尊重 neovim，就像手动移动到该位置一样
-      1. virtual-edit: cursor 相对 screen 保持静止
+  3. cursor 必须像手动移动到该位置一样
+      1. 虚拟编辑: cursor 相对 screen 保持静止
         ✓ 1. 重置 view.lnum, view.col, view.curswant, view.coladd: 不需要修改 curswant
         ✓ 2. `nvim_win_set_cursor`
         ✓ 3. motion: G, gk, gj
-      2. non-virtual-edit: cursor 必须尊重 curswant
+      2. 非虚拟编辑: cursor 必须尊重 curswant
         ✗ 1. 重置 view.lnum, view.col, view.curswant, view.coladd: 难以完全保证 curswant 正确性
         ✗ 2. `nvim_win_set_cursor`: 难以完全保证 curswant 正确性
         ✓ 3. motion: G, gk, gj: 就像手动移动到该位置一样
@@ -50,27 +56,15 @@ local M = {}
 local api = vim.api
 local fn = vim.fn
 
---- @return boolean
-local function is_virtualedit()
-  ---@diagnostic disable-next-line: param-type-mismatch
-  local virtualedit = vim.opt.virtualedit:get() --[[@as table<string>]]
-  if #virtualedit == 0 then
-    return false
-  end
-  for _, value in ipairs(virtualedit) do
-    if value == "none" or value == "NONE" then
-      return false
-    end
-  end
-  return true
-end
-
 --- @param win integer
 --- @param count integer
 function M.down(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
   count = math.floor(count)
+  if count == 0 then
+    return
+  end
   local key = count .. "<C-e>"
   api.nvim_win_call(win, function()
     if not my.wo.scroll_only then
@@ -90,6 +84,9 @@ function M.up(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
   count = math.floor(count)
+  if count == 0 then
+    return
+  end
   local key = count .. "<C-y>"
   api.nvim_win_call(win, function()
     if not my.wo.scroll_only then
@@ -109,6 +106,9 @@ function M.right(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
   count = math.floor(count)
+  if count == 0 then
+    return
+  end
   local key = count .. "zh"
   api.nvim_win_call(win, function()
     local mode = api.nvim_get_mode().mode
@@ -138,6 +138,9 @@ function M.left(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
   count = math.floor(count)
+  if count == 0 then
+    return
+  end
   local key = count .. "zl"
   api.nvim_win_call(win, function()
     local mode = api.nvim_get_mode().mode
@@ -181,6 +184,11 @@ local function update_cursor(win, new_topline, new_skipcol, topline_to_curline_h
   end
 end
 
+--- @param win integer
+--- @param end_row integer
+--- @param end_vcol integer
+--- @param max_height integer
+--- @return {end_row:integer, end_vcol:integer}
 local function nvim_text_height_rev(win, end_row, end_vcol, max_height)
   local height = 0
   --- @type boolean|nil
@@ -379,6 +387,7 @@ local function scroll_left(win, get_width)
   local col_virtcol = fn.virtcol({ view.lnum, col })
   view.col = col - 1
   view.coladd = virtcol - col_virtcol
+  view.curswant = virtcol - 1
   fn.winrestview(view)
 end
 
@@ -396,6 +405,7 @@ local function scroll_right(win, get_width)
   local col_virtcol = fn.virtcol({ view.lnum, col })
   view.col = col - 1
   view.coladd = virtcol - col_virtcol
+  view.curswant = virtcol - 1
   fn.winrestview(view)
 end
 
@@ -405,6 +415,9 @@ function M.page_down(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
   count = math.floor(count)
+  if count == 0 then
+    return
+  end
   win = win == 0 and api.nvim_get_current_win() or win
   api.nvim_win_call(win, function()
     scroll_down(win, function(height)
@@ -419,6 +432,9 @@ function M.page_up(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
   count = math.floor(count)
+  if count == 0 then
+    return
+  end
   win = win == 0 and api.nvim_get_current_win() or win
   api.nvim_win_call(win, function()
     scroll_up(win, function(height)
@@ -447,6 +463,9 @@ function M.page_right(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
   count = math.floor(count)
+  if count == 0 then
+    return
+  end
   win = win == 0 and api.nvim_get_current_win() or win
   api.nvim_win_call(win, function()
     scroll_right(win, function(width)
@@ -461,6 +480,9 @@ function M.half_page_down(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
   count = math.floor(count)
+  if count == 0 then
+    return
+  end
   api.nvim_win_call(win, function()
     scroll_down(win, function(height)
       return (count * height) / 2
@@ -474,6 +496,9 @@ function M.half_page_up(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
   count = math.floor(count)
+  if count == 0 then
+    return
+  end
   api.nvim_win_call(win, function()
     scroll_up(win, function(height)
       return (count * height) / 2
@@ -487,6 +512,9 @@ function M.half_page_left(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
   count = math.floor(count)
+  if count == 0 then
+    return
+  end
   api.nvim_win_call(win, function()
     scroll_left(win, function(width)
       return (count * width) / 2
@@ -500,6 +528,9 @@ function M.half_page_right(win, count)
   vim.validate("win", win, "number")
   vim.validate("count", count, "number")
   count = math.floor(count)
+  if count == 0 then
+    return
+  end
   api.nvim_win_call(win, function()
     scroll_right(win, function(width)
       return (count * width) / 2

@@ -88,7 +88,11 @@ do
     local col = line:find("(%S)%s*$") or math.max(1, #line)
     col = col - 1
     if col == cursor[2] and lnum == cursor[1] then
-      col = math.max(0, #line - 1)
+      if math.max(#line - 1, 0) == col then
+        col = #line
+      else
+        col = math.max(0, #line - 1)
+      end
     end
     return { lnum, col }
   end

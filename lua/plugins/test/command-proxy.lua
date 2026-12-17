@@ -399,17 +399,15 @@ return {
     vim.api.nvim_create_autocmd("CmdwinEnter", {
       callback = function()
         cmdproxy.proxy("bnext", function()
-          local cmdwin = require("builtin.cmdwin")
           vim.schedule(function()
-            cmdwin.switch_cmdwin(1)
+            my.cmdwin.switch(1)
           end)
           return true
         end, { buf = 0 })
 
         cmdproxy.proxy("bprevious", function()
-          local cmdwin = require("builtin.cmdwin")
           vim.schedule(function()
-            cmdwin.switch_cmdwin(-1)
+            my.cmdwin.switch(-1)
           end)
           return true
         end, { buf = 0 })
