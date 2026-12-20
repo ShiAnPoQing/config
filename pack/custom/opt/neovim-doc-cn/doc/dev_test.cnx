@@ -1,0 +1,581 @@
+*dev_test.txt*          Nvim
+
+
+                            NVIM 参考手册
+
+
+==============================================================================
+为 Nvim 编写测试                                              *dev-test*
+
+                                  输入 |gO| 查看目录。
+
+==============================================================================
+为 Nvim 编写测试
+
+Nvim 有一个强大而简单的测试框架。它大约比你工作中使用的任何东西
+好 7 倍。
+
+每个测试启动一个新的 Nvim 进程（10-30ms），测试完成后丢弃。
+你使用 `t.eq()` 和 `screen:expect()`（它会自动按需等待）来断言。基本上就这些。
+
+外部消费者（插件……）可以使用测试框架 |dev-test-plugin|。
+改进跟踪在：https://github.com/neovim/neovim/issues/34592
+
+==============================================================================
+测试框架
+
+测试大致分为单元测试(`test/unit/`)、功能测试
+(`test/functional/`)和旧测试(`test/old/testdir/`)。
+
+- 单元测试通过将测试编译为共享库来实现，该库由
+  [LuaJit FFI](https://luajit.org/ext_ffi.html) 加载和调用。
+- 功能测试由 RPC 驱动，因此它们不需要 LuaJit（与
+  Lua 相反）。它们本质上是 "集成" 测试，测试完整系统。
+  但它们很快。
+
+你可以学习 [15 分钟 Lua 概念](https://learnxinyminutes.com/docs/lua/)，
+另请参阅 |lua-guide|。使用任何现有测试作为模板开始编写新
+测试，或参阅 |dev-quickstart|。
+
+测试由 `/cmake/RunTests.cmake` 脚本使用仓库本地的 Lua
+测试运行器在 `/test/harness.lua` 中运行。
+对于某些失败，`./build/nvim.log`（或 `$NVIM_LOG_FILE`）可能提供见解。
+
+取决于二进制文件的存在（例如 `xclip`），一些测试将被
+跳过。
+
+运行器隔离                                  *dev-test-harness-isolation*
+
+Lua 运行器在一个 `nvim -l` 进程中运行所有选定的 spec 文件，然后
+在每个文件之前恢复基线。对于每个套件迭代，文件
+边界基线在加载 `--helper` 之后捕获，因此辅助程序提供的
+模块和默认值跨文件持续存在。
+辅助文件仅预加载：它们可以 require 模块、设置默认值并
+注册套件结束清理，但它们不定义测试或钩子。
+
+运行器恢复 `_G`、`package.loaded`、`package.preload`、`arg` 和
+进程环境，使用与 busted 相同的浅文件边界模型。
+
+==============================================================================
+测试布局
+
+- `/test/benchmark`：基准测试
+- `/test/functional`：功能测试
+- `/test/unit`：单元测试
+- `/test/old/testdir`：旧测试（来自 Vim）
+- `/test/config`：包含使用 `configure_file` CMake 命令转换为 `*.lua`
+  文件的 `*.in` 文件：这是为了在 Lua 测试中访问 CMake
+  变量。
+- `/test/includes`：供 luajit `ffi.cdef` C 定义
+  解析器使用的包含文件：通常用于使通过此机制不可访问的宏
+  以另一种方式可访问。
+- `/test/*/preload.lua`：由运行器 `--helper` 选项预加载的模块和默认值
+- `/test/**/testutil.lua`：测试运行器上下文中的常见实用函数
+- `/test/**/testnvim.lua`：测试会话上下文中的常见实用函数（RPC 通道到由 clear() 为每个测试创建的 Nvim 子进程）
+- `/test/*/**/*_spec.lua`：实际测试。不以
+  `_spec.lua` 结尾的文件是像 `/test/**/testutil.lua` 这样的库，除了它们有
+  一些共同主题。
+
+
+==============================================================================
+运行测试                                                   *dev-run-test*
+
+执行测试
+
+要运行所有测试（除了 "旧" 测试）： >
+    make test
+
+要只运行 _单元_ 测试： >
+    make unittest
+
+要只运行 _功能_ 测试： >
+    make functionaltest
+
+要并行运行功能测试（在 CI 中使用）： >
+    cmake --build build --target functionaltest-parallel -j2
+    cmake --build build --target functionaltest-summary
+
+
+旧版测试
+
+要运行所有旧版 Vim 测试： >
+    make oldtest
+
+要运行 _单个_ 旧版测试文件，你可以使用： >
+    # 只指定测试文件名，不是完整路径。
+    make oldtest TEST_FILE=test_syntax.vim
+或： >
+    make test/old/testdir/test_syntax.vim
+
+
+调试测试
+
+- 每个测试获得一个看起来像 "T123" 的测试 id。这也出现在
+  日志文件中。从测试产生的子进程在日志中显示为
+  _父_ 名称后跟 "/c"。示例： >
+
+    DBG 2022-06-15T18:37:45.226 T57.58016.0   UI: flush
+    DBG 2022-06-15T18:37:45.226 T57.58016.0   inbuf_poll:442: blocking... events_enabled=0 events_pending=0
+    DBG 2022-06-15T18:37:45.227 T57.58016.0/c UI: stop
+    INF 2022-06-15T18:37:45.227 T57.58016.0/c os_exit:595: Nvim exit: 0
+    DBG 2022-06-15T18:37:45.229 T57.58016.0   read_cb:118: closing Stream (0x7fd5d700ea18): EOF (end of file)
+    INF 2022-06-15T18:37:45.229 T57.58016.0   on_proc_exit:400: exited: pid=58017 status=0 stoptime=0
+
+- 你可以设置 `$GDB` 以 [在 gdbserver 下运行功能测试](https://github.com/neovim/neovim/pull/1527)： >sh
+    GDB=1 TEST_FILE=test/functional/api/buffer_spec.lua TEST_FILTER='nvim_buf_set_text works$' make functionaltest
+<
+  阅读更多关于 |dev-filter-test|。
+
+  然后，在另一个终端： >sh
+    gdb -ex 'target remote localhost:7777' build/bin/nvim
+<
+  如果也设置了 `$VALGRIND`，它将传递 `--vgdb=yes` 给 valgrind 而不是
+  直接启动 gdbserver。
+
+  请参阅 `test/functional/testnvim.lua` 中的 `nvim_argv`。
+
+- 挂起的测试可能由于意外的模态提示（等待用户
+  输入）而发生。默认屏幕宽度是 50 列。
+  - 尝试在命令行中打印长于 50 列的行，
+    例如 `:edit very...long...path`，将触发 hit-enter 提示。尝试
+    使用较短的路径，或 `:silent edit`。
+- 如果你无法弄清楚发生了什么，尝试可视化屏幕。将
+  此放在测试开头： >
+    local Screen = require('test.functional.ui.screen')
+    local screen = Screen.new()
+    screen:attach()
+<  然后在测试中的任何位置放置 `screen:snapshot_util()`。更多信息请参阅
+  `test/functional/ui/screen.lua` 中的注释。
+
+调试 LUA 测试代码
+
+调试 Lua 测试代码有点复杂。准备好你的购物清单，你将
+需要安装和配置：
+
+1. [nvim-dap](https://github.com/mfussenegger/nvim-dap)
+2. [local-lua-debugger-vscode](https://github.com/mfussenegger/nvim-dap/wiki/Debug-Adapter-installation#local-lua-debugger-vscode)
+3. [nlua](https://github.com/mfussenegger/nlua)
+4. [one-small-step-for-vimkind](https://github.com/jbyuki/one-small-step-for-vimkind)（称为 `osv`）
+5. `$PATH` 中的 `nlua` 命令。
+
+
+设置大致如下： >
+
+    ┌─────────────────────────┐
+    │ nvim used for debugging │◄────┐
+    └─────────────────────────┘     │
+               │                    │
+               ▼                    │
+      ┌─────────────────┐           │
+      │ local-lua-debug │           │
+      └─────────────────┘           │
+              │                     │
+              ▼                     │
+         ┌─────────┐                │
+         │   nlua  │                │
+         └─────────┘                │
+              │                     │
+              ▼                     │
+         ┌───────────┐              │
+         │ test-case │              │
+         └───────────┘              │
+              │                     │
+              ▼                     │
+      ┌────────────────────┐        │
+      │ nvim test-instance │        │
+      └────────────────────┘        │
+        │   ┌─────┐                 │
+        └──►│ osv │─────────────────┘
+            └─────┘
+
+
+安装这些后，你可以使用这样的配置： >
+
+    local dap = require("dap")
+
+
+    local function free_port()
+      local tcp = vim.loop.new_tcp()
+      assert(tcp)
+      tcp:bind('127.0.0.1', 0)
+      local port = tcp:getsockname().port
+      tcp:shutdown()
+      tcp:close()
+      return port
+    end
+
+
+    local name = "nvim-test-case" -- 任意名称
+    local config = {
+      name = name,
+
+      -- type 的值必须与步骤 2) 中 `dap.adapters["local-lua"] = ...` 使用的键匹配
+      type = "local-lua",
+
+      request = "launch",
+      cwd = "${workspaceFolder}",
+      program = {
+        command = "nlua",
+      },
+      args = {
+        "-l",
+        "test/runner.lua",
+        "--helper=test/functional/preload.lua",
+        "--lpath=build/?.lua",
+        "--lpath=?.lua",
+
+        -- 要调试的文件的路径，可以用硬编码字符串替换
+        function()
+          return vim.api.nvim_buf_get_name(0)
+        end,
+
+        -- 你可以通过添加以下内容过滤到特定测试用例：
+        -- '--filter="' .. test_case_name .. '"',
+      },
+      env = {
+        OSV_PORT = free_port
+      }
+    }
+
+    -- 每当使用配置时，它需要启动第二个附加到 `osv` 的调试会话
+    -- 这使得可以进入 `exec_lua` 代码块
+    setmetatable(config, {
+
+      __call = function(c)
+        ---@param session dap.Session
+        dap.listeners.after.event_initialized["nvim_debug"] = function(session)
+          if session.config.name ~= name then
+            return
+          end
+          dap.listeners.after.event_initialized["nvim_debug"] = nil
+          vim.defer_fn(function()
+            dap.run({
+              name = "attach-osv",
+              type = "nlua", -- 值必须匹配 osv 的 `dap.adapters` 定义键
+              request = "attach",
+              port = session.config.env.OSV_PORT,
+            })
+          end, 500)
+        end
+
+        return c
+      end,
+    })
+
+
+你可以将此配置添加到你的 `dap.configurations.lua` 列表中，如
+`:help dap-configuration` 所述，或在用户命令或函数中动态创建它并
+直接通过 `dap.run(config)` 调用它。后者
+如果你使用 treesitter 通过如下查询找到光标位置周围的测试用例
+并将 `--filter` 属性设置为其，则很有用。 >query
+
+    (function_call
+      name: (identifier) @name (#any-of? @name "describe" "it")
+      arguments: (arguments
+        (string) @str
+      )
+    )
+
+限制：
+
+- 你需要将以下样板添加到每个你想能够
+  在测试用例代码内停止在断点的 spec 文件中： >
+    if os.getenv("LOCAL_LUA_DEBUGGER_VSCODE") == "1" then
+      require("lldebugger").start()
+    end
+<  这是 local-lua-debugger 的限制。
+- 你不能步入烘焙到 nvim 二进制文件中的文件代码
+  （如 `_core/*.lua` 和 `inspect.lua`）。
+
+
+------------------------------------------------------------------------------
+过滤测试                                              *dev-filter-test*
+
+按名称过滤
+
+可以通过将测试名称的模式设置为 `TEST_FILTER` 或 `TEST_FILTER_OUT` 来过滤测试。 >
+
+    it('foo api',function()
+      ...
+    end)
+    it('bar api',function()
+      ...
+    end)
+
+要只运行具有过滤名称的测试： >
+    TEST_FILTER='foo.*api' make functionaltest
+
+要运行除匹配过滤器之外的所有测试： >
+    TEST_FILTER_OUT='foo.*api' make functionaltest
+
+按文件过滤
+
+要运行 _特定_ 单元测试： >
+    TEST_FILE=test/unit/foo.lua make unittest
+
+或 >
+    cmake -E env "TEST_FILE=test/unit/foo.lua" cmake --build build --target unittest
+
+要运行 _特定_ 功能测试： >
+    TEST_FILE=test/functional/foo.lua make functionaltest
+
+或 >
+    cmake -E env "TEST_FILE=test/functional/foo.lua" cmake --build build --target functionaltest
+
+要 _重复_ 测试： >
+    TEST_ARGS="--repeat=100 --no-keep-going" TEST_FILE=test/functional/foo_spec.lua make functionaltest
+
+或 >
+    cmake -E env "TEST_FILE=test/functional/foo_spec.lua" cmake -E env TEST_ARGS="--repeat=100 --no-keep-going" cmake --build build --target functionaltest
+
+按标签过滤
+
+可以通过在测试描述中的标记前添加 `#` 来给测试 "打标签"。 >
+
+    it('#foo bar baz', function()
+      ...
+    end)
+    it('#foo another test', function()
+      ...
+    end)
+
+要只运行带标签的测试： >
+    TEST_TAG=foo make functionaltest
+
+注意：
+
+- `TEST_FILE` 不是像 `TEST_TAG` 或 `TEST_FILTER` 那样的模式字符串。给
+  `TEST_FILE` 的值必须是现有文件的路径。
+- `TEST_TAG` 和 `TEST_FILTER` 都通过 `it()` 和 `describe()` 中的字符串描述
+  过滤测试。
+
+
+==============================================================================
+编写测试                                                 *dev-write-test*
+
+指南
+
+- CI 通过 `functionaltest-parallel` cmake 目标并行运行测试。
+- Nvim 测试实例的 CWD 隔离到每个 "测试组"（见
+  `cmake/RunTests.cmake` 中的 `WORKING_DIRECTORY`），因此测试可以写入文件到
+  CWD 而不会干扰并行运行的其他测试。
+- Luajit 需要知道函数原型中使用的类型和常量声明。 
+  [testutil.lua](https://github.com/neovim/neovim/blob/master/test/unit/testutil.lua)
+  文件自动解析 `types.h`，因此被测试函数中使用的类型
+  可以移到它以避免在测试
+  文件中重写声明。
+  - `#define` 常量必须重写为 `const` 或 `enum` 以便它们
+    "可见" 于测试。
+- 使用 `pending()` 或 `t.skip()` 跳过测试。
+  - 示例：https://github.com/neovim/neovim/commit/5c1dc0fbe7388528875aff9d7b5055ad718014de#diff-bf80b24c724b0004e8418102f68b0679R18
+  - 注意：如果测试因为非可操作原因被跳过，我们不
+    希望它出现在 "pending" 列表中。在跳过
+    描述中包含 "N/A"，然后它不会被添加到 "pending" 列表。例如，如果
+    测试因为运行在非 LuaJit 系统上而被跳过，将
+    其包含在 "pending" 列表中只是噪音。因此，其 pending 原因应
+    说 "N/A"： >
+    pending('N/A: missing LuaJIT FFI')
+<
+  - 不要用 `if-else` 静默跳过测试。如果功能测试依赖于
+    某些外部因素（例如 `$PATH` 上存在 `md5sum`），_并且_
+    你无法 mock 或伪造依赖，则在外部因素缺失时通过 `pending()`
+    跳过测试。这确保 _总_
+    测试计数（成功 + 失败 + 错误 + pending）在所有
+    环境中相同。
+    - 注意：如果缺少参数，`pending()` 被忽略，除非它
+      [包含在 `it()` 块中](https://github.com/neovim/neovim/blob/d21690a66e7eb5ebef18046c7a79ef898966d786/test/functional/ex_cmds/grep_spec.lua#L11)。
+      如果 `pending()` 调用在 `it()` 外，提供空函数参数
+      示例：https://github.com/neovim/neovim/commit/5c1dc0fbe7388528875aff9d7b5055ad718014de#diff-bf80b24c724b0004e8418102f68b0679R18
+
+测试放在哪里
+
+`/test/unit` 和 `/test/functional` 中的测试按它们测试的
+语义组件分组。
+
+- 单元测试（`test/unit/`）应与 `src/nvim/` 的结构一一对应，
+  因为它们直接测试函数。例如 `src/nvim/undo.c` 的单元测试
+  应该位于 `test/unit/undo_spec.lua`。
+- 功能测试（`test/functional/`）比单元测试更高层（插件、UI、用户
+  输入）；它们按概念组织。
+    - 在创建新的之前，尝试找到现有的 `test/functional/*/*_spec.lua` 组
+      是有意义的。
+
+
+------------------------------------------------------------------------------
+修复测试                                                    *dev-fix-test*
+
+修复运行器警告
+
+> Nvim 会话 T123 花费 2000 毫秒退出
+> 这表明测试可能有问​​题，即使它通过了！
+
+这可能表明泄漏，因为 Nvim 在退出前等待 uv 句柄。
+示例：https://github.com/neovim/neovim/pull/35768
+
+
+修复 lint 失败
+
+`make emmylua-check` 在运行时 Lua 代码上运行 EmmyLua，使用 `.emmyrc.json`。
+检查器自动下载。通过
+从 `diagnostics.disable` 中移除代码并修复结果诊断来增量启用更多检查。
+
+如果必须忽略 EmmyLua 警告，请指定警告代码。示例： >lua
+
+    ---@diagnostic disable-next-line: unused
+
+https://github.com/EmmyLuaLs/emmylua-analyzer-rust
+
+忽略最小的适用范围（例如在函数内，而不是文件顶部）。
+
+
+==============================================================================
+测试插件                                              *dev-test-plugin*
+
+插件（和 CI）可以使用测试运行器而不克隆 Nvim 仓库：
+
+1. 将 `contrib/plugin_test.mk` 复制到你的插件仓库作为 "Makefile" 或从你现有的 Makefile 包含它。
+   https://github.com/neovim/neovim/blob/master/contrib/plugin_test.mk
+   将 `.deps/` 添加到 `.gitignore`。
+2. 在 `test/*_spec.lua` 中编写测试。每个测试 Nvim 以 `-u NONE` 启动，所以
+   将你的插件添加到 'runtimepath'： >lua
+    local t = require('test.testutil')
+    local n = require('test.functional.testnvim')()
+
+    t.describe('myplugin', function()
+      t.before_each(function()
+        n.clear()
+        n.exec_lua(function()
+          vim.opt.runtimepath:append(vim.fn.getcwd())
+        end)
+      end)
+
+      t.it('works', function()
+        t.eq(2, n.exec_lua(function()
+          return require('myplugin').add(1, 1)
+        end))
+      end)
+    end)
+3. 运行测试： >sh
+    make test
+    make test TEST_FILE=test/foo_spec.lua TEST_FILTER=works
+    make test NVIM_PRG=/path/to/bin/nvim
+<
+`make test` 将运行器模块下载到 `.deps/`，来自 Nvim git ref
+`NVIM_TEST_VERSION`（默认 "master"）。使用与被测试的 Nvim 匹配的 ref。
+
+
+==============================================================================
+配置                                                *dev-test-config*
+
+（TODO：清理这个，太多变量，其中一些不再使用。）
+
+测试行为受环境变量影响。目前支持
+（功能、单元、基准）（定义时；设置为 _1_ 时；定义时，
+视为整数；定义时，视为字符串；定义时，视为
+数字；！必须定义才能正常工作）：
+
+- `TEST_ARGS` (F) (U)：转发到本地测试运行器的参数。
+
+- `CC` (U) (S)：指定用于预处理文件的 C 编译器。
+  目前只支持具有 gcc 兼容参数的编译器。
+
+- `GDB` (F) (D)：使 nvim 实例在 `gdbserver` 下运行。它将
+  可在 `localhost:7777` 访问：使用 `gdb build/bin/nvim`，在里面输入 `target remote :7777`。
+
+- `GDBSERVER_PORT` (F) (I)：覆盖用于 `GDB` 的端口。
+
+- `LOG_DIR` (FU) (S!)：指定在哪里寻找 valgrind 和 ASAN 日志文件。
+
+- `VALGRIND` (F) (D)：使 nvim 实例在 `valgrind` 下运行。日志
+  文件在这种情况下命名为 `valgrind-%p.log`。注意非空 valgrind
+  日志可能导致测试失败。Valgrind 参数可以在
+  `/test/functional/testnvim.lua` 中看到。可以与 `GDB` 一起使用。
+
+- `VALGRIND_LOG` (F) (S)：覆盖用于 `VALGRIND` 的 valgrind 日志文件名。
+
+- `TEST_COLORS` (F) (U) (D)：在测试运行器中启用漂亮的颜色。默认设置为 true。
+
+- `TEST_SKIP_FRAGILE` (F) (D)：使测试套件跳过一些脆弱的测试。
+
+- `TEST_TIMEOUT` (FU) (I)：指定测试套件运行被杀死之前的最大时间，以秒为单位
+
+- `NVIM_TEST` (FU) (D)：让 Nvim 进程检测到它在测试中运行。
+  同时设置 |v:testing|，所有文件 I/O 算作慢（见 `slow_io_ns()`）。
+
+- `NVIM_LUA_NOTRACK` (F) (D)：禁用 Lua 对象的引用计数
+
+- `NVIM_PRG` (F) (S)：Nvim 可执行文件的路径（默认：`build/bin/nvim`）。
+
+- `NVIM_TEST_MAIN_CDEFS` (U) (1)：使 `ffi.cdef` 在主进程中运行。这
+  提出了由于头文件定义冲突导致 bug 的可能性，尽管
+  有计数器，但通过不要求 `ffi.cdef` 解析带有 C 定义的大字符串，
+  大大加快单元测试。
+
+- `NVIM_TEST_PRINT_I` (U) (1)：使 `cimport` 打印预处理的，但尚未
+  通过 `formatc` 过滤的头文件。用于调试 `formatc`。打印
+  带行号进行。
+
+- `NVIM_TEST_PRINT_CDEF` (U) (1)：使 `cimport` 打印最终行，这些行将
+  然后传递给 `ffi.cdef`。用于调试 `ffi.cdef` 有时抛出的错误。
+
+- `NVIM_TEST_PRINT_SYSCALLS` (U) (1)：使系统调用包装器被调用时
+  以及它们返回什么时打印到 stderr。用于调试使
+  单元测试在单独进程中执行的代码。
+
+- `NVIM_TEST_RUN_FAILING_TESTS` (U) (1)：使 `itp` 运行已知
+  失败的测试（通过将第三个参数设置为 `true` 标记）。
+
+- `NVIM_TEST_CORE_*` (FU) (S)：一组环境变量，指定
+  在哪里搜索核心文件。应该一次性全部定义。
+
+- `NVIM_TEST_CORE_GLOB_DIRECTORY` (FU) (S)：核心文件所在的
+  目录。可以是 `.`。然后递归搜索此目录中的核心
+  文件。注意：此变量必须定义，以下任何内容才能有
+  任何效果。
+
+- `NVIM_TEST_CORE_GLOB_RE` (FU) (S)：核心文件必须匹配的
+  正则表达式。例如 `/core[^/]*$`。可以省略，在这种情况下任何文件都
+  被认为匹配。
+
+- `NVIM_TEST_CORE_EXC_RE` (FU) (S)：排除某些
+  目录在其中搜索核心文件的正则表达式。例如使用 `^/%.deps$` 不
+  在 `/.deps` 内搜索。如果省略，不排除任何内容。
+
+- `NVIM_TEST_CORE_DB_CMD` (FU) (S)：从调试器获取回溯的
+  命令。它可以使用环境变量 `_NVIM_TEST_APP`（正在调试的
+  应用程序的路径：通常是 nvim 或 luajit）和
+  `_NVIM_TEST_CORE`（要从中获取回溯的核心文件）。默认： >
+    gdb -n -batch -ex "thread apply all bt full" "$_NVIM_TEST_APP" -c "$_NVIM_TEST_CORE"
+<
+
+- `NVIM_TEST_CORE_RANDOM_SKIP` (FU) (D)：使 `check_cores` 在大约 90% 的测试之后
+  不检查核心。当由于某种原因查找核心太难时
+  应使用。通常（在 OS X 上或当
+  `NVIM_TEST_CORE_GLOB_DIRECTORY` 定义且此变量未定义时）在每个测试之后
+  检查核心。
+
+- `NVIM_TEST_INTEG` (F) (D)：启用进行真实网络
+  调用的集成测试。默认情况下这些测试被跳过。设置为 `1` 时，需要外部
+  HTTP 请求的测试（例如 `vim.net.request()`）将被运行。
+
+- `NVIM_TEST_RUN_TESTTEST` (U) (1)：允许运行
+  `test/unit/testtest_spec.lua`，用于检查测试基础设施如何工作。
+
+- `NVIM_TEST_TRACE_LEVEL` (U) (N)：指定单元测试跟踪级别：
+  - `0` 禁用跟踪（最快，但如果测试崩溃
+    且没有生成核心转储，你得不到数据），
+  - `1` 在跟踪中只保留 C 函数调用和返回（比
+    记录所有内容快），
+  - `2` 记录所有函数调用、返回和执行的 Lua 源代码行。
+
+- `NVIM_TEST_TRACE_ON_ERROR` (U) (1)：使单元测试在错误时产生跟踪
+  以及常规错误消息。
+
+- `NVIM_TEST_MAXTRACE` (U) (N)：指定要保留的最大跟踪行数。
+  默认是 1024。
+
+- `OSV_PORT`：(F)：在 nvim 测试
+  实例内启动监听给定端口的 `osv`。
+
+
+ vim:tw=78:ts=8:sw=4:et:ft=help:norl:

@@ -88,3 +88,6 @@ require("pro")
 
 my.atom["repeat"].enable()
 my.atom.marco.enable()
+
+---@diagnostic disable-next-line: duplicate-set-field
+vim.deprecate = function() end

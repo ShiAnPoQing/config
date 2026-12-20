@@ -1,0 +1,754 @@
+*dev.txt*          Nvim
+
+
+                            NVIM 参考手册
+
+
+==============================================================================
+Nvim 的开发                                     *development* *dev*
+
+本参考描述设计约束和指南，用于开发 Nvim 应用程序或 Nvim 本身。关于 Nvim 的
+架构和内部概念的讨论，请参阅 |dev-arch|。
+
+Nvim 是自由和开源的。鼓励每个人贡献。
+    https://github.com/neovim/neovim/blob/master/CONTRIBUTING.md
+
+                                      输入 |gO| 查看目录。
+
+==============================================================================
+设计目标                                            *design-goals*
+
+最重要的事情先来（大致上）。有些项冲突；这是
+有意的。必须找到平衡。
+
+
+NVIM 是…… 改进的                                     *design-improved*
+
+Nvim 的 Neo 部分应该使它成为更好的 Vim，而不成为
+完全不同的编辑器。
+- 在品味问题上，偏好 Vim/Unix 传统。如果没有相关的
+  Vim/Unix 传统，考虑 "常见情况"。
+- 可以添加的功能没有限制。根据 (1) 用户要求什么，(2) 实现需要多少努力
+  以及 (3) 有人实际实现它来选择新功能。
+- 向后兼容是一个功能。特别是 RPC API 应该
+  永不破坏。
+
+
+NVIM 是…… 文档完善的                              *design-documented*
+
+- 没有文档的功能是无用的功能。新功能的补丁
+  必须包含文档。
+- 文档应该全面且易懂。使用示例。
+- 不要让文本不必要地长。更少的文档意味着
+  项更容易找到。
+
+
+NVIM 是…… 快速且小的                               *design-speed-size*
+
+保持 Nvim 小且快。这直接影响多功能性和可用性。
+- 计算机每年变得更快更大。Vim 也可以增长，但
+  不能比计算机增长得更快。保持 Vim 在较旧系统上可用。
+- 许多用户非常频繁地从 shell 启动 Vim。启动时间必须短。
+- 命令必须高效工作。它们消耗的时间必须尽可能小。
+  有用的命令可能需要更长时间。
+- 不要忘记有些人在慢速连接上使用 Vim。最小化
+  通信开销。
+- Vim 是其他组件中的一个组件。不要把它变成庞大的
+  应用程序，而是让它与其他程序良好协作
+  （"可组合性"）。
+
+
+NVIM 是…… 可维护的                                 *design-maintain*
+
+- 源代码不应变得混乱。它应该是可靠的代码。
+- 以有用的方式使用注释！引用函数名和参数名
+  不是有用的。确实要解释它们是做什么用的。
+- 移植到另一个平台应该变得容易，而不必更改
+  太多平台无关的代码。
+- 使用面向对象的精神：将数据和代码放在一起。最小化
+  知识传播到代码的其他部分。
+
+
+NVIM 是…… 不是                                          *design-not*
+
+Nvim 不是操作系统；相反它应该与其他
+工具组合或作为组件托管。Marvim 曾经说过："与 Emacs 不同，Nvim 不
+包括厨房水槽……但它适合做管道。"
+
+
+==============================================================================
+开发者指南                                          *dev-guidelines*
+
+------------------------------------------------------------------------------
+提供者                                                       *dev-provider*
+
+Nvim 的一个主要目标是允许扩展编辑器而不需要在核心中具有特殊
+知识。一些核心函数委托给实现为外部脚本的 "提供者"。
+
+示例：
+
+1. 在 Vim 源代码中，剪贴板逻辑占用了超过 1k 行
+   C 源代码（ui.c），以执行现在用
+   xclip 或 pbcopy/pbpaste 等 shell 命令完成的两个任务。
+2. Python 脚本支持：Vim 有三个文件专门用于嵌入
+   Python 解释器：if_python.c、if_python3.c 和 if_py_both.h。一起
+   这些文件总计约 9.5k 行 C 源代码。相比之下，Nvim Python
+   脚本由外部主机进程执行，用约 2k 行
+   Python 实现。
+
+提供者框架从 C 调用 Vimscript。它由 eval.c 中的两个
+函数组成：
+
+- eval_call_provider({name}, {method}, {arguments}, {discard})：调用
+  `provider#{name}#Call`，使用 {method} 和 {arguments}。如果 {discard} 为真，提供者返回的任何
+  值将被丢弃并返回空值。
+- eval_has_provider({name})：检查 `g:loaded_{name}_provider` 变量，
+  提供者脚本必须将其设置为 2 以指示它
+  "已启用且工作"。由 |has()| 调用以检查功能是否可用。
+
+例如，Python 提供者由
+"autoload/provider/python.vim" 脚本实现，只有找到有效的外部 Python 主机时才将 `g:loaded_python_provider`
+设置为 2。然后 `has("python")`
+反映 Python 支持是否工作。
+
+                                                        *provider-reload*
+有时 GUI 或其他应用程序可能想要强制提供者
+"重新加载"。要重新加载提供者，取消定义其 "loaded" 标志，然后使用
+|:runtime| 重新加载它： >vim
+
+    :unlet g:loaded_clipboard_provider
+    :runtime autoload/provider/clipboard.vim
+
+
+------------------------------------------------------------------------------
+文档                                                        *dev-doc*
+
+- "直接说出来"。在所有文档中避免含糊的、口语化的措辞
+  （文档字符串、用户手册、网站材料、新闻通讯……）。不要拐弯抹角。
+  个性和风味，少量使用，是受欢迎的——但一般来说，
+  优化读者的时间和精力：做到 "精确而简洁"。
+    - 优先使用主动语态："Foo 做 X"，而不是 "X 由 Foo 完成"。
+    - "你选择的词语是用户体验的重要组成部分。"
+      https://developer.apple.com/design/human-interface-guidelines/writing
+    - "……而不过于口语化或轻浮。"
+      https://developers.google.com/style/tone
+- 编写文档字符串（与内联注释相对）时使用现在时（"Gets"），
+  不是祈使式（"Get"）。这倾向于减少歧义并提高清晰度
+  通过描述 "什么" 而不是 "如何"。 >
+    ✅ OK：
+    /// 获取高亮定义。
+    ❌ NO：
+    /// 获取高亮定义。
+- 避免以 "The" 或 "A" 开始文档字符串，除非需要避免
+  歧义。这是一个视觉辅助并减少噪音。 >
+    ✅ OK：
+    /// @param dirname `pend` 之前的路径片段
+    ❌ NO：
+    /// @param dirname `pend` 之前的路径片段
+- Vim 差异：
+    - 不要给帮助标签加 "nvim-" 前缀。使用 |vim_diff.txt| 编目
+      与 Vim 的差异；不需要其他区分。
+    - 如果移除了 Vim 功能，删除其帮助部分并将其标签移到
+      |vim_diff.txt|。
+- 在 |deprecated.txt| 中提及已弃用的功能并删除其旧文档。
+- 使用一致的语言。
+    - 帮助标签中的 "terminal" 总是意味着 "嵌入式终端模拟器"，
+      不是 "用户主机终端"。
+    - 使用 "tui-" 作为与主机终端相关的帮助标签的前缀，并在散文中尽可能使用 "TUI"。
+- 关于 Lua 文档应该放在哪里的粗略指南：
+    - Nvim API 函数 `vim.api.nvim_*` 应该在 `api.txt` 中。
+    - 如果模块很大且与通用和较低级别的 Lua
+      功能无关，那么它是分离的强候选。示例：
+      `treesitter.txt`
+    - 否则，将它们添加到 `lua.txt`
+
+文档格式
+
+对于 Nvim 拥有的文档，使用以下严格的 "vimdoc" 子集以确保
+帮助文档在其他格式（如 HTML：
+https://neovim.io/doc/user ）中渲染良好。
+
+严格的 "vimdoc" 子集：
+
+- 使用以 "-" 或 "•" 为前缀的列表（像这样！），用于您
+  不想自动换行的相邻行。列表总是以 "flow" 布局
+  （软换行）渲染，而不是传统 :help 文档中常见的预格式化（硬换行）布局。
+  您也可以使用编号列表，例如 "1."
+- 用空行分隔内容块（段落）。
+- 不要在随机位置使用缩进——这会阻止页面使用
+  "flow" 布局。如果您需要预格式化部分，将其放在
+  以 ">" 开头的 |help-codeblock| 中。
+- 参数和字段记录为 `{foo}`。
+- 可选参数和字段记录为 `{foo}?`。
+
+C 文档字符串
+
+Nvim API 文档存在于源代码中，作为函数定义上的文档字符串（文档
+注释）。|api| :help 从 src/nvim/api/*.c 中定义的文档字符串
+生成。
+
+文档字符串格式：
+- 行以 `///` 开头
+- 特殊标记以 `@` 后跟标记名开头：
+  `@note`、`@param`、`@return`
+- 支持 Markdown。
+- 标签写为 `[tag]()`。
+- 引用写为 `[tag]`
+- 使用 "```" 表示代码示例。
+  代码示例可以注释为 `vim` 或 `lua`
+
+示例：|nvim_open_win()| 的帮助从 src/nvim/api/win_config.c 中定义的文档字符串生成，
+像这样： >
+
+    /// 打开一个新窗口。
+    /// ...
+    ///
+    /// 示例（Lua）：窗口相对浮动
+    ///
+    /// ```lua
+    /// vim.api.nvim_open_win(0, false, {
+    ///   relative='win',
+    ///   row=3,
+    ///   col=3,
+    ///   width=12,
+    ///   height=3,
+    /// })
+    /// ```
+    ///
+    /// @param buffer 要显示的缓冲区
+    /// @param enter  进入窗口
+    /// @param config 定义窗口配置的 Map。键：
+    ///   - relative：设置窗口布局，相对于：
+    ///      - "editor" 全局编辑器网格。
+    ///      - "win"    由 `win` 字段给出的窗口。
+    ///      - "cursor" 当前窗口中的光标位置。
+    /// ...
+    /// @param[out] err 错误详情，如果有
+    ///
+    /// @return 窗口句柄，或错误时为 0
+
+
+LUA 文档字符串                                                   *dev-lua-doc*
+Lua 文档存在于源代码中，作为函数定义上的文档字符串。|lua-vim| :help 从文档字符串
+生成。
+
+文档字符串格式：
+- 使用 LuaCATS 注解：https://luals.github.io/wiki/annotations/
+- 支持 Markdown。
+- 标签写为 `[tag]()`。
+- 引用写为 `[tag]`
+- 使用 "```" 表示代码示例。
+  代码示例可以注释为 `vim` 或 `lua`
+- 使用 `@since <api-level>` 记录函数变得
+  "稳定" 时的 |api-level|。如果 `<api-level>` 大于当前稳定版本（或
+  0），它被标记为 "实验性"。
+  - 关于 api-level 到 Nvim 版本的映射，请参阅 scripts/util.lua。
+- 使用 `@deprecated` 标记已弃用的函数。
+- 对于可调用模块表，在 `setmetatable(M, { ... })` 中记录 `__call`。
+- 使用 `@nodoc` 防止生成文档。
+- 使用 `@private` 表示私有函数。
+  - 使用下划线前缀命名函数（"_foo"，而不是 "foo"）意味着
+    `@nodoc` 和 `@private`。
+- 使用 `@internal` 表示跨 Nvim 模块共享的非公共函数，或
+  使用 `@class (internal)` 表示共享内部类型。两者都隐藏生成的文档。
+- 使用 `@inlinedoc` 将 `@class` 块内联到 `@param` 块中。
+  例如 >lua
+      --- 带字段的对象：
+      --- @class myOpts
+      --- @inlinedoc
+      ---
+      --- 某个字段的文档
+      --- @field somefield? integer
+
+      --- @param opts? myOpts
+      function foo(opts)
+      end
+<
+
+  将渲染为： >vimdoc
+
+      foo({opts})
+
+          参数：
+            - {opts}? (table) 带字段的对象：
+                      - {somefield}? (integer) 某个字段的
+                        文档
+<
+- 声明为 `@meta` 的文件仅用于类型和文档
+  （类似于 "*.d.ts" typescript 文件）。
+
+示例：|vim.paste()| 的帮助从 runtime/lua/vim/_core/editor.lua 中装饰
+vim.paste 的文档字符串生成，像这样： >
+
+    --- 粘贴处理程序，当符合规范的 UI
+    ---（如 |TUI|）将文本粘贴到编辑器时由 |nvim_paste()| 调用。
+    ---
+    --- 示例：粘贴时移除 ANSI 颜色代码：
+    ---
+    --- ```lua
+    --- vim.paste = (function()
+    ---   local overridden = vim.paste
+    ---   ...
+    --- end)()
+    --- ```
+    ---
+    --- @since 12
+    --- @see |paste|
+    ---
+    --- @param lines  ...
+    --- @param phase  ...
+    --- @returns 如果客户端应取消粘贴则为 false。
+
+
+EXX 错误代码                                              *dev-error-codes*
+
+要选择新的 "EXX" 错误代码（例如 |E5555|），只需用
+新的 EXX 数字打印消息： >
+    emsg(_("E996: Invalid thing"));
+<
+要查看现有错误代码： >vim
+    :exe 'help' | let g:errtags=sort(map(taglist('E\d\d\d\?\d\?'), 'v:val.name'), 'N') | new | put =g:errtags
+
+`linterrcodes` 构建目标检查所有 "EXX" 代码是否唯一并
+具有帮助标签。它在 CI 中运行，但您也可以在本地运行： >
+    make linterrcodes
+<
+
+------------------------------------------------------------------------------
+标准库                                                               *dev-lua*
+
+指南
+
+- Lua 名称通常应遵循 |dev-naming|。
+- 保持核心 Lua 模块 |lua-stdlib| 简单。避免精心设计的 OOP 或
+  伪 OOP 设计。插件作者只想要函数来调用，而不是一个大的、
+  花哨的继承层次结构。
+- 避免在 Nvim 标准库中要求或返回特殊对象。普通
+  表或值更容易序列化，更容易从字面量构造，
+  更容易检查和打印，并且本质上与所有 Lua 插件兼容。
+  （此指南不适用于不透明的非数据对象，如 `vim.cmd`。）
+- 标准库函数应遵循这些常见模式：
+  - 返回 |lua-result-or-message|（`any|nil,nil|string`）来传达
+    失败，或在适当时从 |dev-error-patterns| 中选择。
+  - 接受可迭代对象而不仅是表。
+    - 注意：在某些情况下可迭代对象没有意义，例如 spair() 按定义对
+      输入排序，所以它没有理由接受可迭代对象，
+      因为输入需要被 "具体化"；它不能操作 "流"。
+  - 如果可能，返回可迭代对象（生成器）而不是表。
+  - 如果函数打算用于 |for-in| 循环，模仿 pairs() 或 ipairs() 接口。
+
+错误                                                    *dev-error-patterns*
+
+要向消费者传达失败，从这些模式中选择（按偏好
+顺序）：
+1. `retval, errmsg`
+  - 当失败是正常的，或者当消费者实际上可以
+    以某种其他方式继续（回退）时。请参阅 |lua-result-or-message|。
+2. 可选结果，无错误消息
+  - 情况 1 的特殊情况。当只有单一 "不存在" 情况时
+    （例如缓存查找、字典查找）。
+3. `error("no luck")`
+  - 对于无效状态（"不应发生"），当失败是异常的，或在
+    低级别，消费者不太可能以有意义的方式处理它时。
+    优点是传播免费发生，并且更难
+    意外吞掉错误。（例如使用
+    `uv_handle/pipe:write()` 而不检查返回值是常见的。）
+4. `on_error` 回调
+  - 对于异步和遍历图的 "访问者"，可能在工作继续时收集许多错误。
+5. `nvim_echo`（对于异步/访问者考虑 `opts.silent`）
+  - 高级 / 应用程序级消息。最终用户直接调用这些。
+
+
+------------------------------------------------------------------------------
+API                                                                  *dev-api*
+
+在适用的情况下，本节适用于 Lua 标准库和 RPC API。
+
+指南
+
+- 添加 API 时，检查以下内容：
+  - 你从哪些先例中汲取？你的解决方案如何与它们比较？
+  - 你的新 API 是否允许未来扩展？如何？或者为什么不？
+  - 新 API 是否与现有 API 相似？我们需要弃用旧的 API 吗？
+  - 你是否在文档中交叉引用了相关概念？
+- 避免 "互斥" 参数（如有必要，通过约束或限制）。
+  例如 nvim_create_autocmd() 有互斥的
+  "callback" 和 "command" 参数；但 "command" 参数可以通过
+  简单地不支持 Vimscript 函数名，并将字符串
+  "callback" 参数视为 Ex 命令（可以调用 Vimscript 函数）来消除。
+  "buffer" 参数也可以通过将数字 "pattern" 视为
+  缓冲区号来消除。
+- 避免依赖光标位置、当前缓冲区等的函数。相反
+  函数应接受位置参数、缓冲区参数等。
+
+东西放在哪里
+
+- API（libnvim/RPC）：暴露低级内部，或基本的东西（如
+  `nvim_exec_lua()`）客户端或 C 消费者需要。
+- Lua 标准库 = 构建在 API 之上的高级功能。
+
+另请参阅 |dev-layout|。
+
+API 模式                                                *dev-api-patterns*
+
+- 当接受缓冲区 id 等时，0 意味着 "当前缓冲区"，nil 意味着 "所有
+  缓冲区"。窗口 id、标签页 id 等同样。
+  - 示例：|vim.lsp.codelens.clear()| |vim.diagnostic.enable()|
+- 任何接受回调的函数签名（示例：|table.foreach()|）
+  应尽可能将其作为最后一个参数（在 opts 之后）（或对于 |continuation| 总是如此——只调用一次的函数）。
+  - 通过将较少 "嘈杂" 的参数放在靠近开头来提高可读性。
+  - 与 luv 一致。
+  - 对未来的异步库有用，该库将形式为
+    `function(<args>, cb(<ret)>))` 的函数转换为 `function(<args>) -> <ret>`。
+  - 示例： >lua
+    -- ✅ OK：
+    filter(…, opts, fn)
+    -- ❌ NO：
+    filter(…, fn, opts)
+- 如果模块或主题想要支持配置：
+  - 优先使用新的 'option'（或相关选项系列，或 "xxoptions" 风格
+    如 'jumpoptions'）。选项 "免费" 获得这些好处：
+    - 补全：`:set a<tab>`、`:lua vim.o.a<tab>`
+    - |OptionSet| 事件
+    - 作用域：全局/缓冲区/窗口/标签页（可以开始为全局，然后后来 "毕业"）
+    - UI：`:verbose set`、`:options` 等
+  - 或者如果编辑器 |options| 系统绝对不适合：暴露
+    一个 `config(opts)` 接口（示例：|vim.diagnostic.config()|）。如果省略 `opts`
+    （或 `nil`），它返回当前配置。
+- "启用"（"切换"）接口和行为：
+  - `enable(…, nil)` 和 `enable(…, {buf=nil})` 是同义词，控制
+    功能的 "全局" 启用。
+    - `is_enabled(nil)` 和 `is_enabled({buf=nil})`，同样，查询
+      功能的全局状态。
+  - `enable(…, {buf: number})` 设置缓冲区本地 "启用" 标志。
+    - `is_enabled({buf: number})`，同样，查询功能的缓冲区本地状态。
+  - 关于这些 "最佳实践" 的参考实现，请参阅 |vim.lsp.inlay_hint.enable()| 和 |vim.lsp.inlay_hint.is_enabled()|。
+  - 注意：开放问题：https://github.com/neovim/neovim/issues/28603
+- 转换函数在适当时也应具有 "过滤" 功能：当函数返回 nil 值时它排除（过滤
+  掉）其输入，否则使用转换后的值。
+  - 示例：请参阅 |vim.diagnostic.Opts.Float| 的 format() 字段。
+- 不要添加 "foreach" 函数（例如 |LanguageTree:for_each_tree()|）。
+  相反返回一个 |iterable|，它更灵活且可组合： >
+    vim.iter(parser.tree_iter()):each(function()
+      ...
+    end)
+<
+
+------------------------------------------------------------------------------
+命名                                                            *dev-naming*
+
+命名极其重要：事物的名称是使用它、讨论它、搜索它、分享它……的主要接口。标准库、API 和 UI 中一致的
+命名帮助用户和开发者发现和
+直观地理解相关概念（"家族"），并减少认知
+负担。可发现性鼓励代码重用，同样避免冗余、
+重叠的机制，这减少代码表面积，从而最小化
+错误……
+
+一般来说，在选择名称时寻找先例，即查看现有的
+（非弃用的）函数。特别是，见下文……
+
+                                                        *dev-name-common*
+如果可能，使用现有的常见 {verb} 名称（动作）：
+    - add:          追加或插入到集合中
+    - attach:       监听某物以从中获取事件（TODO：重命名为 "on"？）
+    - call:         调用函数
+    - callback      |continuation|：返回异步函数结果的函数参数（不是字段）。对所有其他回调和事件处理程序使用 "on_…"
+                    命名约定。
+    - cancel:       取消或驳回事件或交互，通常
+                    用户发起且无错误。（比较 "abort"，它
+                    取消并发出错误/失败信号。）
+    - clear:        清除状态但不销毁容器
+    - close:        释放/销毁资源。
+    - create:       创建新的（非平凡的）东西（TODO：重命名为 "def"？）
+    - del:          删除东西（或一组东西）
+    - detach:       处置附加的监听器（TODO：重命名为 "un"？）
+    - enable:       启用/禁用功能。签名应为
+                    `enable(enable?:boolean, filter?:table)`。
+    - eval:         求值表达式
+    - exec:         执行代码，可能返回结果
+    - fmt:          格式化
+    - get:          获取东西。两个变体（重载）：
+                    1. `get<T>(id: int): T` 返回一个项。
+                    2. `get<T>(filter: dict): T[]` 返回列表。
+    - has:          检查项、功能等的存在。
+    - inspect:      呈现高级的、通常是交互式的视图
+    - is_enabled:   检查功能是否启用。
+    - on_…:         处理事件或异步结果，或注册这样的
+                    处理程序。|dev-name-events|
+    - open:         打开某物（缓冲区、窗口……）
+    - parse:        将某物解析为结构化形式
+    - request:      调用远程（网络、RPC）操作。
+    - send:         将数据或消息写入通道。
+    - set:          设置东西（或一组东西）
+    - start:        启动长期运行的进程。优先使用 "enable"，除非
+                    "start" 明显更合适。
+    - stop:         "start" 的反面。拆除长期运行的进程。
+    - try_{verb}:   尽力操作，失败返回 null 或错误对象
+
+不要使用这些已弃用的动词：
+    - contains:     优先使用 "has"。
+    - destroy:      优先使用 "close"。
+    - disable:      优先使用 `enable(enable: boolean)`。
+    - exit:         优先使用 "cancel"（或 "stop"，如果合适）。
+    - is_disabled:  优先使用 `!is_enabled()`。
+    - list:         与 "get" 冗余
+    - notify:       与 "print"、"echo" 冗余
+    - show:         与 "print"、"echo" 冗余
+    - toggle:       优先使用 `enable(not is_enabled())`。
+
+在 API 函数中为 {topic} 使用一致的名称：缓冲区到处都称为 "buf"，
+不是在某些地方称为 "buffer" 而在其他地方称为 "buf"。
+    - buf:          缓冲区
+    - chan:         |channel|
+    - cmd:          命令
+    - cmdline:      命令行 UI 或输入
+    - dir:          目录
+    - fn:           函数
+    - hl:           高亮
+    - pos:          位置
+    - proc:         系统进程
+    - tabpage:      标签页
+    - win:          窗口
+
+不要使用这些已弃用的名词：
+    - buffer        改用 "buf"
+    - command       改用 "cmd"
+    - window        改用 "win"
+
+                                                        *continuation*
+"continuation" 实现为一个回调函数，返回
+异步函数的结果，并且只调用一次。通常接受 `err` 作为
+第一个参数，以避免在主线程上出错。示例： >
+    foo(…, callback: fun(err, …))
+仅对 continuation 使用名称 `callback`。所有其他回调和事件
+处理程序应使用 `on_…` 约定命名。|dev-name-events|
+
+                                                        *dev-namespace-name*
+使用像 `nvim.foo.bar` 这样的命名空间名称： >
+    vim.api.nvim_create_namespace('nvim.lsp.codelens')
+<
+
+                                                        *dev-augroup-name*
+使用像 `nvim.foo.bar` 这样的自动命令组名称： >
+    vim.api.nvim_create_augroup('nvim.treesitter.dev')
+<
+                                                        *dev-name-events*
+使用 "on_" 前缀命名事件处理回调，也命名 "注册" 此类处理程序的接口（on_key）。双重性质是可以接受的，以避免
+这些相关概念的混乱的命名约定集合。
+
+编辑器 |events|（自动命令）历史上命名为： >
+    {Noun}{Event}
+
+RPC API 事件使用此格式： >
+    nvim_{noun}_{event}_event（示例：nvim_buf_changedtick_event）
+<
+
+RPC API 命名                                          *dev-api-name*
+
+使用此格式命名新的 RPC |API| 函数： >
+    nvim_{topic}_{verb}_{arbitrary-qualifiers}
+
+不要添加新的 nvim_buf/nvim_win/nvim_tabpage API，除非你确定该
+概念永远不会应用于多于一个 "作用域"。也就是说，{topic}
+应该是作用于作用域（buf/win/tabpage/global）的 TOPIC（"ns"、"extmark"、"option"……），
+它不应该是作用域。相反，作用域应该是一个参数（通常表现为互斥的 buf/win/… 标志，如
+|nvim_get_option_value()|，或较少见地作为 `scope: string` 字段，如
+|nvim_get_option_info2()|）。
+
+- 示例：`nvim_get_keymap('v')` 在全局上下文中操作（第一个
+  参数不是 Buffer）。"get" 动词指示它获取匹配给定过滤参数的任何东西。
+  "list" 动词是不必要的，因为
+  `nvim_get_keymap('')`（空过滤器）返回所有项。
+- 示例：`nvim_buf_del_mark` 作用于 `Buffer` 对象（第一个参数）
+  并使用 "del" {verb}。
+
+RPC API 没有 "模块"，所以其函数按命名
+约定分组。尽可能优先使用 `nvim_{topic}_{verb}_…` 约定。
+
+示例： >
+
+    nvim_ns_add(
+      ns_id: int,
+      filter: {
+        handle: integer（buf/win/tabpage id）
+        scope: "global" | "win" | "buf" | "tabpage"
+      }
+    ): { ok: boolean }
+
+    nvim_ns_get(
+      ns_id: int,
+      filter: {
+        handle: integer（buf/win/tabpage id）
+        scope: "global" | "win" | "buf" | "tabpage"
+      }
+    ): { ids: int[] }
+
+    nvim_ns_del(
+      ns_id: int,
+      filter: {
+        handle: integer（buf/win/tabpage id）
+        scope: "global" | "win" | "buf" | "tabpage"
+      }
+    ): { ok: boolean }
+
+
+反例：
+
+为同一个 `xx` 主题创建单独的 `nvim_xx`、`nvim_buf_xx`、`nvim_win_xx` 和
+`nvim_tabpage_xx` 函数，需要 4 倍的
+文档、测试、样板和接口，用户必须
+理解，维护者必须维护，等等。因此以下不
+推荐（比较这 12(!) 个函数与上面的 3 个函数）： >
+
+    nvim_add_ns(…)
+    nvim_buf_add_ns(…)
+    nvim_win_add_ns(…)
+    nvim_tabpage_add_ns(…)
+    nvim_del_ns(…)
+    nvim_buf_del_ns(…)
+    nvim_win_del_ns(…)
+    nvim_tabpage_del_ns(…)
+    nvim_get_ns(…)
+    nvim_buf_get_ns(…)
+    nvim_win_get_ns(…)
+    nvim_tabpage_get_ns(…)
+
+
+------------------------------------------------------------------------------
+接口模式                                    *dev-interface-patterns*
+
+EX 命令                                                        *dev-excmd*
+
+优先使用 "扁平" Ex 命令（`:foobar`）而不是 "子命令"（`:foo bar`），
+除非下面的好处超过成本。
+
+子命令的优点：
+- 当子命令在运行时被发现时有用（例如 `:checkhealth foo`）。
+  插件可以通过注入子命令来扩展调度器。
+- `:Foo<tab>` 只补全 `Foo` 子命令，而补全
+  扁平名称匹配共享前缀的每个命令（例如 `:FooBar` 和
+  `:FootballBar`）。
+- 补全可以动态变化：例如 `:lsp <tab>` 如果没有
+  客户端运行可以隐藏 `stop`。（但这可能是一个反功能，因为它使
+  行为不太可预测。）
+
+子命令的缺点：
+- 与模糊选择器不太和谐。选择器可以轻松列出 `:foobar`，
+  而枚举子命令需要特殊逻辑。在选择器中，
+  `:foo bar` 通常是两个 "步骤"。
+- 制表符补全时增加一步。
+- 每个子命令支持 `[!]`、范围、`[count]` 等很尴尬。
+- 实现成本：具有自定义补全的调度器。
+
+
+------------------------------------------------------------------------------
+API 客户端                                                    *dev-api-client*
+
+                                                        *api-client*
+API 客户端包装 Nvim |API| 为其各自平台提供惯用的 "SDK"（见 |jargon|）。
+你可以为你喜欢的平台或编程语言构建新的 API 客户端。
+
+API 客户端列表：
+    https://github.com/neovim/neovim/wiki/Related-projects#api-clients
+
+                                                        *node-client* *pynvim*
+这些客户端可以被视为 API 客户端的 "参考实现"：
+- https://github.com/neovim/node-client
+- https://github.com/neovim/pynvim
+
+标准功能
+
+- API 客户端存在是为了隐藏 msgpack-rpc 细节。包装器可以
+  通过从 Nvim 读取 |api-metadata| 自动生成。|api-mapping|
+- 客户端应在连接后调用 |nvim_set_client_info()|，以便用户和
+  插件可以通过处理 |ChanInfo| 事件检测客户端。这避免了
+  需要特殊变量或其他客户端提示。
+- 客户端应处理 |nvim_error_event| 通知，如果对 nvim 的异步请求被拒绝或导致错误，
+  将发送该通知。
+
+包命名
+
+API 客户端包不应命名为像 "neovim" 或
+"python-client" 这样含糊的东西。使用 "nvim" 作为前缀/后缀加上遵循生态系统约定的其他标识符。
+
+例如，Python 包倾向于名称中有 "py"，所以 "pynvim" 是
+好名字：它惯用且明确。如果包名为 "neovim"，
+会混淆用户，并使文档和讨论复杂化。
+
+API 客户端包名称示例：
+- ✅ OK：nvim-racket
+- ✅ OK：pynvim
+- ❌ NO：python-client
+- ❌ NO：neovim_
+
+API 客户端实现
+
+- 将传输层与库的其余部分分离。|rpc-connecting|
+- 使用实现至少 MessagePack 规范版本 5 的 MessagePack 库，
+  它支持 Nvim 使用的 BIN 和 EXT 类型。
+- 使用单线程事件循环库/模式。
+- 为所使用的语言使用纤程/协程库来实现
+  客户端。这些大大简化并发并允许库
+  在非阻塞事件循环之上暴露阻塞 API，而没有
+  抢占式多任务带来的复杂性。
+- 不要对 RPC 请求的响应顺序做任何假设。
+- 客户端应预期请求，必须立即处理，因为
+  等待客户端响应时 Nvim 被阻塞。
+- 客户端应预期通知，但这些可以 "尽快" 处理（而不是
+  立即），因为它们不会阻塞 Nvim。
+- 对于 C/C++ 项目，考虑使用 libmpack 而不是 msgpack.org 库。
+    https://github.com/libmpack/libmpack/
+  libmpack 很小（无依赖，可以内联到你的 C/C++ 项目）且
+  高效（无分配）。它还实现 msgpack-RPC，Nvim 需要的协议。
+    https://github.com/msgpack-rpc/msgpack-rpc
+
+
+------------------------------------------------------------------------------
+外部 UI                                                           *dev-ui*
+
+外部 UI 应该了解 |api-contract|。特别是，未来
+版本的 Nvim 可能会向现有事件添加新项。API 强烈
+向后兼容，但如果向现有事件添加新的（可选）字段，客户端不得破坏。
+
+标准功能
+
+外部 UI 预期实现这些常见功能：
+
+- 连接后调用 |nvim_set_client_info()|，以便用户和插件可以
+  通过处理 |ChanInfo| 事件检测 UI。这避免了需要
+  特殊变量和 UI 特定的配置文件（gvimrc、macvimrc……）。
+- 光标样式（形状、颜色）应符合随 mode_info_set UI 事件
+  传递的 'guicursor' 属性。
+- 将 ALT/META（macOS 上的 "Option"）键作为 |<M-| 组合发送。
+- 将 "super" 键（Windows 键、Apple 键）作为 |<D-| 组合发送。
+- 避免与 Nvim keymap-space 冲突的映射；GUI 有许多新的
+  组合（<C-,> <C-Enter> <C-S-x> <D-x>）和模式（"shift shift"），
+  它们不会与 Nvim 默认值、插件等潜在冲突。
+- 将 "option_set" |ui-global| 事件视为其他 GUI
+  行为的提示。各种 UI 相关选项（'guifont'、'ambiwidth'……）在
+  此事件中发布。另请参阅 "mouse_on"、"mouse_off"。
+- UI 通常不应设置 |$NVIM_APPNAME|（除非用户明确要求）。
+- 支持 |ui-event-hl_attr_define| 给出的文本装饰/属性。
+  "url" 属性应呈现为可点击的超链接。
+- 处理 "restart" UI 事件以便 |:restart| 工作。
+- 检测 capslock 并在 capslock 活动时显示指示器。
+
+
+多网格 UI                                                *dev-ui-multigrid*
+
+- 多网格 UI 应使用以下方法之一显示浮动窗口，
+  使用 `win_float_pos` |ui-multigrid| 事件。可以根据需要为每个窗口选择不同的方法。
+
+  1. 让 Nvim 确定窗口的位置和 z-order。这可以
+  通过使用 `win_float_pos` UI 事件中的 `compindex`、`screen_row` 和 `screen_col` 信息实现。
+  要允许 Nvim 自动确定网格，
+  UI 应以 0 作为 `grid` 参数调用 `nvim_input_mouse`。
+  2. 使用 `anchor`、`anchor_grid`、`anchor_row`、`anchor_col` 和 `zindex` 作为
+  定位窗口的参考。如果窗口在屏幕外，
+  UI 有责任重新定位和/或调整它们的大小。由于 Nvim
+  在这种情况下缺少关于实际窗口放置的信息，UI 必须
+  以实际网格 id 调用 `nvim_input_mouse`，考虑 `mouse_enabled`。
+  注意：由于缺少信息，某些 API 函数可能对这些窗口返回意外结果。
+- 对于外部窗口，网格 id 也应传递给 `nvim_input_mouse`。
+
+ vim:tw=78:ts=8:sw=4:et:ft=help:norl:
