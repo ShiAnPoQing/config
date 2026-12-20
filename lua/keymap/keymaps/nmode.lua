@@ -628,7 +628,7 @@ return {
     end,
     "n",
     expr = true,
-    exclude_ft = { "prompt", "qf", "neo-tree", "netrw", "oil" },
+    exclude_ft = { "prompt", "qf", "neo-tree", "netrw", "oil", "directory" },
   },
   -- ["<S-CR>"] = {
   --   "zMzv",

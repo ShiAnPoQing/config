@@ -16,6 +16,9 @@ local KEYMAP_DEL_OPTS = { buf = true, }
 
 --- @param buf integer
 local function set_filetype_keymap(buf)
+  if not vim.api.nvim_buf_is_valid(buf) then
+    return
+  end
   local filetype = vim.bo[buf].filetype
   for _, data in ipairs(M.exclude_filetypes) do
     if not vim.list_contains(data.filetypes, filetype) and not vim.list_contains(IGNORE_FILETYPES, filetype) then
@@ -38,19 +41,22 @@ local events = {
   },
   BufNew = {
     function(ev)
-      buf_new_pendings[ev.buf] = {
+      local buf = ev.buf
+      buf_new_pendings[buf] = {
         function()
-          set_filetype_keymap(ev.buf)
+          set_filetype_keymap(buf)
         end,
       }
 
       vim.schedule(function()
-        buf_new_pendings[ev.buf][#buf_new_pendings[ev.buf]]()
-        buf_new_pendings[ev.buf] = nil
+        if buf_new_pendings[buf] then
+          buf_new_pendings[buf][#buf_new_pendings[buf]]()
+          buf_new_pendings[buf] = nil
+        end
       end)
 
       vim.api.nvim_create_autocmd({ "BufNewFile", "BufReadPost" }, {
-        buf = ev.buf,
+        buf = buf,
         callback = function(ev)
           if buf_new_pendings[ev.buf] then
             table.insert(buf_new_pendings[ev.buf], function()

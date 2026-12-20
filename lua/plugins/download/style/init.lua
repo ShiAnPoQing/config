@@ -134,7 +134,7 @@ return {
       -- require("paradox.utils").set_surface_hsl(200, 10)
       -- require("paradox.utils").offset_hue_hsl(30, 20)
       local time = tonumber(os.date("%H"))
-      if time >= 17 or time < 7 then
+      if time >= 16 or time < 7 then
         vim.o.background = "dark"
       else
         vim.o.background = "light"

@@ -108,7 +108,8 @@ function M.last_non_blank()
   local has_multicursor = my.multicursor.active()
 
   if is_blank_line() and not has_multicursor then
-    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(vim.v.count1 .. "A<C-f>", true, false, true), "n", false)
+    vim.print("hoa")
+    vim.api.nvim_feedkeys(vim.keycode(vim.v.count1 .. "A!<C-f>"), "n", false)
   else
     -- 尽可能减少光标闪烁问题
     if vim.v.count1 == 1 and not has_multicursor then

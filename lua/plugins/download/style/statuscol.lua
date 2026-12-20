@@ -136,12 +136,6 @@ return {
             " ",
           },
           click = "v:lua.ScFa",
-          -- condition = {
-          --   true,
-          --   function(args)
-          --     return args.fold.width ~= 0
-          --   end,
-          -- },
         },
       },
     })

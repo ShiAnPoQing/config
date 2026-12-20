@@ -8,7 +8,7 @@ require("vim._core.ui2").enable({
     ---or table mapping |ui-messages| kinds, triggers and IDs to a target.
     ---Table keys are are matched as a Lua pattern to the message ID. 'default'
     ---mapping applies to any omitted kind: { default = 'cmd', progress = 'msg' }.
-    targets = "cmd",
+    targets = { default = "cmd", progress = "msg" },
     dialog = { -- Options related to dialog window.
       height = 0.5, -- Maximum height.
     },
@@ -844,7 +844,7 @@ local function update(item, done)
   end
   local progress_message = {
     kind = "progress",
-    title = item.title,
+    title = "▌" .. icon .. " " .. item.title,
     percent = item.percentage,
     source = item.client,
     status = item.status,
@@ -854,7 +854,7 @@ local function update(item, done)
     progress_message.id = item.id
   end
 
-  item.id = api.nvim_echo({ { (item.message or item.title or "") .. " " .. icon } }, false, progress_message)
+  item.id = api.nvim_echo({ { (item.message or item.title or ""), "Error" } }, false, progress_message)
 end
 
 api.nvim_create_autocmd("LspProgress", {

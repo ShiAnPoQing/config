@@ -28,17 +28,17 @@ return {
       local opts = {
         winopts = {
           title = "MultiCursor",
-          fullscreen = false,
-          row = 1,
-          col = 0.50,
-          width = 1,
-          height = 0.5,
-          -- backdrop = 100,
-          preview = {
-            border = "none",
-            layout = "vertical",
-            vertical = "down:50%",
-          },
+          -- fullscreen = false,
+          -- row = 1,
+          -- col = 0.50,
+          -- width = 1,
+          -- height = 0.5,
+          -- -- backdrop = 100,
+          -- preview = {
+          --   border = "none",
+          --   layout = "vertical",
+          --   vertical = "down:50%",
+          -- },
         },
         previewer = "builtin",
       }
@@ -675,38 +675,45 @@ return {
   },
   config = function()
     require("fzf-lua").setup({
+      keymap = {
+        builtin = {
+          ["<C-S-k>"] = "preview-page-up",
+          ["<C-S-j>"] = "preview-page-down",
+        },
+      },
       winopts = {
-        -- row = 1, -- window row position (0=top, 1=bottom)
+        row = 1, -- window row position (0=top, 1=bottom)
         -- width = 1,
-        -- height = 1,
+        height = 1,
         -- fullscreen = true,
         -- backdrop = 80,
         -- layout = "vertical",
         border = {
           "",
-          " ",
           "",
           "",
           "",
-          " ",
+          "",
+          "",
           "",
           "",
         },
         preview = {
           border = "none",
-          layout = "horizontal",
-          horizontal = "right:50%",
+          -- layout = "vertical",
+          vertical = "down:50%",
+          -- horizontal = "right:50%",
           scrollbar = false,
         },
       },
       fzf_opts = {
-        ["--separator"] = " ",
-        ["--layout"] = "reverse-list",
-        ["--border"] = "none",
-        ["--highlight-line"] = true,
+        -- ["--separator"] = " ",
+        -- ["--layout"] = "reverse-list",
+        ["--border"] = "rounded",
+        -- ["--highlight-line"] = true,
       },
       defaults = {
-        prompt = "  ",
+        prompt = "   ",
       },
       actions = {
         -- Below are the default actions, setting any value in these tables will override

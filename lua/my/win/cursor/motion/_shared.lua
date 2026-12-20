@@ -210,6 +210,7 @@ function M.create_pattern_motion(pattern, offset, kind)
     end
     opts = opts or {}
     local wrap = opts.wrap == nil and my.wo.cross_line or opts.wrap
+    wrap = true
     local win = vim.api.nvim_get_current_win()
     local buf = vim.api.nvim_win_get_buf(win)
     --- @type my.buf.search_position.Opts

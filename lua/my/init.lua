@@ -32,6 +32,7 @@
 --- @field go my.g
 --- @field bo my.b
 --- @field wo my.w
+--- @field to my.t
 --- @field buf my.buf
 --- @field win my.win
 --- @field ui my.ui
@@ -205,6 +206,7 @@ do
     ["go"] = option_accessor,
     ["bo"] = option_accessor,
     ["wo"] = option_accessor,
+    ["to"] = option_accessor,
     ["g"] = var_accessor,
     ["b"] = var_accessor,
     ["w"] = var_accessor,
@@ -262,9 +264,10 @@ do
   my.w = make_dict_accessor("w", nil)
   my.t = make_dict_accessor("t", nil)
 
-  my.go = make_dict_accessor("g", false)
-  my.bo = make_dict_accessor("b", nil)
-  my.wo = make_dict_accessor("w", nil)
+  my.go = make_dict_accessor("go", false)
+  my.bo = make_dict_accessor("bo", nil)
+  my.wo = make_dict_accessor("wo", nil)
+  my.to = make_dict_accessor("to", nil)
   my.v = make_dict_accessor("v", false)
 end
 
@@ -759,4 +762,9 @@ end
 
 do
   my.wo.cross_line = true
+  -- vim.api.nvim_create_autocmd("BufNew", {
+  --   callback = function()
+  --     my.option.init
+  --   end,
+  -- })
 end

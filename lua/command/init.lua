@@ -88,19 +88,23 @@ my.command.proxy.create("global", function(cmd_info)
   my.var.set("in_global_cmd", nil)
 end)
 
-local function cmd_to_reg(cmd)
+local function cmd_to_reg(cmd, cmdinfo)
   if vim.v.register ~= "+" then
     local output = vim.api.nvim_exec2(cmd, { output = true }).output
     vim.fn.setreg(vim.v.register, output)
+  else
+    vim.api.nvim_cmd(cmdinfo)
   end
 end
 
-my.command.proxy.create("buffers", function()
-  cmd_to_reg("buffers")
+my.command.proxy.create("buffers", function(cmdinfo)
+  cmd_to_reg("buffers", cmdinfo)
 end)
 
-my.command.proxy.create("pwd", function()
-  cmd_to_reg("pwd")
+my.command.proxy.create("pwd", function(cmdinfo)
+  vim.schedule(function()
+    cmd_to_reg("pwd", cmdinfo)
+  end)
 end)
 
 my.command.proxy.create("close", function(cmd_info)
