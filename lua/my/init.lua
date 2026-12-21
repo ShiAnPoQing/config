@@ -192,7 +192,6 @@ do
       return my.var.get(k)
     end,
   }
-
   local option_accessor = {
     setvar = function(scope, handle, k, v)
       return my.option.set(scope, handle, k, v)
@@ -203,6 +202,38 @@ do
   }
 
   local scopes = {
+    ["O"] = {
+      setvar = function(_, _, k, v)
+        return my.option._set(k, v)
+      end,
+      getvar = function(_, _, k)
+        return my.option._get(k)
+      end,
+    },
+    ["Go"] = {
+      setvar = function(_, _, k, v)
+        return my.option._set(k, v, { scope = "global" })
+      end,
+      getvar = function(_, _, k)
+        return my.option._get(k, { scope = "global" })
+      end,
+    },
+    ["Bo"] = {
+      setvar = function(_, buf, k, v)
+        return my.option._set(k, v, { buf = buf or 0 })
+      end,
+      getvar = function(_, buf, k)
+        return my.option._get(k, { buf = buf or 0 })
+      end,
+    },
+    ["Wo"] = {
+      setvar = function(_, win, k, v)
+        return my.option._set(k, v, { win = win or 0 })
+      end,
+      getvar = function(_, win, k)
+        return my.option._get(k, { win = win or 0 })
+      end,
+    },
     ["go"] = option_accessor,
     ["bo"] = option_accessor,
     ["wo"] = option_accessor,
@@ -269,6 +300,11 @@ do
   my.wo = make_dict_accessor("wo", nil)
   my.to = make_dict_accessor("to", nil)
   my.v = make_dict_accessor("v", false)
+
+  my.O = make_dict_accessor("O", false)
+  my.Go = make_dict_accessor("Go", false)
+  my.Bo = make_dict_accessor("Bo", nil)
+  my.Wo = make_dict_accessor("Wo", nil)
 end
 
 do
@@ -762,6 +798,7 @@ end
 
 do
   my.wo.cross_line = true
+  my.option._init_()
   -- vim.api.nvim_create_autocmd("BufNew", {
   --   callback = function()
   --     my.option.init
