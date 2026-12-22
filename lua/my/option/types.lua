@@ -5,8 +5,8 @@
 --- @field type string
 --- @field values? any[]
 --- @field default any
---- @field on_set? fun(a, b, c, d)
---- @field on_get? fun(a, b, c, d)
+--- @field on_set? fun(name: string, value: any, ctx: table)
+--- @field on_get? fun(name: string, value: any, ctx: table)
 --- @field desc? string
 --- @field immutable? boolean
 

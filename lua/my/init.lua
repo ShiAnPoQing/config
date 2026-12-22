@@ -192,52 +192,40 @@ do
       return my.var.get(k)
     end,
   }
-  local option_accessor = {
-    setvar = function(scope, handle, k, v)
-      return my.option.set(scope, handle, k, v)
-    end,
-    getvar = function(scope, handle, k)
-      return my.option.get(scope, handle, k)
-    end,
-  }
 
   local scopes = {
-    ["O"] = {
+    ["o"] = {
       setvar = function(_, _, k, v)
-        return my.option._set(k, v)
+        return my.option.set(k, v)
       end,
       getvar = function(_, _, k)
-        return my.option._get(k)
+        return my.option.get(k)
       end,
     },
-    ["Go"] = {
+    ["go"] = {
       setvar = function(_, _, k, v)
-        return my.option._set(k, v, { scope = "global" })
+        return my.option.set(k, v, { scope = "global" })
       end,
       getvar = function(_, _, k)
-        return my.option._get(k, { scope = "global" })
+        return my.option.get(k, { scope = "global" })
       end,
     },
-    ["Bo"] = {
+    ["bo"] = {
       setvar = function(_, buf, k, v)
-        return my.option._set(k, v, { buf = buf or 0 })
+        return my.option.set(k, v, { buf = buf or 0 })
       end,
       getvar = function(_, buf, k)
-        return my.option._get(k, { buf = buf or 0 })
+        return my.option.get(k, { buf = buf or 0 })
       end,
     },
-    ["Wo"] = {
-      setvar = function(_, win, k, v)
-        return my.option._set(k, v, { win = win or 0 })
+    ["to"] = {
+      setvar = function(_, tab, k, v)
+        return my.option.set(k, v, { tab = tab or 0 })
       end,
-      getvar = function(_, win, k)
-        return my.option._get(k, { win = win or 0 })
+      getvar = function(_, tab, k)
+        return my.option.get(k, { buf = tab or 0 })
       end,
     },
-    ["go"] = option_accessor,
-    ["bo"] = option_accessor,
-    ["wo"] = option_accessor,
-    ["to"] = option_accessor,
     ["g"] = var_accessor,
     ["b"] = var_accessor,
     ["w"] = var_accessor,
@@ -287,14 +275,14 @@ do
           end
         end
 
-        return my.option._get(k, {
+        return my.option.get(k, {
           scope = bufnr and "local" or nil,
           win = winid or 0,
         })
       end,
 
       __newindex = function(_, k, v)
-        my.option._set(k, v, {
+        my.option.set(k, v, {
           scope = bufnr and "local" or nil,
           win = winid or 0,
         })
@@ -328,17 +316,13 @@ do
   my.b = make_dict_accessor("b", nil)
   my.w = make_dict_accessor("w", nil)
   my.t = make_dict_accessor("t", nil)
-
-  my.go = make_dict_accessor("go", false)
-  my.bo = make_dict_accessor("bo", nil)
-  my.wo = make_dict_accessor("wo", nil)
-  my.to = make_dict_accessor("to", nil)
   my.v = make_dict_accessor("v", false)
 
-  my.O = make_dict_accessor("O", false)
-  my.Go = make_dict_accessor("Go", false)
-  my.Bo = make_dict_accessor("Bo", nil)
-  my.Wo = new_win_opt_accessor()
+  my.o = make_dict_accessor("o", false)
+  my.go = make_dict_accessor("go", false)
+  my.bo = make_dict_accessor("bo", nil)
+  my.to = make_dict_accessor("to", nil)
+  my.wo = new_win_opt_accessor()
 end
 
 do
@@ -831,7 +815,7 @@ do
 end
 
 do
-  my.wo.cross_line = true
+  -- my.wo.cross_line = true
   my.option._init_()
   -- vim.api.nvim_create_autocmd("BufNew", {
   --   callback = function()
