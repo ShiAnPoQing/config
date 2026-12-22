@@ -226,22 +226,93 @@ local function get_option_type(name)
   return c
 end
 
+--- @param name string
+--- @return string
 local function global_varname(name)
   return string.format("_opt_global_%s", name)
 end
 
+--- @param name string
+--- @return string
 local function local_varname(name)
   return string.format("_opt_local_%s", name)
 end
 
+--- @param key string
+--- @return boolean
+local function is_local_varname(key)
+  return vim.startswith("_opt_local_", key)
+end
+
+--- @param name string
+--- @param value any
+local function set_global_value(name, value)
+  my.g[global_varname(name)] = value
+end
+
+--- @param name string
+--- @return any
+local function get_global_value(name)
+  return my.g[global_varname(name)]
+end
+
+--- @param buf integer
+--- @param name string
+--- @param value any
+local function set_buf_local_value(buf, name, value)
+  my.b[buf][local_varname(name)] = value
+end
+
+--- @param buf integer
+--- @param name string
+--- @return any
+local function get_buf_local_value(buf, name)
+  return my.b[buf][local_varname(name)]
+end
+
+--- @param buf integer
+--- @param win integer
+--- @param name string
+--- @param value any
+local function set_buf_win_local_value(buf, win, name, value)
+  local str_win = tostring(win)
+  local wininfos = my.b[buf]._wininfos or {}
+  wininfos[str_win] = wininfos[str_win] or {}
+  wininfos[str_win][local_varname(name)] = value
+  my.b[buf]._wininfos = wininfos
+end
+
+--- @param buf integer
+--- @param win integer
+--- @param name string
+--- @return any
+local function get_buf_win_local_value(buf, win, name)
+  return my.b[buf]._wininfos[tostring(win)][local_varname(name)]
+end
+
+--- @param win integer
+--- @param name string
+--- @param value any
+local function set_win_global_value(win, name, value)
+  my.w[win][global_varname(name)] = value
+end
+
+--- @param win integer
+--- @param name string
+--- @return any
+local function get_win_global_value(win, name)
+  return my.w[win][global_varname(name)]
+end
+
+--- @type table<integer, {set: fun(name: string, value:any, opts: my.option.set.Opts), get: fun(name: string, opts: my.option.get.Opts): any}>
 local handles = {
   [GLOBAL] = {
     set = function(name, value)
-      my.g[global_varname(name)] = value
+      set_global_value(name, value)
       my.util.try(options[name].on_set, "global", value)
     end,
     get = function(name)
-      local value = my.g[global_varname(name)]
+      local value = get_global_value(name)
       my.util.try(options[name].on_get, "global", value)
       return value
     end,
@@ -254,29 +325,29 @@ local handles = {
         assert(not buf, 'buf.option: "buf" not allowed with global scope')
         --- {scope=nil}
         --- {scope="global"}
-        my.g[global_varname(name)] = value
+        set_global_value(name, value)
         my.util.try(options[name].on_set, "global", value)
       end
 
       if scope == nil or scope == "local" then
+        --- {scope="local", buf=buf}
         --- {scope=nil, buf=buf}
         --- {scope="local"}
-        --- {scope="local", buf=buf}
-        my.b[buf or 0][local_varname(name)] = value
+        set_buf_local_value(buf or 0, name, value)
         my.util.try(options[name].on_set, "local", value)
       end
     end,
     get = function(name, opts)
       if opts.scope == "global" then
         --- {scope="global"}
-        return my.g[global_varname(name)]
+        return get_global_value(name)
       end
+      --- {scope="local", buf=buf}
       --- {scope=nil}
       --- {scope=nil, buf=buf}
       --- {scope="local"}
-      --- {scope="local", buf=buf}
       local buf = resolve_option_handle(opts, "buf") or 0
-      return my.b[buf][local_varname(name)]
+      return get_buf_local_value(buf, name)
     end,
   },
   [GLOBAL_OR_LOCAL_TO_BUFFER] = {
@@ -285,32 +356,32 @@ local handles = {
       local scope = (opts.scope == nil and buf) and "local" or opts.scope
       if scope == nil then
         --- {scope=nil}
-        my.g[global_varname(name)] = value
-        my.b[0][local_varname(name)] = nil
+        set_global_value(name, value)
+        set_buf_local_value(0, name, nil)
       elseif scope == "global" then
         assert(not buf, 'my.option: "buf" not allowed with global scope')
         --- {scope="global"}
-        my.g[global_varname(name)] = value
+        set_global_value(name, value)
       elseif scope == "local" then
+        --- {scope="local", buf=buf}
         --- {scope=nil, buf=buf}
         --- {scope="local"}
-        --- {scope="local", buf=buf}
-        my.b[buf or 0][local_varname(name)] = value
+        set_buf_local_value(buf or 0, name, value)
       end
     end,
     get = function(name, opts)
       local scope = opts.scope
-      local global_value = my.g[global_varname(name)]
+      local global_value = get_global_value(name)
       if scope == "global" then
         --- {scope="global"}
         return global_value
       end
       local buf = resolve_option_handle(opts, "buf")
       scope = (scope == nil and buf) and "local" or scope
-      local local_value = my.b[buf or 0][local_varname(name)]
+      local local_value = get_buf_local_value(buf or 0, name)
       if scope == "local" then
-        --- {scope="local"}
         --- {scope="local", buf=buf}
+        --- {scope="local"}
         --- {scope=nil, buf=buf}
         return local_value
       elseif scope == nil then
@@ -325,22 +396,18 @@ local handles = {
       local win = resolve_option_handle(opts, "win") or 0
       win = win == 0 and vim.api.nvim_get_current_win() or win
       if scope == nil or scope == "global" then
+        --- {scope="global", win=win}
         --- {scope=nil}
         --- {scope=nil, win=win}
         --- {scope="global"}
-        --- {scope="global", win=win}
-        my.w[win][global_varname(name)] = value
+        set_win_global_value(win, name, value)
       end
       if scope == nil or scope == "local" then
+        --- {scope="local", win=win}
         --- {scope=nil}
         --- {scope=nil, win=win}
         --- {scope="local"}
-        --- {scope="local", win=win}
-        local buf = vim.api.nvim_win_get_buf(win)
-        local wininfos = my.b[buf]["_wininfos"] or {}
-        wininfos[tostring(win)] = wininfos[tostring(win)] or {}
-        wininfos[tostring(win)][local_varname(name)] = value
-        my.b[buf]["_wininfos"] = wininfos
+        set_buf_win_local_value(vim.api.nvim_win_get_buf(win), win, name, value)
       end
     end,
     get = function(name, opts)
@@ -350,14 +417,13 @@ local handles = {
       if scope == "global" then
         --- {scope="global"}
         --- {scope="global", win=win}
-        return my.w[win][global_varname(name)]
+        return get_win_global_value(win, name)
       end
+      --- {scope="local", win=win}
       --- {scope=nil}
       --- {scope=nil, win=win}
       --- {scope="local"}
-      --- {scope="local", win=win}
-      local buf = vim.api.nvim_win_get_buf(win)
-      return my.b[buf]["_wininfos"][tostring(win)][local_varname(name)]
+      return get_buf_win_local_value(vim.api.nvim_win_get_buf(win), win, name)
     end,
   },
   [GLOBAL_OR_LOCAL_TO_WINDOW] = {
@@ -366,7 +432,7 @@ local handles = {
       if scope == "global" then
         --- {scope="global"}
         --- {scope="global", win=win}
-        my.g[global_varname(name)] = value
+        set_global_value(name, value)
         return
       end
       local win = resolve_option_handle(opts, "win")
@@ -375,25 +441,18 @@ local handles = {
       win = win == 0 and vim.api.nvim_get_current_win() or win
       if scope == nil then
         --- {scope=nil}
-        local buf = vim.api.nvim_win_get_buf(win)
-        my.g[global_varname(name)] = value
-        local wininfos = my.b[buf]["_wininfos"]
-        wininfos[tostring(win)][local_varname(name)] = nil
-        my.b[buf]["_wininfos"] = wininfos
+        set_global_value(name, value)
+        set_buf_win_local_value(vim.api.nvim_win_get_buf(win), win, name, nil)
       elseif scope == "local" then
-        --- {scope="local"} = {scope="local", win=0}
         --- {scope="local", win=win}
+        --- {scope="local"} = {scope="local", win=0}
         --- {scope=nil, win=win} = {scope="local", win=win}
-        local buf = vim.api.nvim_win_get_buf(win)
-        local wininfos = my.b[buf]["_wininfos"] or {}
-        wininfos[tostring(win)] = wininfos[tostring(win)] or {}
-        wininfos[tostring(win)][local_varname(name)] = value
-        my.b[buf]["_wininfos"] = wininfos
+        set_buf_win_local_value(vim.api.nvim_win_get_buf(win), win, name, value)
       end
     end,
     get = function(name, opts)
       local scope = opts.scope
-      local global_value = my.g[global_varname(name)]
+      local global_value = get_global_value(name)
       if scope == "global" then
         --- {scope="global"}
         --- {scope="global", win=win}
@@ -403,8 +462,7 @@ local handles = {
       scope = (scope == nil and win) and "local" or scope
       win = win or 0
       win = win == 0 and vim.api.nvim_get_current_win() or win
-      local buf = vim.api.nvim_win_get_buf(win)
-      local local_value = my.b[buf]["_wininfos"][tostring(win)][local_varname(name)]
+      local local_value = get_buf_win_local_value(vim.api.nvim_win_get_buf(win), win, name)
       if scope == "local" then
         --- {scope="local", win=win}
         --- {scope="local"}
@@ -522,7 +580,7 @@ function M._init_()
             M._set(name, spec.default, { scope = "global", win = 0 })
             M._set(name, spec.default, { scope = "local", win = 0 })
             --- first buffer enter first window
-            my.b[0]["last_win"] = vim.api.nvim_get_current_win()
+            my.b[0].last_win = vim.api.nvim_get_current_win()
           elseif option_type == GLOBAL_OR_LOCAL_TO_WINDOW then
             M._set(name, spec.default, { scope = "global" })
           end
@@ -567,14 +625,14 @@ function M._init_()
 
   local function copy_last_win_buf_local_value(win, buf, wininfos)
     local wininfo = {}
-    local last_win = my.b[buf]["last_win"]
+    local last_win = my.b[buf].last_win
     for key, value in pairs(wininfos[tostring(last_win)]) do
-      if vim.startswith("_opt_local_", key) then
+      if is_local_varname(key) then
         wininfo[key] = value
       end
     end
     wininfos[tostring(win)] = wininfo
-    my.b[buf]["_wininfos"] = wininfos
+    my.b[buf]._wininfos = wininfos
   end
 
   vim.api.nvim_create_autocmd("BufWinEnter", {
@@ -584,7 +642,7 @@ function M._init_()
       for name, _ in pairs(options) do
         local option_type = get_option_type(name)
         if option_type == LOCAL_TO_WINDOW then
-          local wininfos = my.b[buf]["_wininfos"]
+          local wininfos = my.b[buf]._wininfos
 
           -- exist buf not first enter this window
           if wininfos and wininfos[tostring(win)] then
@@ -600,13 +658,13 @@ function M._init_()
             copy_last_win_buf_local_value(win, buf, wininfos)
           end
           -- update last window
-          my.b[buf]["last_win"] = win
+          my.b[buf].last_win = win
         elseif option_type == GLOBAL_OR_LOCAL_TO_WINDOW then
-          local wininfos = my.b[buf]["_wininfos"]
+          local wininfos = my.b[buf]._wininfos
           -- exist buf first enter win
           if wininfos and not wininfos[tostring(win)] then
             copy_last_win_buf_local_value(win, buf, wininfos)
-            my.b[buf]["last_win"] = win
+            my.b[buf].last_win = win
           end
         end
       end
