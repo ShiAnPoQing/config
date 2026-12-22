@@ -1506,41 +1506,41 @@ return {
   --- NOTE: breaking change
   ["<C-w><C-w>"] = { "<nop>", { "n", "x" } },
 
-  ["<C-w>="] = {
-    function()
-      require("builtin.maximize-window").equal_size()
-    end,
-    { "n", "x" },
-    desc = 'Same as "CTRL-W =", but allows restoring the layout before "CTRL-W ="',
-  },
-  ["<C-w>|"] = {
-    function()
-      require("builtin.maximize-window").max_width()
-    end,
-    { "n", "x" },
-    desc = 'Same as "CTRL-W |", but allows restoring the layout before "CTRL-W |"',
-  },
-  ["<C-w>_"] = {
-    function()
-      require("builtin.maximize-window").max_height()
-    end,
-    { "n", "x" },
-    desc = 'Same as "CTRL-W _", but allows restoring the layout before "CTRL-W _"',
-  },
-  ["<C-w>m"] = {
-    function()
-      require("builtin.maximize-window").max_size()
-    end,
-    { "n", "x" },
-    desc = 'Same as "CTRL-W | CTRL-W _", but allows restoring the layout before "CTRL-W | CTRL-W _"',
-  },
-  ["<C-w><C-m>"] = {
-    function()
-      require("builtin.maximize-window").max_size()
-    end,
-    { "n", "x" },
-    desc = 'Same as "CTRL-W | CTRL-W _", but allows restoring the layout before "CTRL-W | CTRL-W _"',
-  },
+  -- ["<C-w>="] = {
+  --   function()
+  --     require("builtin.maximize-window").equal_size()
+  --   end,
+  --   { "n", "x" },
+  --   desc = 'Same as "CTRL-W =", but allows restoring the layout before "CTRL-W ="',
+  -- },
+  -- ["<C-w>|"] = {
+  --   function()
+  --     require("builtin.maximize-window").max_width()
+  --   end,
+  --   { "n", "x" },
+  --   desc = 'Same as "CTRL-W |", but allows restoring the layout before "CTRL-W |"',
+  -- },
+  -- ["<C-w>_"] = {
+  --   function()
+  --     require("builtin.maximize-window").max_height()
+  --   end,
+  --   { "n", "x" },
+  --   desc = 'Same as "CTRL-W _", but allows restoring the layout before "CTRL-W _"',
+  -- },
+  -- ["<C-w>m"] = {
+  --   function()
+  --     require("builtin.maximize-window").max_size()
+  --   end,
+  --   { "n", "x" },
+  --   desc = 'Same as "CTRL-W | CTRL-W _", but allows restoring the layout before "CTRL-W | CTRL-W _"',
+  -- },
+  -- ["<C-w><C-m>"] = {
+  --   function()
+  --     require("builtin.maximize-window").max_size()
+  --   end,
+  --   { "n", "x" },
+  --   desc = 'Same as "CTRL-W | CTRL-W _", but allows restoring the layout before "CTRL-W | CTRL-W _"',
+  -- },
   -- ["<M-v>"] = {
   --   "<cmd>vsplit<cr>",
   --   "n",

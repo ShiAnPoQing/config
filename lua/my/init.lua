@@ -268,6 +268,40 @@ do
     return scopes[scope].getvar(scope, handle, k)
   end
 
+  --- @param winid? integer
+  --- @param bufnr? integer
+  --- @return vim.wo
+  local function new_win_opt_accessor(winid, bufnr)
+    if bufnr ~= nil and bufnr ~= 0 then
+      error("only bufnr=0 is supported")
+    end
+
+    return setmetatable({}, {
+      __index = function(_, k)
+        if bufnr == nil and type(k) == "number" then
+          --- @cast k integer
+          if winid == nil then
+            return new_win_opt_accessor(k)
+          else
+            return new_win_opt_accessor(winid, k)
+          end
+        end
+
+        return my.option._get(k, {
+          scope = bufnr and "local" or nil,
+          win = winid or 0,
+        })
+      end,
+
+      __newindex = function(_, k, v)
+        my.option._set(k, v, {
+          scope = bufnr and "local" or nil,
+          win = winid or 0,
+        })
+      end,
+    })
+  end
+
   --- @param scope string
   --- @param handle? false|integer
   --- @return vim.var_accessor
@@ -304,7 +338,7 @@ do
   my.O = make_dict_accessor("O", false)
   my.Go = make_dict_accessor("Go", false)
   my.Bo = make_dict_accessor("Bo", nil)
-  my.Wo = make_dict_accessor("Wo", nil)
+  my.Wo = new_win_opt_accessor()
 end
 
 do
@@ -798,7 +832,7 @@ end
 
 do
   my.wo.cross_line = true
-  -- my.option._init_()
+  my.option._init_()
   -- vim.api.nvim_create_autocmd("BufNew", {
   --   callback = function()
   --     my.option.init

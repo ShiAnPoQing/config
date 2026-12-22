@@ -15,6 +15,34 @@ local function get_filetype_completion()
   return completions
 end
 
+--- like :ls :buffers, but only [directory] buffers
+my.command.create("Dls", function()
+  local messages = {}
+  local output_lines = vim.split(vim.api.nvim_exec2("ls", { output = true }).output, "\n")
+
+  local function get_match_output(buf)
+    for _, line in ipairs(output_lines) do
+      local match = vim.split(line, " ", { trimempty = true })
+      if tonumber(match[1]) == buf then
+        return line
+      end
+    end
+  end
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    local ft = vim.api.nvim_get_option_value("filetype", { buf = buf })
+    if ft == "directory" then
+      local output = get_match_output(buf)
+      if output then
+        table.insert(messages, output)
+      end
+    end
+  end
+  if #messages == 0 then
+    return
+  end
+  vim.api.nvim_echo({ { table.concat(messages, "\n"), "Normal" } }, false)
+end, {})
+
 --- bd 命令的增强版本，支持按文件类型删除缓冲区
 my.command.create("Fbd", function(ev)
   local filetypes = ev.fargs
@@ -166,7 +194,6 @@ end, {
 --- :ls filter by filetype
 --- :Fls
 --- :Fls {filetype1} {filetype2} ...
-
 my.command.create("Fls", function(ev)
   local bang = ev.bang
   local cmd = "ls" .. (bang and "!" or "")

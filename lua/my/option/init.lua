@@ -62,7 +62,7 @@ local LOCAL_TO_TABPAGE = 6
 local GLOBAL_OR_LOCAL_TO_TABPAGE = 7
 
 --- @type table<string, my.option.Spec>
-local option_specs = {
+local options = {
   env = {
     type = "string",
     scope = { "global" },
@@ -76,10 +76,25 @@ local option_specs = {
     scope = { "win" },
     default = nil,
   },
-  bopt = {
+  bt = {
     type = "string",
     scope = { "buf" },
-    default = "test",
+    default = "bt",
+  },
+  gbt = {
+    type = "string",
+    scope = { "buf", "global" },
+    default = "gbt",
+  },
+  wt = {
+    type = "string",
+    scope = { "win" },
+    default = "wt",
+  },
+  gwt = {
+    type = "string",
+    scope = { "win", "global" },
+    default = "gwt",
   },
   cross_line = {
     type = "boolean",
@@ -91,7 +106,7 @@ local option_specs = {
 --- @param k any
 --- @return boolean
 local function check_option_name(k)
-  if not option_specs[k] then
+  if not options[k] then
     vim.notify(string.format('my.option: Unknown option: "%s"', k), vim.log.levels.ERROR)
     return false
   end
@@ -117,7 +132,7 @@ local vim_scopes = {
 --- @param scope any
 --- @return boolean
 local function check_option_scope(k, scope)
-  if not vim.list_contains(option_specs[k].scope or {}, scopes[scope]) then
+  if not vim.list_contains(options[k].scope or {}, scopes[scope]) then
     vim.notify(string.format('my.option: "%s" is not a %s option', k, scopes[scope]), vim.log.levels.ERROR)
     return false
   end
@@ -135,19 +150,19 @@ local function check_option_value(scope, k, v)
   if not check_option_scope(k, scope) then
     return false
   end
-  if type(v) ~= option_specs[k].type then
+  if type(v) ~= options[k].type then
     vim.notify(
       string.format('my.option: Invalid "%s": expected a valid type, got %s', k, type(v)),
       vim.log.levels.ERROR
     )
     return false
   end
-  if not option_specs[k].values then
+  if not options[k].values then
     return true
   end
-  if not vim.list_contains(option_specs[k].values, v) then
+  if not vim.list_contains(options[k].values, v) then
     vim.notify(
-      string.format('my.option: Invalid "%s": expected one of %s, got %s', k, vim.inspect(option_specs[k].values), v),
+      string.format('my.option: Invalid "%s": expected one of %s, got %s', k, vim.inspect(options[k].values), v),
       vim.log.levels.ERROR
     )
     return false
@@ -158,7 +173,7 @@ end
 
 --- @param name string
 local function validate_option_exist(name)
-  assert(option_specs[name], string.format('No such option "%s"', name))
+  assert(options[name], string.format('No such option "%s"', name))
 end
 
 local option_scopes = { ["global"] = true, ["local"] = true }
@@ -195,7 +210,7 @@ end
 --- @param name string
 --- @return integer
 local function get_option_type(name)
-  local spec = option_specs[name]
+  local spec = options[name]
   local c = 0
   for _, scope in ipairs(spec.scope) do
     if scope == "global" then
@@ -223,11 +238,11 @@ local handles = {
   [GLOBAL] = {
     set = function(name, value)
       my.g[global_varname(name)] = value
-      my.util.try(option_specs[name].on_set, "global", value)
+      my.util.try(options[name].on_set, "global", value)
     end,
     get = function(name)
       local value = my.g[global_varname(name)]
-      my.util.try(option_specs[name].on_get, "global", value)
+      my.util.try(options[name].on_get, "global", value)
       return value
     end,
   },
@@ -236,11 +251,11 @@ local handles = {
       local buf = resolve_option_handle(opts, "buf")
       local scope = (opts.scope == nil and buf) and "local" or opts.scope
       if scope == nil or scope == "global" then
-        assert(my, 'buf.option: "buf" not allowed with global scope')
+        assert(not buf, 'buf.option: "buf" not allowed with global scope')
         --- {scope=nil}
         --- {scope="global"}
         my.g[global_varname(name)] = value
-        my.util.try(option_specs[name].on_set, "global", value)
+        my.util.try(options[name].on_set, "global", value)
       end
 
       if scope == nil or scope == "local" then
@@ -248,7 +263,7 @@ local handles = {
         --- {scope="local"}
         --- {scope="local", buf=buf}
         my.b[buf or 0][local_varname(name)] = value
-        my.util.try(option_specs[name].on_set, "local", value)
+        my.util.try(options[name].on_set, "local", value)
       end
     end,
     get = function(name, opts)
@@ -273,7 +288,7 @@ local handles = {
         my.g[global_varname(name)] = value
         my.b[0][local_varname(name)] = nil
       elseif scope == "global" then
-        assert(buf, 'my.option: "buf" not allowed with global scope')
+        assert(not buf, 'my.option: "buf" not allowed with global scope')
         --- {scope="global"}
         my.g[global_varname(name)] = value
       elseif scope == "local" then
@@ -292,7 +307,7 @@ local handles = {
       end
       local buf = resolve_option_handle(opts, "buf")
       scope = (scope == nil and buf) and "local" or scope
-      local local_value = my.bo[buf or 0][local_varname(name)]
+      local local_value = my.b[buf or 0][local_varname(name)]
       if scope == "local" then
         --- {scope="local"}
         --- {scope="local", buf=buf}
@@ -323,9 +338,8 @@ local handles = {
         --- {scope="local", win=win}
         local buf = vim.api.nvim_win_get_buf(win)
         local wininfos = my.b[buf]["_wininfos"] or {}
-        wininfos[win] = wininfos[win] or {}
-        wininfos[win][local_varname(name)] = value
-        -- vim.print(wininfos)
+        wininfos[tostring(win)] = wininfos[tostring(win)] or {}
+        wininfos[tostring(win)][local_varname(name)] = value
         my.b[buf]["_wininfos"] = wininfos
       end
     end,
@@ -343,7 +357,7 @@ local handles = {
       --- {scope="local"}
       --- {scope="local", win=win}
       local buf = vim.api.nvim_win_get_buf(win)
-      return my.b[buf]["_wininfos"][win][local_varname(name)]
+      return my.b[buf]["_wininfos"][tostring(win)][local_varname(name)]
     end,
   },
   [GLOBAL_OR_LOCAL_TO_WINDOW] = {
@@ -364,7 +378,7 @@ local handles = {
         local buf = vim.api.nvim_win_get_buf(win)
         my.g[global_varname(name)] = value
         local wininfos = my.b[buf]["_wininfos"]
-        wininfos[win][local_varname(name)] = nil
+        wininfos[tostring(win)][local_varname(name)] = nil
         my.b[buf]["_wininfos"] = wininfos
       elseif scope == "local" then
         --- {scope="local"} = {scope="local", win=0}
@@ -372,8 +386,8 @@ local handles = {
         --- {scope=nil, win=win} = {scope="local", win=win}
         local buf = vim.api.nvim_win_get_buf(win)
         local wininfos = my.b[buf]["_wininfos"] or {}
-        wininfos[win] = wininfos[win] or {}
-        wininfos[win][local_varname(name)] = value
+        wininfos[tostring(win)] = wininfos[tostring(win)] or {}
+        wininfos[tostring(win)][local_varname(name)] = value
         my.b[buf]["_wininfos"] = wininfos
       end
     end,
@@ -390,7 +404,7 @@ local handles = {
       win = win or 0
       win = win == 0 and vim.api.nvim_get_current_win() or win
       local buf = vim.api.nvim_win_get_buf(win)
-      local local_value = my.b[buf]["_wininfos"][win][local_varname(name)]
+      local local_value = my.b[buf]["_wininfos"][tostring(win)][local_varname(name)]
       if scope == "local" then
         --- {scope="local", win=win}
         --- {scope="local"}
@@ -462,8 +476,8 @@ function M.set(scope, handle, k, v)
     vars[k] = v
     my[scope]._options = vars
   end
-  if option_specs[k].on_set then
-    option_specs[k].on_set(scope, handle, k, v)
+  if options[k].on_set then
+    options[k].on_set(scope, handle, k, v)
   end
   return true
 end
@@ -494,22 +508,24 @@ function M._init_()
   vim.api.nvim_create_autocmd("VimEnter", {
     once = true,
     callback = function()
-      for name, spec in pairs(option_specs) do
-        local option_type = get_option_type(name)
-        if option_type == GLOBAL then
-          M._set(name, spec.default)
-        elseif option_type == LOCAL_TO_BUFFER then
-          M._set(name, spec.default, { scope = "global" })
-          M._set(name, spec.default, { scope = "local", buf = 0 })
-        elseif option_type == GLOBAL_OR_LOCAL_TO_BUFFER then
-          M._set(name, spec.default, { scope = "global" })
-        elseif option_type == LOCAL_TO_WINDOW then
-          M._set(name, spec.default, { scope = "global", win = 0 })
-          M._set(name, spec.default, { scope = "local", win = 0 })
-          --- first buffer enter first window
-          my.b[0]["last_win"] = vim.api.nvim_get_current_win()
-        elseif option_type == GLOBAL_OR_LOCAL_TO_WINDOW then
-          M._set(name, spec.default, { scope = "global" })
+      for name, spec in pairs(options) do
+        if name ~= "env" then
+          local option_type = get_option_type(name)
+          if option_type == GLOBAL then
+            M._set(name, spec.default)
+          elseif option_type == LOCAL_TO_BUFFER then
+            M._set(name, spec.default, { scope = "global" })
+            M._set(name, spec.default, { scope = "local", buf = 0 })
+          elseif option_type == GLOBAL_OR_LOCAL_TO_BUFFER then
+            M._set(name, spec.default, { scope = "global" })
+          elseif option_type == LOCAL_TO_WINDOW then
+            M._set(name, spec.default, { scope = "global", win = 0 })
+            M._set(name, spec.default, { scope = "local", win = 0 })
+            --- first buffer enter first window
+            my.b[0]["last_win"] = vim.api.nvim_get_current_win()
+          elseif option_type == GLOBAL_OR_LOCAL_TO_WINDOW then
+            M._set(name, spec.default, { scope = "global" })
+          end
         end
       end
     end,
@@ -517,7 +533,7 @@ function M._init_()
 
   vim.api.nvim_create_autocmd("BufNew", {
     callback = function(ev)
-      for name, _ in pairs(option_specs) do
+      for name, _ in pairs(options) do
         local option_type = get_option_type(name)
         if option_type == LOCAL_TO_BUFFER then
           local global_value = M._get(name, { scope = "global" })
@@ -537,7 +553,7 @@ function M._init_()
         callback = function(_ev)
           -- target win
           local new_win = _ev.win
-          for name, _ in pairs(option_specs) do
+          for name, _ in pairs(options) do
             local option_type = get_option_type(name)
             if option_type == LOCAL_TO_WINDOW then
               local old_win_global_value = M._get(name, { scope = "global", win = source_win })
@@ -552,12 +568,12 @@ function M._init_()
   local function copy_last_win_buf_local_value(win, buf, wininfos)
     local wininfo = {}
     local last_win = my.b[buf]["last_win"]
-    for key, value in pairs(wininfos[last_win]) do
+    for key, value in pairs(wininfos[tostring(last_win)]) do
       if vim.startswith("_opt_local_", key) then
         wininfo[key] = value
       end
     end
-    wininfos[win] = wininfo
+    wininfos[tostring(win)] = wininfo
     my.b[buf]["_wininfos"] = wininfos
   end
 
@@ -565,13 +581,13 @@ function M._init_()
     callback = function(ev)
       local buf = ev.buf
       local win = ev.win
-      for name, _ in pairs(option_specs) do
+      for name, _ in pairs(options) do
         local option_type = get_option_type(name)
         if option_type == LOCAL_TO_WINDOW then
           local wininfos = my.b[buf]["_wininfos"]
 
           -- exist buf not first enter this window
-          if wininfos and wininfos[win] then
+          if wininfos and wininfos[tostring(win)] then
             return
           end
 
@@ -588,7 +604,7 @@ function M._init_()
         elseif option_type == GLOBAL_OR_LOCAL_TO_WINDOW then
           local wininfos = my.b[buf]["_wininfos"]
           -- exist buf first enter win
-          if wininfos and not wininfos[win] then
+          if wininfos and not wininfos[tostring(win)] then
             copy_last_win_buf_local_value(win, buf, wininfos)
             my.b[buf]["last_win"] = win
           end
