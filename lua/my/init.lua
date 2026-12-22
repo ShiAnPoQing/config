@@ -12,7 +12,7 @@
 --- @field env my.env
 --- @field command my.command
 --- @field keymap my.keymap
---- @field keymap2 my.keymap2
+--- @field keymaps my.keymaps
 --- @field window my.window
 --- @field multicursor my.multicursor
 --- @field insert my.insert
@@ -57,7 +57,7 @@ _G.my = _G.my
 my._submodules = {
   command = true,
   keymap = true,
-  keymap2 = true,
+  keymaps = true,
   window = true,
   multicursor = true,
   operator = true,
@@ -798,7 +798,7 @@ end
 
 do
   my.wo.cross_line = true
-  my.option._init_()
+  -- my.option._init_()
   -- vim.api.nvim_create_autocmd("BufNew", {
   --   callback = function()
   --     my.option.init

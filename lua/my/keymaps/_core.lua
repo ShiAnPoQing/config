@@ -6,7 +6,7 @@ local M = {
 }
 
 local autocmds = {}
-local EVENT_GROUP_NAME = "my.keymap2"
+local EVENT_GROUP_NAME = "my.keymaps"
 local IGNORE_FILETYPES = { "blink-cmp-menu", "fzf" }
 
 -- stylua: ignore
@@ -80,7 +80,7 @@ local events = {
 local function validate_set_lhs(where, lhs)
   if type(lhs) ~= "string" then
     vim.notify(
-      string.format("my.keymap2.set: lhs expected string, but got %s\nsource: %s\n", type(lhs), vim.inspect(where)),
+      string.format("my.keymaps.set: lhs expected string, but got %s\nsource: %s\n", type(lhs), vim.inspect(where)),
       vim.log.levels.ERROR
     )
   end
@@ -91,7 +91,7 @@ end
 local function validate_set_rhs(where, rhs)
   if type(rhs) ~= "string" and type(rhs) ~= "function" then
     vim.notify(
-      string.format("my.keymap2.set: rhs expected string, but got %s\nsource: %s\n", type(rhs), vim.inspect(where)),
+      string.format("my.keymaps.set: rhs expected string, but got %s\nsource: %s\n", type(rhs), vim.inspect(where)),
       vim.log.levels.ERROR
     )
   end
@@ -102,7 +102,7 @@ end
 local function validate_del_lhs(where, lhs)
   if type(lhs) ~= "string" then
     vim.notify(
-      string.format("my.keymap2.del: lhs expected string, but got %s\nsource: %s\n", type(lhs), vim.inspect(where)),
+      string.format("my.keymaps.del: lhs expected string, but got %s\nsource: %s\n", type(lhs), vim.inspect(where)),
       vim.log.levels.ERROR
     )
   end
@@ -113,7 +113,7 @@ end
 local function validate_set_spec(where, config)
   if type(config) ~= "table" then
     vim.notify(
-      string.format("my.keymap2.set: spec expected table, but got %s\nsource: %s\n", type(config), vim.inspect(where)),
+      string.format("my.keymaps.set: spec expected table, but got %s\nsource: %s\n", type(config), vim.inspect(where)),
       vim.log.levels.ERROR
     )
   end
@@ -125,7 +125,7 @@ local function validate_del_spec(where, config)
   if type(config) ~= "table" and type(config) ~= "string" then
     vim.notify(
       string.format(
-        "my.keymap2.del: spec expected string|table, but got %s\nsource: %s\n",
+        "my.keymaps.del: spec expected string|table, but got %s\nsource: %s\n",
         type(config),
         vim.inspect(where)
       ),
@@ -139,7 +139,7 @@ end
 local function validate_del_mode(where, mode)
   if type(mode) ~= "string" then
     vim.notify(
-      string.format("my.keymap2.del: mode expected string, but got %s\nsource: %s\n", type(mode), vim.inspect(where)),
+      string.format("my.keymaps.del: mode expected string, but got %s\nsource: %s\n", type(mode), vim.inspect(where)),
       vim.log.levels.ERROR
     )
   end
@@ -148,7 +148,7 @@ end
 --- @param lhs string
 --- @param rhs string|fun()
 --- @param mode string
---- @param extra my.keymap2.set.Opts
+--- @param extra my.keymaps.set.Opts
 local function collect_keymap(lhs, rhs, mode, extra)
   if not M.keymaps[lhs] then
     M.keymaps[lhs] = {
@@ -173,7 +173,7 @@ local function normalize_ft(where, field, ft)
     if type(f) ~= "string" then
       vim.api.nvim_echo({
         {
-          "my.keymap2.set: keymaps[lhs]." .. field .. " expected string, but got " .. type(f) .. "\n",
+          "my.keymaps.set: keymaps[lhs]." .. field .. " expected string, but got " .. type(f) .. "\n",
           "ErrorMsg",
         },
         {
@@ -186,7 +186,7 @@ local function normalize_ft(where, field, ft)
 end
 
 --- @param where table
---- @param extra my.keymap2.set.Opts
+--- @param extra my.keymaps.set.Opts
 --- @param callback fun(buf: integer, any)
 local function collect_filetype_keymap(where, extra, callback)
   local _fts = normalize_ft(where, "ft", extra.ft)
@@ -200,7 +200,7 @@ local function collect_filetype_keymap(where, extra, callback)
       vim.schedule(function()
         vim.api.nvim_echo({
           {
-            "my.keymap2.set: keymaps[lhs].ft and keymaps[lhs].exclude_ft specified the same ft: "
+            "my.keymaps.set: keymaps[lhs].ft and keymaps[lhs].exclude_ft specified the same ft: "
               .. ft
               .. ", this ft will be ignored!"
               .. "\n",
@@ -248,7 +248,7 @@ local function collect_event_keymap(where, event, callback)
     else
       vim.api.nvim_echo({
         {
-          "my.keymap2.set: keymaps[lhs].event expected string, but got " .. type(e) .. "\n",
+          "my.keymaps.set: keymaps[lhs].event expected string, but got " .. type(e) .. "\n",
           "ErrorMsg",
         },
         {
@@ -275,7 +275,7 @@ local function filter_opts(opts, parent_opts)
 end
 
 --- @param map table
---- @param opts my.keymap2.set.Opts
+--- @param opts my.keymaps.set.Opts
 --- @return vim.keymap.set.Opts| vim.keymap.del.Opts
 local function filter_keymap_options(map, opts)
   local keymap_opts = {}
@@ -304,7 +304,7 @@ local function _set(mode, lhs, rhs, opts, extra)
   local setfunc = trans and my.keymap.set or vim.keymap.set
   local ok, err = pcall(setfunc, mode, lhs, rhs, opts)
   if not ok then
-    vim.api.nvim_echo({ { "my.keymap2.set: vim.keymap.set: " .. vim.inspect(err), "ErrorMsg" } }, true)
+    vim.api.nvim_echo({ { "my.keymaps.set: vim.keymap.set: " .. vim.inspect(err), "ErrorMsg" } }, true)
   end
 end
 
@@ -313,7 +313,7 @@ end
 --- @param rhs string|fun()
 --- @param mode string
 --- @param opts vim.keymap.set.Opts
---- @param extra my.keymap2.set.Opts
+--- @param extra my.keymaps.set.Opts
 --- @param set? fun()
 local function set_keymap(where, lhs, rhs, mode, opts, extra, set)
   set = set or _set
@@ -332,9 +332,9 @@ end
 
 --- @param where table
 --- @param lhs string
---- @param rhs my.keymap2.set.Rhs
---- @param mode my.keymap2.set.Mode
---- @param opts my.keymap2.set.Opts
+--- @param rhs my.keymaps.set.Rhs
+--- @param mode my.keymaps.set.Mode
+--- @param opts my.keymaps.set.Opts
 --- @param set? fun()
 local function set_mode_keymap(where, lhs, rhs, mode, opts, set)
   if type(mode) == "string" then
@@ -348,13 +348,13 @@ local function set_mode_keymap(where, lhs, rhs, mode, opts, set)
       set
     )
   elseif type(mode) == "table" then
-    local modes = mode --[[@as my.keymap2.set.Modes]]
+    local modes = mode --[[@as my.keymaps.set.Modes]]
     for _, md in ipairs(modes) do
       set_mode_keymap(where, lhs, rhs, md, filter_opts(modes, opts), set)
     end
   else
     vim.notify(
-      string.format("my.keymap2.set: mode expected string, but got %s\nsource: %s\n", type(mode), vim.inspect(where)),
+      string.format("my.keymaps.set: mode expected string, but got %s\nsource: %s\n", type(mode), vim.inspect(where)),
       vim.log.levels.ERROR
     )
   end
@@ -362,8 +362,8 @@ end
 
 --- @param where table
 --- @param lhs string
---- @param config my.keymap2.set.Spec
---- @param parent_opts my.keymap2.set.Opts
+--- @param config my.keymaps.set.Spec
+--- @param parent_opts my.keymaps.set.Opts
 --- @param set? fun()
 local function parse_one_rhs(where, lhs, config, parent_opts, set)
   local rhs = config[1]
@@ -373,8 +373,8 @@ end
 
 --- @param where table
 --- @param lhs string
---- @param config my.keymap2.set.Specs
---- @param parent_opts my.keymap2.set.Opts
+--- @param config my.keymaps.set.Specs
+--- @param parent_opts my.keymaps.set.Opts
 --- @param set? fun()
 local function parse_more_rhs(where, lhs, config, parent_opts, set)
   for _, cfg in ipairs(config) do
@@ -384,14 +384,14 @@ end
 
 --- @param where table
 --- @param lhs string
---- @param config my.keymap2.set._Spec
+--- @param config my.keymaps.set._Spec
 --- @param set? fun()
 local function parse_set_spec(where, lhs, config, set)
-  local opts = filter_opts(config) --[[@as my.keymap2.set.Opts]]
+  local opts = filter_opts(config) --[[@as my.keymaps.set.Opts]]
   if is_rhs(config[1]) then
-    parse_one_rhs(where, lhs, config --[[@as my.keymap2.set.Spec]], opts, set)
+    parse_one_rhs(where, lhs, config --[[@as my.keymaps.set.Spec]], opts, set)
   elseif type(config[1]) == "table" then
-    parse_more_rhs(where, lhs, config --[[@as my.keymap2.set.Specs]], opts, set)
+    parse_more_rhs(where, lhs, config --[[@as my.keymaps.set.Specs]], opts, set)
   else
     validate_set_rhs(where, config[1])
   end
@@ -437,13 +437,13 @@ end
 
 --- @param where table
 --- @param lhs string
---- @param config my.keymap2.del._Spec
+--- @param config my.keymaps.del._Spec
 local function parse_del_spec(where, lhs, config)
   if type(config) ~= "table" then
     config = { config }
   end
 
-  local opts = filter_opts(config --[[@as my.keymap2.del.Specs]])
+  local opts = filter_opts(config --[[@as my.keymaps.del.Specs]])
   for _, mode in ipairs(config) do
     if type(mode) ~= "table" then
       validate_del_mode(where, mode)
@@ -454,7 +454,7 @@ local function parse_del_spec(where, lhs, config)
   end
 end
 
---- @param keymaps table<string, my.keymap2.set._Spec>
+--- @param keymaps table<string, my.keymaps.set._Spec>
 --- @param set? fun()
 function M.set(keymaps, set)
   for lhs, config in pairs(keymaps) do
@@ -466,7 +466,7 @@ function M.set(keymaps, set)
   create_autocmd()
 end
 
---- @param keymaps table<string, my.keymap2.del._Spec>
+--- @param keymaps table<string, my.keymaps.del._Spec>
 function M.del(keymaps)
   for lhs, config in pairs(keymaps) do
     local where = { [lhs] = config }

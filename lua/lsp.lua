@@ -84,7 +84,7 @@ local callbacks = {
     vim.lsp.linked_editing_range.enable(true, { client_id = client.id })
   end,
   [Methods.textDocument_definition] = function(args)
-    my.keymap2.set({
+    my.keymaps.set({
       ["gd"] = {
         function()
           vim.opt.switchbuf = "uselast"

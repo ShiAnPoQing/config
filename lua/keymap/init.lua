@@ -24,7 +24,7 @@ vim.api.nvim_create_autocmd("ModeChanged", {
     if not pending then
       return
     end
-    my.keymap2.set(require(pending))
+    my.keymaps.set(require(pending))
     mode_pending_load_modules[mode] = nil
   end,
 })
@@ -32,7 +32,7 @@ vim.api.nvim_create_autocmd("ModeChanged", {
 vim.api.nvim_create_autocmd("TermEnter", {
   once = true,
   callback = function()
-    my.keymap2.set(require("keymap.keymaps.tmode"))
+    my.keymaps.set(require("keymap.keymaps.tmode"))
   end,
 })
 
@@ -42,7 +42,7 @@ my.autocmd.create("MyModeEnter:io", {
     if not pending then
       return
     end
-    my.keymap2.set(require(pending))
+    my.keymaps.set(require(pending))
     mode_pending_load_modules["io"] = nil
   end,
 })
@@ -64,8 +64,8 @@ local paths = {
 for _, path in ipairs(paths) do
   local ok, keymaps = pcall(require, "keymap.keymaps." .. path)
   if ok then
-    my.keymap2.set(keymaps)
+    my.keymaps.set(keymaps)
   end
 end
 
-my.keymap2.del({ ["in"] = { "x", "o" } })
+my.keymaps.del({ ["in"] = { "x", "o" } })

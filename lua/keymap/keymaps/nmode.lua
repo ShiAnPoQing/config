@@ -1,4 +1,4 @@
---- @type table<string, my.keymap2.set._Spec>
+--- @type table<string, my.keymaps.set._Spec>
 return {
   ["<leader>k"] = {
     "K",
