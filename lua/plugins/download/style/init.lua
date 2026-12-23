@@ -131,7 +131,7 @@ return {
       require("paradox.utils").set_surface_hsl(230, 10)
       -- require("paradox.utils").set_surface_hsl(50, 10)
       -- require("paradox.utils").set_hue_hsl(50, 70)
-      -- require("paradox.utils").set_surface_hsl(200, 10)
+      -- require("paradox.utils").set_surface_hsl(170, 10)
       -- require("paradox.utils").offset_hue_hsl(30, 20)
       local time = tonumber(os.date("%H"))
       if time >= 16 or time < 7 then

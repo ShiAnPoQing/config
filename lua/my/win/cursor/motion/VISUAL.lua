@@ -86,7 +86,7 @@ function M.word_start(count, opts)
       return { pos[1], col - 1 }
     end
     return pos
-  end, true)
+  end, { mcursor = true })
 end
 
 --- @param count integer
@@ -122,7 +122,7 @@ function M.word_end(count, opts)
       return { pos[1], col + 1 }
     end
     return pos
-  end, true)
+  end, { mcursor = true })
 end
 
 return M

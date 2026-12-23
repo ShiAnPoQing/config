@@ -97,46 +97,62 @@ do
     return { lnum, col }
   end
 
+  --- @class my.win.cursor.LineMotion.Opts
+  --- @field insert? boolean
+  --- @field follow? boolean
+
   --- @param count integer
-  function M.non_blank_line_start(count)
+  --- @param opts? my.win.cursor.LineMotion.Opts
+  function M.non_blank_line_start(count, opts)
     vim.validate("count", count, "number")
+    vim.validate("opts", opts, "table", true)
     count = math.floor(count)
+    opts = opts or {}
     local win = api.nvim_get_current_win()
     local buf = api.nvim_win_get_buf(win)
     local buf_line_count = api.nvim_buf_line_count(buf)
     my.win.cursor.update(win, function(cursor)
       return compute_non_blank_line_start_pos(buf, clamp_line(cursor[1] + count, buf_line_count), cursor)
-    end, true)
+    end, { mcursor = true, follow = opts.follow })
   end
 
   --- @param count integer
-  function M.non_blank_line_end(count)
+  --- @param opts? my.win.cursor.LineMotion.Opts
+  function M.non_blank_line_end(count, opts)
     vim.validate("count", count, "number")
+    vim.validate("opts", opts, "table", true)
     count = math.floor(count)
+    opts = opts or {}
     local win = api.nvim_get_current_win()
     local buf = api.nvim_win_get_buf(win)
     local buf_line_count = api.nvim_buf_line_count(buf)
     my.win.cursor.update(win, function(cursor)
       return compute_non_blank_line_end_pos(buf, clamp_line(cursor[1] + count, buf_line_count), cursor)
-    end, true)
+    end, { mcursor = true, follow = opts.follow })
   end
 
   --- @param count integer
-  function M.line_start(count)
+  --- @param opts? my.win.cursor.LineMotion.Opts
+  function M.line_start(count, opts)
     vim.validate("count", count, "number")
+    vim.validate("opts", opts, "table", true)
     count = math.floor(count)
+    opts = opts or {}
     local win = api.nvim_get_current_win()
     local buf = api.nvim_win_get_buf(win)
     local buf_line_count = api.nvim_buf_line_count(buf)
     my.win.cursor.update(win, function(cursor)
       return { clamp_line(cursor[1] + count, buf_line_count), 0 }
-    end, true)
+    end, { mcursor = true, follow = opts.follow })
   end
 
   --- @param count integer
-  function M.line_end(count)
+  --- @param opts? my.win.cursor.LineMotion.Opts
+  function M.line_end(count, opts)
     vim.validate("count", count, "number")
+    vim.validate("opts", opts, "table", true)
     count = math.floor(count)
+    opts = opts or {}
     local win = api.nvim_get_current_win()
     local buf = api.nvim_win_get_buf(win)
     local buf_line_count = api.nvim_buf_line_count(buf)
@@ -144,7 +160,7 @@ do
       local lnum = clamp_line(cursor[1] + count, buf_line_count)
       local line = api.nvim_buf_get_lines(buf, lnum - 1, lnum, false)[1]
       return { lnum, math.max(#line - 1, 0) }
-    end, true)
+    end, { mcursor = true, follow = opts.follow })
   end
 end
 

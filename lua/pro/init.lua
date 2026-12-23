@@ -34,32 +34,15 @@ my.keymap.set("o", "<space><space>h", "<cmd>lua my.motion.OPERATOR.first()<cr>")
 my.keymap.set("x", "<space><space>l", "<cmd>lua my.motion.VISUAL.last()<cr>")
 my.keymap.set("o", "<space><space>l", "<cmd>lua my.motion.OPERATOR.last()<cr>")
 
-my.keymap.set("n", "w", "i")
-my.keymap.set("n", "e", "a")
-my.keymap.set("n", "W", "<cmd>lua my.insert.NORMAL.first()<CR>")
-my.keymap.set("n", "E", "<cmd>lua my.insert.NORMAL.last()<CR>")
-
-my.keymap.set("n", "<space>w", "<cmd>lua my.insert.NORMAL.first_non_blank()<cr>")
 my.keymap.set("x", "<space>w", "<cmd>lua my.insert.VISUAL.first_non_blank()<cr>")
 
-my.keymap.set("n", "<space>e", "<cmd>lua my.insert.NORMAL.last_non_blank()<cr>")
 my.keymap.set("x", "<space>e", "<cmd>lua my.insert.VISUAL.last_non_blank()<cr>")
 
-my.keymap.set("n", "<space><space>w", "<cmd>lua my.insert.NORMAL.first()<CR>")
 my.keymap.set("x", "<space><space>w", "<cmd>lua my.insert.VISUAL.first()<CR>")
 
-my.keymap.set("n", "<space><space>e", "<cmd>lua my.insert.NORMAL.last()<CR>")
 my.keymap.set("x", "<space><space>e", "<cmd>lua my.insert.VISUAL.last()<CR>")
 
 my.keymap.set("n", "<S-space>H", "<cmd>lua my.insert.NORMAL.first_non_blank()<cr>")
 my.keymap.set("n", "<S-space>L", "<cmd>lua my.insert.NORMAL.last_non_blank()<cr>")
 my.keymap.set("n", "<S-space><S-space>H", "<cmd>lua my.insert.NORMAL.first()<cr>")
 my.keymap.set("n", "<S-space><S-space>L", "<cmd>lua my.insert.NORMAL.last()<cr>")
-
-my.keymap.set("n", "<bs>", "s")
-my.keymap.set("x", "<bs>", "c")
-my.keymap.set("o", "<bs>", "<esc>")
-my.keymap.set("s", "<bs>", " <bs>")
-
-my.keymap.set("n", "<M-space><M-h>", "<cmd>lua my.insert.NORMAL.first_non_blank()<cr>")
-my.keymap.set("n", "<M-space><M-l>", "<cmd>lua my.insert.NORMAL.last_non_blank()<cr>")

@@ -179,20 +179,31 @@ function M.search_cWORD(win, opts)
   })[1]
 end
 
+--- @class my.win.cursor.update.Opts
+--- @field mcursor? boolean
+--- @field follow? boolean nil: follow vim.bo[buf].follow, false: force no follow, true: force no follow
+
 --- @param win integer
 --- @param get_cursor fun(cursor: [integer, integer], id: integer): [integer, integer]
---- @param within_mcursor? boolean default nil
-function M.update(win, get_cursor, within_mcursor)
+--- @param opts? my.win.cursor.update.Opts
+function M.update(win, get_cursor, opts)
   vim.validate("win", win, "number")
   vim.validate("get_cursor", get_cursor, "function")
-  vim.validate("within_mcursor", within_mcursor, "boolean", true)
+  vim.validate("opts", opts, "table", true)
+  opts = opts or {}
   local buf = vim.api.nvim_win_get_buf(win)
   vim.api.nvim_win_set_cursor(win, get_cursor(vim.api.nvim_win_get_cursor(win), -1))
   local mode = vim.api.nvim_get_mode().mode
-  if within_mcursor and my.buf.mcursor.exist(buf) and (vim.bo.follow or mode == "i") then
-    my.buf.mcursor.update(buf, function(mcursor, id)
-      return get_cursor(mcursor, id)
+  local mcursor = opts.mcursor
+  local follow = opts.follow
+  local old_follow = vim.bo[buf].follow
+  if mcursor and my.buf.mcursor.exist(buf) and (follow ~= nil and follow or old_follow or mode == "i") then
+    my.buf.mcursor.update(buf, function(cursor, id)
+      return get_cursor(cursor, id)
     end)
+  end
+  if follow ~= nil then
+    vim.bo[buf].follow = old_follow
   end
 end
 

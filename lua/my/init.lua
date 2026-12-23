@@ -815,11 +815,5 @@ do
 end
 
 do
-  -- my.wo.cross_line = true
   my.option._init_()
-  -- vim.api.nvim_create_autocmd("BufNew", {
-  --   callback = function()
-  --     my.option.init
-  --   end,
-  -- })
 end

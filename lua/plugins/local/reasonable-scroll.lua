@@ -115,14 +115,14 @@ return {
       { "n", "x" },
       desc = "Place the line at the center of the window, offset by [count] lines",
     },
-    ["<S-ScrollWheelDown>"] = {
-      { "zs", { "n", "x" } },
-      { "<C-o>zs", "i" },
-    },
-    ["<S-ScrollWheelUp>"] = {
-      { "ze", { "n", "x" } },
-      { "<C-o>ze", "i" },
-    },
+    -- ["<S-ScrollWheelDown>"] = {
+    --   { "zs", { "n", "x" } },
+    --   { "<C-o>zs", "i" },
+    -- },
+    -- ["<S-ScrollWheelUp>"] = {
+    --   { "ze", { "n", "x" } },
+    --   { "<C-o>ze", "i" },
+    -- },
     ["<C-Space><C-m>"] = {
       function()
         require("reasonable-scroll").scroll_viewport_vertical_center()

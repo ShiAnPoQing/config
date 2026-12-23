@@ -61,7 +61,7 @@ function M.line_end(count)
     local lnum = clamp_line(cursor[1] + count, buf_line_count)
     local line = api.nvim_buf_get_lines(buf, lnum - 1, lnum, false)[1]
     return { lnum, math.max(#line - 1, 0) }
-  end, true)
+  end, { mcursor = true })
 end
 
 --- @param count integer
@@ -92,7 +92,7 @@ function M.non_blank_line_end(count)
   local buf_line_count = api.nvim_buf_line_count(buf)
   my.win.cursor.update(win, function(cursor)
     return compute_non_blank_line_end_pos(buf, clamp_line(cursor[1] + count, buf_line_count), cursor)
-  end, true)
+  end, { mcursor = true })
 end
 
 --- @param count integer

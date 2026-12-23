@@ -5,9 +5,13 @@ local M = my.util.defer_require(..., {
   ["nt"] = "TERMINAL",
 })
 
-local function is_blank_line()
-  local line = vim.api.nvim_get_current_line()
+local function is_blank_line(buf, lnum)
+  local line = vim.api.nvim_buf_get_lines(buf, lnum - 1, lnum, false)[1]
   return line:find("^%s*$") and true or nil
+end
+
+local function is_current_blank_line()
+  return is_blank_line(0, vim.fn.line("."))
 end
 
 -- :h 0
@@ -18,7 +22,7 @@ function M.first()
     return
   end
 
-  if is_blank_line() and not my.multicursor.active() then
+  if is_current_blank_line() and not my.multicursor.active() then
     vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(vim.v.count1 .. "A<C-f>", true, false, true), "n", false)
   else
     vim.api.nvim_feedkeys("0" .. vim.v.count1 .. "i", "n", false)
@@ -63,7 +67,7 @@ function M.last()
     return
   end
 
-  if is_blank_line() and not my.multicursor.active() then
+  if is_current_blank_line() and not my.multicursor.active() then
     vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(vim.v.count1 .. "A<C-f>", true, false, true), "n", false)
     return
   end
@@ -91,11 +95,26 @@ function M.first_non_blank()
     return
   end
 
-  if is_blank_line() and not my.multicursor.active() then
+  if is_current_blank_line() and not my.multicursor.active() then
     vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(vim.v.count1 .. "I<C-f>", true, false, true), "n", false)
   else
     vim.api.nvim_feedkeys(vim.v.count1 .. "I", "n", false)
   end
+end
+
+local function get_prev_non_blank_line_indent()
+  local lnum = vim.fn.line(".")
+  local space = ""
+  while lnum > 0 do
+    local line = vim.api.nvim_buf_get_lines(0, lnum - 2, lnum - 1, false)[1]
+    if not is_blank_line(0, lnum - 1) then
+      local f = line:find("%S") - 1
+      space = vim.fn["repeat"](" ", f)
+      break
+    end
+    lnum = lnum - 1
+  end
+  return space
 end
 
 -- :h g_
@@ -107,9 +126,15 @@ function M.last_non_blank()
   end
   local has_multicursor = my.multicursor.active()
 
-  if is_blank_line() and not has_multicursor then
-    vim.print("hoa")
-    vim.api.nvim_feedkeys(vim.keycode(vim.v.count1 .. "A!<C-f>"), "n", false)
+  if is_current_blank_line() and not has_multicursor then
+    if vim.bo.cindent then
+      vim.api.nvim_feedkeys(vim.keycode(vim.v.count1 .. "A<C-f>"), "n", false)
+    else
+      local indent = get_prev_non_blank_line_indent()
+      local lnum = vim.fn.line(".")
+      vim.api.nvim_buf_set_lines(0, lnum - 1, lnum, false, { indent })
+      vim.api.nvim_feedkeys("A", "n", false)
+    end
   else
     -- 尽可能减少光标闪烁问题
     if vim.v.count1 == 1 and not has_multicursor then

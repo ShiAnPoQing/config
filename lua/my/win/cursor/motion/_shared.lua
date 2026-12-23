@@ -209,8 +209,7 @@ function M.create_pattern_motion(pattern, offset, kind)
       return
     end
     opts = opts or {}
-    local wrap = opts.wrap == nil and my.wo.cross_line or opts.wrap
-    wrap = true
+    local wrap = opts.wrap == nil and my.o.cross_line or opts.wrap
     local win = vim.api.nvim_get_current_win()
     local buf = vim.api.nvim_win_get_buf(win)
     --- @type my.buf.search_position.Opts
@@ -230,7 +229,7 @@ function M.create_pattern_motion(pattern, offset, kind)
         return pos
       end
       return cursor
-    end, true)
+    end, { mcursor = true })
   end
 end
 

@@ -56,6 +56,52 @@ local M = {}
 local api = vim.api
 local fn = vim.fn
 
+local old_virtualedit
+
+--- @return integer
+local function create_scroll_augroup()
+  return api.nvim_create_augroup("my.win.scroll", { clear = true })
+end
+
+local function set_virtualedit()
+  local group = create_scroll_augroup()
+  if not old_virtualedit then
+    old_virtualedit = vim.o.virtualedit
+  end
+  if old_virtualedit == "all" then
+    old_virtualedit = nil
+    return
+  end
+
+  vim.o.virtualedit = "all"
+  api.nvim_create_autocmd("CursorMoved", {
+    group = group,
+    callback = function()
+      if old_virtualedit == vim.o.virtualedit then
+        create_scroll_augroup()
+        old_virtualedit = nil
+        return true
+      end
+
+      local line = api.nvim_get_current_line()
+      local virtcol = fn.virtcol(".")
+      if virtcol <= #line then
+        create_scroll_augroup()
+        vim.o.virtualedit = old_virtualedit
+        old_virtualedit = nil
+        return true
+      end
+    end,
+  })
+  api.nvim_create_autocmd("OptionSet", {
+    group = group,
+    pattern = "virtualedit",
+    callback = function()
+      old_virtualedit = vim.v.option_new
+    end,
+  })
+end
+
 --- @param win integer
 --- @param count integer
 function M.down(win, count)
@@ -109,6 +155,7 @@ function M.right(win, count)
   if count == 0 then
     return
   end
+  set_virtualedit()
   local key = count .. "zh"
   api.nvim_win_call(win, function()
     local mode = api.nvim_get_mode().mode
@@ -141,6 +188,7 @@ function M.left(win, count)
   if count == 0 then
     return
   end
+  set_virtualedit()
   local key = count .. "zl"
   api.nvim_win_call(win, function()
     local mode = api.nvim_get_mode().mode
@@ -321,52 +369,6 @@ local function scroll_up(win, get_height)
   view.topline = new_topline
   view.skipcol = new_skipcol
   fn.winrestview(view)
-end
-
-local old_virtualedit
-
---- @return integer
-local function create_scroll_augroup()
-  return api.nvim_create_augroup("my.win.scroll", { clear = true })
-end
-
-local function set_virtualedit()
-  local group = create_scroll_augroup()
-  if not old_virtualedit then
-    old_virtualedit = vim.o.virtualedit
-  end
-  if old_virtualedit == "all" then
-    old_virtualedit = nil
-    return
-  end
-
-  vim.o.virtualedit = "all"
-  api.nvim_create_autocmd("CursorMoved", {
-    group = group,
-    callback = function()
-      if old_virtualedit == vim.o.virtualedit then
-        create_scroll_augroup()
-        old_virtualedit = nil
-        return true
-      end
-
-      local line = api.nvim_get_current_line()
-      local virtcol = fn.virtcol(".")
-      if virtcol <= #line then
-        create_scroll_augroup()
-        vim.o.virtualedit = old_virtualedit
-        old_virtualedit = nil
-        return true
-      end
-    end,
-  })
-  api.nvim_create_autocmd("OptionSet", {
-    group = group,
-    pattern = "virtualedit",
-    callback = function()
-      old_virtualedit = vim.v.option_new
-    end,
-  })
 end
 
 --- @param win integer

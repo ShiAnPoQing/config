@@ -269,7 +269,8 @@ return {
     "x",
     desc = "[textobject]: inner treesitter node",
   },
-
+  --- Edit
+  ["<bs>"] = { "c", "x" },
   --- Nop
   ["<space>"] = { "<nop>", "x" },
   ["s"] = { "<nop>", "x" },

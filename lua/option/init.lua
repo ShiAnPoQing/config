@@ -411,7 +411,7 @@ vim.o.autoindent = true
 -- indentexpr
 -- indentkeys
 -- 启用自动 C 程序缩进
--- vim.o.cindent = true
+vim.o.cindent = true
 -- copyindent
 -- cinkeys
 -- cinoptions

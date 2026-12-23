@@ -74,31 +74,11 @@ local options = {
   scroll_only = {
     type = "boolean",
     scope = { "win" },
-    default = nil,
-  },
-  bt = {
-    type = "string",
-    scope = { "buf" },
-    default = "bt",
-  },
-  gbt = {
-    type = "string",
-    scope = { "buf", "global" },
-    default = "gbt",
-  },
-  wt = {
-    type = "string",
-    scope = { "win" },
-    default = "wt",
-  },
-  gwt = {
-    type = "string",
-    scope = { "win", "global" },
-    default = "gwt",
+    default = false,
   },
   cross_line = {
     type = "boolean",
-    scope = { "win" },
+    scope = { "global" },
     default = true,
   },
 }

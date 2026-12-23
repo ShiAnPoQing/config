@@ -1,5 +1,29 @@
 --- @type table<string, my.keymaps.set._Spec>
 return {
+  ["w"] = { "i", "n" },
+  ["e"] = { "a", "n" },
+  ["W"] = {
+    function()
+      return string.format(
+        "<Cmd>lua my.win.cursor.motion.NORMAL.line_start(0, { follow = true })<Cr>%si",
+        tostring(vim.v.count1)
+      )
+    end,
+    "n",
+    expr = true,
+    desc = "[motion & insert]: line start [count] insert",
+  },
+  ["E"] = {
+    function()
+      return string.format(
+        "<Cmd>lua my.win.cursor.motion.NORMAL.line_end(0, { follow = true })<Cr>%sa",
+        tostring(vim.v.count1)
+      )
+    end,
+    "n",
+    expr = true,
+    desc = "[motion & insert]: line end [count] insert",
+  },
   ["<leader>k"] = {
     "K",
     "n",
@@ -49,28 +73,94 @@ return {
     "n",
     desc = "[motion]: non blank line start",
   },
+  ["<space>w"] = {
+    function()
+      return string.format(
+        "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_start(0, { follow = true })<Cr>%si",
+        tostring(vim.v.count1)
+      )
+    end,
+    "n",
+    expr = true,
+    desc = "[motion & insert]: non blank line start [count] insert",
+  },
+  ["<M-space><M-h>"] = {
+    function()
+      return string.format(
+        "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_start(0, { follow = true })<Cr>%si",
+        tostring(vim.v.count1)
+      )
+    end,
+    "n",
+    expr = true,
+    desc = "[motion & insert]: non blank line start [count] insert",
+  },
   ["<space>l"] = {
     "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_end(0)<Cr>",
     "n",
     desc = "[motion]: non blank line end",
+  },
+  ["<space>e"] = {
+    function()
+      return string.format(
+        "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_end(0, { follow = true })<Cr>%sa",
+        tostring(vim.v.count1)
+      )
+    end,
+    "n",
+    expr = true,
+    desc = "[motion & insert]: non blank line end [count] insert",
+  },
+  ["<M-space><M-l>"] = {
+    function()
+      return string.format(
+        "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_end(0, { follow = true })<Cr>%sa",
+        tostring(vim.v.count1)
+      )
+    end,
+    "n",
+    expr = true,
+    desc = "[motion & insert]: non blank line end [count] insert",
   },
   ["<space><space>h"] = {
     "<Cmd>lua my.win.cursor.motion.NORMAL.line_start(0)<Cr>",
     "n",
     desc = "[motion]: line start",
   },
+  ["<space><space>w"] = {
+    function()
+      return string.format(
+        "<Cmd>lua my.win.cursor.motion.NORMAL.line_start(0, { follow = true })<Cr>%si",
+        tostring(vim.v.count1)
+      )
+    end,
+    "n",
+    expr = true,
+    desc = "[motion & insert]: line start [count] insert",
+  },
   ["<space><space>l"] = {
     "<Cmd>lua my.win.cursor.motion.NORMAL.line_end(0)<Cr>",
     "n",
     desc = "[motion]: line end",
   },
+  ["<space><space>e"] = {
+    function()
+      return string.format(
+        "<Cmd>lua my.win.cursor.motion.NORMAL.line_end(0, { follow = true })<Cr>%sa",
+        tostring(vim.v.count1)
+      )
+    end,
+    "n",
+    expr = true,
+    desc = "[motion & insert]: line end [count] insert",
+  },
   ["i"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.word_start(-vim.v.count1, { wrap = false })<Cr>",
+    "<Cmd>lua my.win.cursor.motion.NORMAL.word_start(-vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: backward word start",
   },
   ["o"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.word_end(vim.v.count1, { wrap=false })<Cr>",
+    "<Cmd>lua my.win.cursor.motion.NORMAL.word_end(vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: forward word end",
   },
@@ -189,9 +279,27 @@ return {
     { "n", "x", "i" },
     desc = "[scroll]: [count] down",
   },
+  ["<ScrollWheelDown>"] = {
+    function()
+      my.o.scroll_only = true
+      my.win.scroll.down(0, vim.v.count1)
+      my.o.scroll_only = false
+    end,
+    { "n", "x", "i" },
+    desc = "[scroll]: [count] down",
+  },
   ["<C-j>"] = {
     function()
       my.win.scroll.up(0, vim.v.count1)
+    end,
+    { "n", "x", "i" },
+    desc = "[scroll]: [count] up",
+  },
+  ["<ScrollWheelUp>"] = {
+    function()
+      my.o.scroll_only = true
+      my.win.scroll.up(0, vim.v.count1)
+      my.o.scroll_only = false
     end,
     { "n", "x", "i" },
     desc = "[scroll]: [count] up",
@@ -203,10 +311,34 @@ return {
     { "n", "x", "i" },
     desc = "[scroll]: [count] right",
   },
+  ["<S-ScrollWheelUp>"] = {
+    function()
+      my.o.scroll_only = true
+      my.win.scroll.right(0, vim.v.count1 * 2)
+      my.o.scroll_only = false
+    end,
+    { "n", "x", "i" },
+    desc = "[scroll]: [count] right",
+  },
   ["<C-h>"] = {
     {
       function()
         my.win.scroll.left(0, vim.v.count1 * 2)
+      end,
+      { "n", "x" },
+    },
+    {
+      "<Cmd>lua my.scroll.left()<Cr>",
+      "i",
+    },
+    desc = "[scroll]: [count] left",
+  },
+  ["<S-ScrollWheelDown>"] = {
+    {
+      function()
+        my.o.scroll_only = true
+        my.win.scroll.left(0, vim.v.count1 * 2)
+        my.o.scroll_only = false
       end,
       { "n", "x" },
     },
@@ -245,7 +377,37 @@ return {
     },
     desc = "[scroll]: [count] page up",
   },
+  ["<C-ScrollWheelUp>"] = {
+    {
+      function()
+        my.win.scroll.page_up(0, vim.v.count1)
+      end,
+      { "n", "x" },
+    },
+    {
+      function()
+        my.win.scroll.page_up(0, 1)
+      end,
+      "i",
+    },
+    desc = "[scroll]: [count] page up",
+  },
   ["<C-S-j>"] = {
+    {
+      function()
+        my.win.scroll.page_down(0, vim.v.count1)
+      end,
+      { "n", "x" },
+    },
+    {
+      function()
+        my.win.scroll.page_down(0, 1)
+      end,
+      "i",
+    },
+    desc = "[scroll]: [count] page down",
+  },
+  ["<C-ScrollWheelDown>"] = {
     {
       function()
         my.win.scroll.page_down(0, vim.v.count1)
@@ -1747,6 +1909,9 @@ return {
     expr = true,
     desc = "Go to [count] newer position in change list.",
   },
+
+  --- Edit
+  ["<bs>"] = { "s", "n" },
 
   --- Nop
   ["<space>"] = { "<nop>", "n" },
