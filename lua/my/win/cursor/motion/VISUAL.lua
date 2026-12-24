@@ -77,7 +77,7 @@ function M.word_start(count, opts)
     end,
   }
   my.win[win].cursor.update(function(cursor)
-    local pos = my.buf.search_word_position(buf, cursor, search_opts)
+    local pos = my.buf[buf].search_word_position(cursor, search_opts)
     if not pos then
       return cursor
     end
@@ -113,7 +113,7 @@ function M.word_end(count, opts)
     end,
   }
   my.win[win].cursor.update(function(cursor)
-    local pos = my.buf.search_word_position(buf, cursor, search_opts)
+    local pos = my.buf[buf].search_word_position(cursor, search_opts)
     if not pos then
       return cursor
     end

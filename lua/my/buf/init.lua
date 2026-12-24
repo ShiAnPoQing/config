@@ -1,7 +1,3 @@
---- @class my._buf
---- @field mcursor my._buf.mcursor
---- @field trim_lines fun(start: integer, end_:integer, opts: my.buf.trim_lines.Opts)
-
 local submodules = {
   mcursor = {
     scope = true,
@@ -10,7 +6,7 @@ local submodules = {
 
 --- @class my.buf
 --- @field mcursor my.buf.mcursor
---- @field [integer] my._buf
+--- @field [integer] my.buf
 local M = { _submodules = submodules }
 
 setmetatable(M, {
@@ -28,7 +24,9 @@ setmetatable(M, {
         end,
         buf = buf,
       })
-      t[k] = my.module.wrap_with_scope(buf, M)
+      t[k] = my.module.wrap_callable(function(callback)
+        return vim.api.nvim_buf_call(buf, callback)
+      end, M)
       return t[k]
     end
     if not submodules[k] then
@@ -74,16 +72,15 @@ do
   --- @class my.buf.trim_lines.Opts
   --- @field mode? "lead"|"trail"|("lead"|"trail")[] default { "lead", "trail" }
 
-  --- @param buf integer
   --- @param start integer
   --- @param end_ integer
   --- @param opts? my.buf.trim_lines.Opts
-  function M.trim_lines(buf, start, end_, opts)
-    vim.validate("buf", buf, "number")
+  function M.trim_lines(start, end_, opts)
     vim.validate("start", start, "number")
     vim.validate("end_", end_, "number")
     vim.validate("opts", opts, "table", true)
     opts = opts or {}
+    local buf = vim.api.nvim_get_current_buf()
     if not vim.api.nvim_buf_is_valid(buf) then
       vim.notify(string.format("my.buf[%d]: Buffer %d doest not exist", buf, buf), vim.log.levels.ERROR)
       return
@@ -285,34 +282,32 @@ do
     return matches
   end
 
-  --- @param buf integer
   --- @param pattern string
   --- @param start integer|[integer, integer]
   --- @param opts? my.buf.search.Opts
   --- @return my.buf.search.Result[]
-  function M.search(buf, pattern, start, opts)
-    vim.validate("buf", buf, "number")
+  function M.search(pattern, start, opts)
     vim.validate("pattern", pattern, "string")
     vim.validate("start", start, { "number", "table" })
     vim.validate("opts", opts, "table", true)
     opts = opts or {}
+    local buf = vim.api.nvim_get_current_buf()
     return search(buf, pattern, normalize_search_opts(buf, start, opts))
   end
 
   --- @class my.buf.search_position.Opts: my.buf.search.Opts
   --- @field offset? fun(result: my.buf.search.Result): integer default 0
 
-  --- @param buf integer
   --- @param pattern string
   --- @param start integer|[integer, integer]
   --- @param opts? my.buf.search_position.Opts
   --- @return [integer, integer]|nil
-  function M.search_position(buf, pattern, start, opts)
-    vim.validate("buf", buf, "number")
+  function M.search_position(pattern, start, opts)
     vim.validate("pattern", pattern, "string")
     vim.validate("start", start, { "number", "table" })
     vim.validate("opts", opts, "table", true)
     opts = opts or {}
+    local buf = vim.api.nvim_get_current_buf()
     local _opts = normalize_search_opts(buf, start, opts)
     local strict = _opts.strict
     local backward = _opts.backward
@@ -354,36 +349,32 @@ do
     return { last.start_row, compute_col(last) }
   end
 
-  --- @param buf integer Buffer id, or `0` for current buffer
   --- @param start integer|[integer, integer]
   --- @param opts? my.buf.search.Opts
   --- @return my.buf.search.Result[]
-  function M.search_word(buf, start, opts)
-    return my.buf.search(buf, [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], start, opts)
+  function M.search_word(start, opts)
+    return my.buf.search([[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], start, opts)
   end
 
-  --- @param buf integer Buffer id, or `0` for current buffer
   --- @param start integer|[integer, integer]
   --- @param opts? my.buf.search.Opts
   --- @return my.buf.search.Result[]
-  function M.search_WORD(buf, start, opts)
-    return my.buf.search(buf, [[\S\+]], start, opts)
+  function M.search_WORD(start, opts)
+    return my.buf.search([[\S\+]], start, opts)
   end
 
-  --- @param buf integer
   --- @param start integer|[integer, integer]
   --- @param opts? my.buf.search_position.Opts
   --- @return [integer, integer]|nil
-  function M.search_word_position(buf, start, opts)
-    return my.buf.search_position(buf, [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], start, opts)
+  function M.search_word_position(start, opts)
+    return my.buf.search_position([[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], start, opts)
   end
 
-  --- @param buf integer
   --- @param start integer|[integer, integer]
   --- @param opts? my.buf.search_position.Opts
   --- @return [integer, integer]|nil
-  function M.search_WORD_position(buf, start, opts)
-    return my.buf.search_position(buf, [[\S\+]], start, opts)
+  function M.search_WORD_position(start, opts)
+    return my.buf.search_position([[\S\+]], start, opts)
   end
 end
 

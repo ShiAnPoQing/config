@@ -107,7 +107,7 @@ end
 --- @return my.buf.search.Result[]
 function M.search(pattern, opts)
   local win = vim.api.nvim_get_current_win()
-  return my.buf.search(vim.api.nvim_win_get_buf(win), pattern, vim.api.nvim_win_get_cursor(win), opts)
+  return my.buf.search(pattern, vim.api.nvim_win_get_cursor(win), opts)
 end
 
 --- @param opts? my.buf.search.Opts
@@ -131,7 +131,7 @@ function M.search_cword(opts)
   opts = opts or {}
   local win = vim.api.nvim_get_current_win()
   local cursor = vim.api.nvim_win_get_cursor(win)
-  return my.buf.search(vim.api.nvim_win_get_buf(win), word_pattern, cursor, {
+  return my.buf.search(word_pattern, cursor, {
     strict = false,
     finish = cursor,
     kind = opts.kind,
@@ -144,7 +144,7 @@ function M.search_cWORD(opts)
   opts = opts or {}
   local win = vim.api.nvim_get_current_win()
   local cursor = vim.api.nvim_win_get_cursor(win)
-  return my.buf.search(vim.api.nvim_win_get_buf(win), WORD_pattern, cursor, {
+  return my.buf.search(WORD_pattern, cursor, {
     finish = cursor,
     kind = opts.kind,
   })[1]
@@ -167,8 +167,8 @@ function M.update(get_cursor, opts)
   local mcursor = opts.mcursor
   local follow = opts.follow
   local old_follow = vim.bo[buf].follow
-  if mcursor and my.buf.mcursor.exist(buf) and (follow ~= nil and follow or old_follow or mode == "i") then
-    my.buf.mcursor.update(buf, function(cursor, id)
+  if mcursor and my.buf.mcursor.exist() and (follow ~= nil and follow or old_follow or mode == "i") then
+    my.buf[buf].mcursor.update(function(cursor, id)
       return get_cursor(cursor, id)
     end)
   end
@@ -180,11 +180,9 @@ end
 --- @param callback fun(cursor: [integer, integer])
 function M.each(callback)
   vim.validate("callback", callback, "function")
-  local win = vim.api.nvim_get_current_win()
-  local cursor = vim.api.nvim_win_get_cursor(win)
+  local cursor = vim.api.nvim_win_get_cursor(0)
   callback(cursor)
-  local buf = vim.api.nvim_win_get_buf(win)
-  my.buf.mcursor.each(buf, function(c)
+  my.buf.mcursor.each(function(c)
     callback(c)
   end)
 end

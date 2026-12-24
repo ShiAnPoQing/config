@@ -7,7 +7,7 @@ do
   local function delete_cword(cWORD, backward)
     local pattern = cWORD and [[\(\s\+\)\|\(\S\+\)]] or [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)\|\(\s\+\)]]
     local cursor = vim.api.nvim_win_get_cursor(0)
-    local cword_match = my.buf.search(0, pattern, cursor, {
+    local cword_match = my.buf.search(pattern, cursor, {
       strict = false,
       backward = backward,
       limit = 1,
@@ -58,9 +58,9 @@ do
   }
 
   local function match_next_word(cursor, pattern)
-    local match = my.buf.search(0, pattern, cursor, { limit = 1 })[1]
+    local match = my.buf.search(pattern, cursor, { limit = 1 })[1]
     if match and match.start_col == cursor[2] then
-      match = my.buf.search(0, pattern, { match.start_row, match.end_col }, { limit = 1 })[1]
+      match = my.buf.search(pattern, { match.start_row, match.end_col }, { limit = 1 })[1]
     end
     return match
   end
@@ -86,12 +86,12 @@ do
   end
 
   local function match_prev_word(cursor, pattern)
-    local match = my.buf.search(0, pattern, cursor, {
+    local match = my.buf.search(pattern, cursor, {
       limit = 1,
       backward = true,
     })[1]
     if match and match.end_col == cursor[2] then
-      match = my.buf.search(0, pattern, { match.start_row, match.start_col }, {
+      match = my.buf.search(pattern, { match.start_row, match.start_col }, {
         limit = 1,
         backward = true,
       })[1]
@@ -233,7 +233,7 @@ do
   local WORD_pattern = [[\S\+]]
 
   local function yank_to_pattern_pos(pattern, offset, cursor, count, regname)
-    local pos = my.buf.search_position(0, pattern, cursor, {
+    local pos = my.buf.search_position(pattern, cursor, {
       strict = false,
       kind = "byte",
       backward = count < 0,
@@ -348,7 +348,7 @@ do
     vim.validate("regname", regname, "string", true)
     regname = regname or get_yank_default_regname()
     local cursor = vim.api.nvim_win_get_cursor(0)
-    local results = my.buf.search(0, [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)\|\(\s\+\)]], cursor, {
+    local results = my.buf.search([[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)\|\(\s\+\)]], cursor, {
       strict = false,
       finish = cursor,
       kind = "byte",

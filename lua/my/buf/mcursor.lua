@@ -1,8 +1,3 @@
---- @class my._buf.mcursor
---- @field ns integer
---- @field exist fun(): boolean
---- @field update fun(callback: fun(cursor: vim.api.keyset.get_extmark_item): [integer, integer]|nil)
-
 --- @class my.buf.mcursor
 --- @field ns integer
 local M = setmetatable({}, {
@@ -13,20 +8,17 @@ local M = setmetatable({}, {
   end,
 })
 
---- @param buf integer
 --- @return boolean
-function M.exist(buf)
-  vim.validate("buf", buf, "number")
-  return #vim.api.nvim_buf_get_extmarks(buf, M.ns, 0, -1, { limit = 1 }) > 0
+function M.exist()
+  return #vim.api.nvim_buf_get_extmarks(vim.api.nvim_get_current_buf(), M.ns, 0, -1, { limit = 1 }) > 0
 end
 
---- @param buf integer
 --- @param callback fun(cursor: [integer, integer], id: integer): [integer, integer]|nil (1,0)-indexed
-function M.update(buf, callback)
-  vim.validate("buf", buf, "number")
+function M.update(callback)
   vim.validate("callback", callback, "function")
   local ns = M.ns
-  if not M.exist(buf) then
+  local buf = vim.api.nvim_get_current_buf()
+  if not M.exist() then
     return
   end
   local cursors = vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1)
@@ -39,16 +31,14 @@ function M.update(buf, callback)
   end
 end
 
---- @param buf integer
 --- @param callback fun(cursor: [integer, integer])
-function M.each(buf, callback)
-  vim.validate("buf", buf, "number")
+function M.each(callback)
   vim.validate("callback", callback, "function")
   local ns = M.ns
-  if not M.exist(buf) then
+  if not M.exist() then
     return
   end
-  local cursors = vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1)
+  local cursors = vim.api.nvim_buf_get_extmarks(vim.api.nvim_get_current_buf(), ns, 0, -1)
   for _, cursor in ipairs(cursors) do
     callback({ cursor[2] + 1, cursor[3] })
   end

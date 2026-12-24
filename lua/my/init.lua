@@ -328,17 +328,17 @@ end
 do
   function my.trim_current_line()
     local lnum = vim.fn.line(".")
-    my.buf.trim_lines(0, lnum - 1, lnum)
+    my.buf.trim_lines(lnum - 1, lnum)
   end
 
   function my.trim_current_line_trail()
     local lnum = vim.fn.line(".")
-    my.buf.trim_lines(0, lnum - 1, lnum, { mode = "trail" })
+    my.buf.trim_lines(lnum - 1, lnum, { mode = "trail" })
   end
 
   function my.trim_current_line_lead()
     local lnum = vim.fn.line(".")
-    my.buf.trim_lines(0, lnum - 1, lnum, { mode = "lead" })
+    my.buf.trim_lines(lnum - 1, lnum, { mode = "lead" })
   end
 
   vim.keymap.set("n", "<Plug>(my.trim_current_line)", "<Cmd>lua my.trim_current_line()<Cr>")
@@ -350,7 +350,7 @@ do
       vim.api.nvim_feedkeys(vim.keycode("<Plug>(my.trim_current_line)"), "nt", false)
       return
     end
-    my.buf.trim_lines(0, args.line1 - 1, args.line2)
+    my.buf.trim_lines(args.line1 - 1, args.line2)
   end, { range = true })
 
   vim.api.nvim_create_user_command("TrimLineTrail", function(args)
@@ -358,7 +358,7 @@ do
       vim.api.nvim_feedkeys(vim.keycode("<Plug>(my.trim_current_line_trail)"), "nt", false)
       return
     end
-    my.buf.trim_lines(0, args.line1 - 1, args.line2, { mode = "trail" })
+    my.buf.trim_lines(args.line1 - 1, args.line2, { mode = "trail" })
   end, { range = true })
 
   vim.api.nvim_create_user_command("TrimLineLead", function(args)
@@ -366,7 +366,7 @@ do
       vim.api.nvim_feedkeys(vim.keycode("<Plug>(my.trim_current_line_lead)"), "nt", false)
       return
     end
-    my.buf.trim_lines(0, args.line1 - 1, args.line2, { mode = "lead" })
+    my.buf.trim_lines(args.line1 - 1, args.line2, { mode = "lead" })
   end, { range = true })
 end
 
@@ -378,7 +378,7 @@ do
     end
     local pattern = WORD and [[\S\+]] or [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]
     local cursor = vim.api.nvim_win_get_cursor(0)
-    local matches = my.buf.search(0, pattern, cursor, {
+    local matches = my.buf.search(pattern, cursor, {
       limit = 2,
       strict = false,
       kind = "char",
@@ -418,7 +418,7 @@ do
     end
     local pattern = WORD and [[\S\+]] or [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]
     local cursor = vim.api.nvim_win_get_cursor(0)
-    local matches = my.buf.search(0, pattern, cursor, {
+    local matches = my.buf.search(pattern, cursor, {
       strict = false,
       kind = "char",
       limit = 2,
