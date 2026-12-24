@@ -1,7 +1,3 @@
---- @class my._win
---- @field cursor my._win.cursor
---- @field scroll my._win.scroll
-
 local submodules = {
   cursor = {
     scope = true,
@@ -14,8 +10,10 @@ local submodules = {
 --- @class my.win
 --- @field cursor my.win.cursor
 --- @field scroll my.win.scroll
---- @field [integer] my._win
+--- @field [integer] my.win
 local M = { _submodules = submodules }
+
+local attach_cleaned
 
 setmetatable(M, {
   __index = function(t, k)
@@ -25,15 +23,19 @@ setmetatable(M, {
         vim.notify(string.format("my.win[%d]: Invalid win", win), vim.log.levels.ERROR)
         return nil
       end
-      vim.api.nvim_create_autocmd("WinClosed", {
-        callback = function(ev)
-          if ev.win == win then
-            t[k] = nil
-            return true
-          end
-        end,
-      })
-      t[k] = my.module.wrap_with_scope(win, M)
+      t[k] = my.module.wrap_callable(function(callback)
+        return vim.api.nvim_win_call(win, callback)
+      end, M)
+      if not attach_cleaned then
+        vim.api.nvim_create_autocmd("WinClosed", {
+          callback = function(ev)
+            if t[ev.win] then
+              t[ev.win] = nil
+            end
+          end,
+        })
+        attach_cleaned = true
+      end
       return t[k]
     end
     if not submodules[k] then

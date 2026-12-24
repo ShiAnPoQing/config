@@ -1,20 +1,3 @@
---- @class my._win.cursor
---- @field at_pattern fun(pattern: string): boolean
---- @field at_pattern_start fun(pattern: string): boolean
---- @field at_pattern_end fun(pattern: string): boolean
---- @field at_word fun(): boolean
---- @field at_word_start fun(): boolean
---- @field at_word_end fun(): boolean
---- @field at_WORD fun(): boolean
---- @field at_WORD_start fun(): boolean
---- @field at_WORD_end fun(): boolean
---- @field search fun(pattern: string, opts?: my.buf.search.Opts): my.buf.search.Result[]
---- @field search_word fun(opts?: my.buf.search.Opts): my.buf.search.Result[]
---- @field search_WORD fun(opts?: my.buf.search.Opts): my.buf.search.Result[]
---- @field search_cword fun(): my.buf.search.Result|nil
---- @field search_cWORD fun(): my.buf.search.Result|nil
---- @field motion my._win.cursor.motion
-
 --- @class my.win.cursor
 --- @field motion my.win.cursor.motion
 local M = my.module.defer_require("my.win.cursor", {
@@ -23,12 +6,11 @@ local M = my.module.defer_require("my.win.cursor", {
   },
 })
 
---- @param win integer
 --- @param pattern string
 --- @return boolean
-function M.at_pattern(win, pattern)
-  vim.validate("win", win, "number")
+function M.at_pattern(pattern)
   vim.validate("pattern", pattern, "string")
+  local win = vim.api.nvim_get_current_win()
   return vim.api.nvim_win_call(win, function()
     local col = vim.fn.col(".")
     local word = vim.fn.matchstrpos(vim.api.nvim_get_current_line(), pattern, col - 1)
@@ -43,12 +25,11 @@ function M.at_pattern(win, pattern)
   end)
 end
 
---- @param win integer
 --- @param pattern string
 --- @return boolean
-function M.at_pattern_start(win, pattern)
-  vim.validate("win", win, "number")
+function M.at_pattern_start(pattern)
   vim.validate("pattern", pattern, "string")
+  local win = vim.api.nvim_get_current_win()
   return vim.api.nvim_win_call(win, function()
     local _, col = unpack(vim.api.nvim_win_get_cursor(win))
     local r_line = vim.api.nvim_get_current_line():reverse()
@@ -67,12 +48,11 @@ function M.at_pattern_start(win, pattern)
   end)
 end
 
---- @param win integer
 --- @param pattern string
 --- @return boolean
-function M.at_pattern_end(win, pattern)
-  vim.validate("win", win, "number")
+function M.at_pattern_end(pattern)
   vim.validate("pattern", pattern, "string")
+  local win = vim.api.nvim_get_current_win()
   return vim.api.nvim_win_call(win, function()
     local _, col = unpack(vim.api.nvim_win_get_cursor(win))
     local line = vim.api.nvim_get_current_line()
@@ -92,73 +72,64 @@ end
 local word_pattern = [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]
 local WORD_pattern = [[\S\+]]
 
---- @param win integer
 --- @return boolean
-function M.at_word(win)
-  return M.at_pattern(win, word_pattern)
+function M.at_word()
+  return M.at_pattern(word_pattern)
 end
 
---- @param win integer
 --- @return boolean
-function M.at_word_start(win)
-  return M.at_pattern_start(win, word_pattern)
+function M.at_word_start()
+  return M.at_pattern_start(word_pattern)
 end
 
---- @param win integer
 --- @return boolean
-function M.at_word_end(win)
-  return M.at_pattern_end(win, word_pattern)
+function M.at_word_end()
+  return M.at_pattern_end(word_pattern)
 end
 
---- @param win integer
 --- @return boolean
-function M.at_WORD(win)
-  return M.at_pattern(win, WORD_pattern)
+function M.at_WORD()
+  return M.at_pattern(WORD_pattern)
 end
 
---- @param win integer
 --- @return boolean
-function M.at_WORD_start(win)
-  return M.at_pattern_start(win, WORD_pattern)
+function M.at_WORD_start()
+  return M.at_pattern_start(WORD_pattern)
 end
 
---- @param win integer
 --- @return boolean
-function M.at_WORD_end(win)
-  return M.at_pattern_end(win, WORD_pattern)
+function M.at_WORD_end()
+  return M.at_pattern_end(WORD_pattern)
 end
 
---- @param win integer
 --- @param pattern string
 --- @param opts? my.buf.search.Opts
 --- @return my.buf.search.Result[]
-function M.search(win, pattern, opts)
-  vim.validate("win", win, "number")
+function M.search(pattern, opts)
+  local win = vim.api.nvim_get_current_win()
   return my.buf.search(vim.api.nvim_win_get_buf(win), pattern, vim.api.nvim_win_get_cursor(win), opts)
 end
 
---- @param win integer
 --- @param opts? my.buf.search.Opts
 --- @return my.buf.search.Result[]
-function M.search_word(win, opts)
-  return M.search(win, word_pattern, opts)
+function M.search_word(opts)
+  return M.search(word_pattern, opts)
 end
 
---- @param win integer
 --- @param opts? my.buf.search.Opts
 --- @return my.buf.search.Result[]
-function M.search_WORD(win, opts)
-  return M.search(win, WORD_pattern, opts)
+function M.search_WORD(opts)
+  return M.search(WORD_pattern, opts)
 end
 
 --- @class my.win.cursor.search_cword.Opts
 --- @field kind? "byte"|"char"
 
---- @param win integer
 --- @param opts? my.win.cursor.search_cword.Opts
-function M.search_cword(win, opts)
-  vim.validate("win", win, "number")
+function M.search_cword(opts)
+  vim.validate("opts", opts, "table", true)
   opts = opts or {}
+  local win = vim.api.nvim_get_current_win()
   local cursor = vim.api.nvim_win_get_cursor(win)
   return my.buf.search(vim.api.nvim_win_get_buf(win), word_pattern, cursor, {
     strict = false,
@@ -167,11 +138,11 @@ function M.search_cword(win, opts)
   })[1]
 end
 
---- @param win integer
 --- @param opts? my.win.cursor.search_cword.Opts
-function M.search_cWORD(win, opts)
-  vim.validate("win", win, "number")
+function M.search_cWORD(opts)
+  vim.validate("opts", opts, "table", true)
   opts = opts or {}
+  local win = vim.api.nvim_get_current_win()
   local cursor = vim.api.nvim_win_get_cursor(win)
   return my.buf.search(vim.api.nvim_win_get_buf(win), WORD_pattern, cursor, {
     finish = cursor,
@@ -183,14 +154,13 @@ end
 --- @field mcursor? boolean
 --- @field follow? boolean nil: follow vim.bo[buf].follow, false: force no follow, true: force no follow
 
---- @param win integer
 --- @param get_cursor fun(cursor: [integer, integer], id: integer): [integer, integer]
 --- @param opts? my.win.cursor.update.Opts
-function M.update(win, get_cursor, opts)
-  vim.validate("win", win, "number")
+function M.update(get_cursor, opts)
   vim.validate("get_cursor", get_cursor, "function")
   vim.validate("opts", opts, "table", true)
   opts = opts or {}
+  local win = vim.api.nvim_get_current_win()
   local buf = vim.api.nvim_win_get_buf(win)
   vim.api.nvim_win_set_cursor(win, get_cursor(vim.api.nvim_win_get_cursor(win), -1))
   local mode = vim.api.nvim_get_mode().mode
@@ -207,11 +177,10 @@ function M.update(win, get_cursor, opts)
   end
 end
 
---- @param win integer
 --- @param callback fun(cursor: [integer, integer])
-function M.each(win, callback)
-  vim.validate("win", win, "number")
+function M.each(callback)
   vim.validate("callback", callback, "function")
+  local win = vim.api.nvim_get_current_win()
   local cursor = vim.api.nvim_win_get_cursor(win)
   callback(cursor)
   local buf = vim.api.nvim_win_get_buf(win)

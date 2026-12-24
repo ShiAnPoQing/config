@@ -274,7 +274,7 @@ return {
   --- Scroll
   ["<C-k>"] = {
     function()
-      my.win.scroll.down(0, vim.v.count1)
+      my.win.scroll.down(vim.v.count1)
     end,
     { "n", "x", "i" },
     desc = "[scroll]: [count] down",
@@ -282,7 +282,7 @@ return {
   ["<ScrollWheelDown>"] = {
     function()
       my.o.scroll_only = true
-      my.win.scroll.down(0, vim.v.count1)
+      my.win.scroll.down(vim.v.count1)
       my.o.scroll_only = false
     end,
     { "n", "x", "i" },
@@ -290,7 +290,7 @@ return {
   },
   ["<C-j>"] = {
     function()
-      my.win.scroll.up(0, vim.v.count1)
+      my.win.scroll.up(vim.v.count1)
     end,
     { "n", "x", "i" },
     desc = "[scroll]: [count] up",
@@ -298,7 +298,7 @@ return {
   ["<ScrollWheelUp>"] = {
     function()
       my.o.scroll_only = true
-      my.win.scroll.up(0, vim.v.count1)
+      my.win.scroll.up(vim.v.count1)
       my.o.scroll_only = false
     end,
     { "n", "x", "i" },
@@ -306,7 +306,7 @@ return {
   },
   ["<C-l>"] = {
     function()
-      my.win.scroll.right(0, vim.v.count1 * 2)
+      my.win.scroll.right(vim.v.count1 * 2)
     end,
     { "n", "x", "i" },
     desc = "[scroll]: [count] right",
@@ -314,7 +314,7 @@ return {
   ["<S-ScrollWheelUp>"] = {
     function()
       my.o.scroll_only = true
-      my.win.scroll.right(0, vim.v.count1 * 2)
+      my.win.scroll.right(vim.v.count1 * 2)
       my.o.scroll_only = false
     end,
     { "n", "x", "i" },
@@ -323,7 +323,7 @@ return {
   ["<C-h>"] = {
     {
       function()
-        my.win.scroll.left(0, vim.v.count1 * 2)
+        my.win.scroll.left(vim.v.count1 * 2)
       end,
       { "n", "x" },
     },
@@ -337,7 +337,7 @@ return {
     {
       function()
         my.o.scroll_only = true
-        my.win.scroll.left(0, vim.v.count1 * 2)
+        my.win.scroll.left(vim.v.count1 * 2)
         my.o.scroll_only = false
       end,
       { "n", "x" },
@@ -350,14 +350,14 @@ return {
   },
   ["<C-u>"] = {
     function()
-      my.win.scroll.half_page_up(0, vim.v.count1)
+      my.win.scroll.half_page_up(vim.v.count1)
     end,
     { "n", "x" },
     desc = "[scroll]: [count] half page up",
   },
   ["<C-d>"] = {
     function()
-      my.win.scroll.half_page_down(0, vim.v.count1)
+      my.win.scroll.half_page_down(vim.v.count1)
     end,
     { "n", "x" },
     desc = "[scroll]: [count] half page down",
@@ -365,13 +365,13 @@ return {
   ["<C-S-k>"] = {
     {
       function()
-        my.win.scroll.page_up(0, vim.v.count1)
+        my.win.scroll.page_up(vim.v.count1)
       end,
       { "n", "x" },
     },
     {
       function()
-        my.win.scroll.page_up(0, 1)
+        my.win.scroll.page_up(1)
       end,
       "i",
     },
@@ -380,13 +380,13 @@ return {
   ["<C-ScrollWheelUp>"] = {
     {
       function()
-        my.win.scroll.page_up(0, vim.v.count1)
+        my.win.scroll.page_up(vim.v.count1)
       end,
       { "n", "x" },
     },
     {
       function()
-        my.win.scroll.page_up(0, 1)
+        my.win.scroll.page_up(1)
       end,
       "i",
     },
@@ -395,13 +395,13 @@ return {
   ["<C-S-j>"] = {
     {
       function()
-        my.win.scroll.page_down(0, vim.v.count1)
+        my.win.scroll.page_down(vim.v.count1)
       end,
       { "n", "x" },
     },
     {
       function()
-        my.win.scroll.page_down(0, 1)
+        my.win.scroll.page_down(1)
       end,
       "i",
     },
@@ -410,13 +410,13 @@ return {
   ["<C-ScrollWheelDown>"] = {
     {
       function()
-        my.win.scroll.page_down(0, vim.v.count1)
+        my.win.scroll.page_down(vim.v.count1)
       end,
       { "n", "x" },
     },
     {
       function()
-        my.win.scroll.page_down(0, 1)
+        my.win.scroll.page_down(1)
       end,
       "i",
     },
@@ -424,14 +424,14 @@ return {
   },
   ["<C-S-l>"] = {
     function()
-      my.win.scroll.page_right(0, vim.v.count1)
+      my.win.scroll.page_right(vim.v.count1)
     end,
     "n",
     desc = "[scroll]: [count] page right",
   },
   ["<C-S-h>"] = {
     function()
-      my.win.scroll.page_left(0, vim.v.count1)
+      my.win.scroll.page_left(vim.v.count1)
     end,
     "n",
     desc = "[scroll]: [count] page left",
@@ -439,7 +439,7 @@ return {
   ["<space><C-j>"] = {
     function()
       my.wo.scroll_only = not my.wo.scroll_only
-      my.win.scroll.up(0, vim.v.count1)
+      my.win.scroll.up(vim.v.count1)
     end,
     { "n", "x" },
     desc = "[scorll]: [count] up(only scroll)",
@@ -447,7 +447,7 @@ return {
   ["<space><C-k>"] = {
     function()
       my.wo.scroll_only = not my.wo.scroll_only
-      my.win.scroll.down(0, vim.v.count1)
+      my.win.scroll.down(vim.v.count1)
     end,
     { "n", "x" },
     desc = "[scroll]: [count] down(only scroll)",
@@ -455,7 +455,7 @@ return {
   ["<space><C-l>"] = {
     function()
       my.wo.scroll_only = not my.wo.scroll_only
-      my.win.scroll.right(0, vim.v.count1)
+      my.win.scroll.right(vim.v.count1)
     end,
     { "n", "x" },
     desc = "[scroll]: [count] right(only scroll)",
@@ -463,7 +463,7 @@ return {
   ["<space><C-h>"] = {
     function()
       my.wo.scroll_only = not my.wo.scroll_only
-      my.win.scroll.left(0, vim.v.count1)
+      my.win.scroll.left(vim.v.count1)
     end,
     { "n", "x" },
     desc = "[scroll]: [count] left(only scroll)",

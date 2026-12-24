@@ -57,7 +57,7 @@ function M.line_end(count)
   local win = api.nvim_get_current_win()
   local buf = api.nvim_win_get_buf(win)
   local buf_line_count = api.nvim_buf_line_count(buf)
-  my.win.cursor.update(win, function(cursor)
+  my.win[win].cursor.update(function(cursor)
     local lnum = clamp_line(cursor[1] + count, buf_line_count)
     local line = api.nvim_buf_get_lines(buf, lnum - 1, lnum, false)[1]
     return { lnum, math.max(#line - 1, 0) }
@@ -67,6 +67,7 @@ end
 --- @param count integer
 function M.line_start(count)
   vim.validate("count", count, "number")
+  vim.print("hao")
   my.win.cursor.motion.NORMAL.line_start(count)
 end
 
@@ -90,7 +91,7 @@ function M.non_blank_line_end(count)
   local win = api.nvim_get_current_win()
   local buf = api.nvim_win_get_buf(win)
   local buf_line_count = api.nvim_buf_line_count(buf)
-  my.win.cursor.update(win, function(cursor)
+  my.win[win].cursor.update(function(cursor)
     return compute_non_blank_line_end_pos(buf, clamp_line(cursor[1] + count, buf_line_count), cursor)
   end, { mcursor = true })
 end

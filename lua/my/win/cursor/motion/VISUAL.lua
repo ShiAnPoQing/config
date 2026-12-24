@@ -76,7 +76,7 @@ function M.word_start(count, opts)
       return 0
     end,
   }
-  my.win.cursor.update(win, function(cursor)
+  my.win[win].cursor.update(function(cursor)
     local pos = my.buf.search_word_position(buf, cursor, search_opts)
     if not pos then
       return cursor
@@ -112,7 +112,7 @@ function M.word_end(count, opts)
       return vim.fn.strcharlen(r.text) - 1
     end,
   }
-  my.win.cursor.update(win, function(cursor)
+  my.win[win].cursor.update(function(cursor)
     local pos = my.buf.search_word_position(buf, cursor, search_opts)
     if not pos then
       return cursor

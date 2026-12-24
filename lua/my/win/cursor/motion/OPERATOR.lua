@@ -5,10 +5,8 @@
 --- @class my.win.cursor.motion.OPERATOR
 local M = {}
 
---- @param win integer
 --- @param count integer
-function M.paragraph_start(win, count)
-  vim.validate("win", win, "number")
+function M.paragraph_start(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   if count == 0 then
@@ -16,10 +14,8 @@ function M.paragraph_start(win, count)
   end
 end
 
---- @param win integer
 --- @param count integer
-function M.paragraph_end(win, count)
-  vim.validate("win", win, "number")
+function M.paragraph_end(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   if count == 0 then

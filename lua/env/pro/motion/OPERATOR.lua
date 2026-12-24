@@ -18,30 +18,30 @@ local M = {}
 local pattern = {
   word = {
     match_prev = function()
-      return my.win.cursor.search_word(0, { backward = true, limit = 1 })[1]
+      return my.win.cursor.search_word({ backward = true, limit = 1 })[1]
     end,
     match_next = function()
-      return my.win.cursor.search_word(0, { limit = 1 })[1]
+      return my.win.cursor.search_word({ limit = 1 })[1]
     end,
     at_match_start = function()
-      return my.win.cursor.at_word_start(0)
+      return my.win.cursor.at_word_start()
     end,
     at_match_end = function()
-      return my.win.cursor.at_word_end(0)
+      return my.win.cursor.at_word_end()
     end,
   },
   WORD = {
     match_prev = function()
-      return my.win.cursor.search_WORD(0, { backward = true, limit = 1 })[1]
+      return my.win.cursor.search_WORD({ backward = true, limit = 1 })[1]
     end,
     match_next = function()
-      return my.win.cursor.search_WORD(0, { limit = 1 })[1]
+      return my.win.cursor.search_WORD({ limit = 1 })[1]
     end,
     at_match_start = function()
-      return my.win.cursor.at_WORD_start(0)
+      return my.win.cursor.at_WORD_start()
     end,
     at_match_end = function()
-      return my.win.cursor.at_WORD_end(0)
+      return my.win.cursor.at_WORD_end()
     end,
   },
 }
@@ -283,7 +283,7 @@ function M.last_non_blank()
     end
     return
   end
-  if my.win.cursor.at_word_end(0) then
+  if my.win.cursor.at_word_end() then
     vim.cmd("normal! vg_ol")
     return
   end
@@ -312,7 +312,7 @@ function M.first_non_blank()
     end
     return
   end
-  if my.win.cursor.at_word_start(0) then
+  if my.win.cursor.at_word_start() then
     vim.cmd("normal! ^")
     return
   end
@@ -342,7 +342,7 @@ function M.last()
     vim.cmd("normal! lv$h")
     return
   end
-  if my.win.cursor.at_word_end(0) then
+  if my.win.cursor.at_word_end() then
     vim.cmd("normal! v$hol")
     return
   end
@@ -367,7 +367,7 @@ function M.first()
     vim.cmd("normal! 0")
     return
   end
-  if my.win.cursor.at_word_start(0) then
+  if my.win.cursor.at_word_start() then
     vim.cmd("normal! 0")
     return
   end

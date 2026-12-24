@@ -373,7 +373,7 @@ end
 do
   --- @param WORD boolean|nil
   local function trim_cword_trail(WORD)
-    if (WORD and not my.win.cursor.at_WORD(0)) or (not WORD and not my.win.cursor.at_word(0)) then
+    if (WORD and not my.win.cursor.at_WORD()) or (not WORD and not my.win.cursor.at_word()) then
       return
     end
     local pattern = WORD and [[\S\+]] or [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]
@@ -413,7 +413,7 @@ do
 
   --- @param WORD boolean|nil
   local function trim_cword_lead(WORD)
-    if (WORD and not my.win.cursor.at_WORD(0)) or (not WORD and not my.win.cursor.at_word(0)) then
+    if (WORD and not my.win.cursor.at_WORD()) or (not WORD and not my.win.cursor.at_word()) then
       return
     end
     local pattern = WORD and [[\S\+]] or [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]

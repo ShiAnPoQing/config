@@ -43,6 +43,37 @@ function M.wrap_with_scope(scope, mod)
   })
 end
 
+--- @param wrapper fun(callback: fun(): any): any
+--- @param mod table
+--- @return table
+function M.wrap_callable(wrapper, mod)
+  vim.validate("wrap", wrapper, "function")
+  vim.validate("mod", mod, "table")
+  local submodules = mod._submodules or {}
+  return setmetatable({}, {
+    __index = function(t, k)
+      if not submodules[k] then
+        local member = mod[k]
+        if type(member) == "function" or getmetatable(member).__call then
+          t[k] = function(...)
+            local args = { ... }
+            return wrapper(function()
+              return member(unpack(args))
+            end)
+          end
+          return t[k]
+        end
+        return member
+      end
+      local config = get_module_config(submodules, k)
+      if type(config) == "table" and config.scope then
+        t[k] = M.wrap_callable(wrapper, mod[k])
+        return t[k]
+      end
+    end,
+  })
+end
+
 --- @param modules my.submodules
 --- @param name string
 --- @return string

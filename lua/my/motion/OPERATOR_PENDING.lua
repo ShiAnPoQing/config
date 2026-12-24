@@ -250,7 +250,7 @@ function M.last_non_blank()
     end
     return
   end
-  if my.win.cursor.at_word_end(0) then
+  if my.win.cursor.at_word_end() then
     vim.cmd("normal! vg_ol")
     return
   end
@@ -279,7 +279,7 @@ function M.first_non_blank()
     end
     return
   end
-  if my.win.cursor.at_word_start(0) then
+  if my.win.cursor.at_word_start() then
     vim.cmd("normal! ^")
     return
   end
@@ -309,7 +309,7 @@ function M.last()
     vim.cmd("normal! lv$h")
     return
   end
-  if my.win.cursor.at_word_end(0) then
+  if my.win.cursor.at_word_end() then
     vim.cmd("normal! v$hol")
     return
   end
@@ -334,7 +334,7 @@ function M.first()
     vim.cmd("normal! 0")
     return
   end
-  if my.win.cursor.at_word_start(0) then
+  if my.win.cursor.at_word_start() then
     vim.cmd("normal! 0")
     return
   end

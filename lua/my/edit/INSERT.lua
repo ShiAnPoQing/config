@@ -130,7 +130,7 @@ do
     elseif name == "WORD" then
       match_word = my.win.cursor.search_WORD
     end
-    local match = match_word(0, {
+    local match = match_word({
       limit = 1,
       strict = false,
       kind = "byte",
@@ -160,7 +160,7 @@ do
     else
       match_word = my.win.cursor.search_WORD
     end
-    local match = match_word(0, {
+    local match = match_word({
       backward = true,
       limit = 1,
       strict = false,
@@ -302,7 +302,7 @@ do
     vim.validate("regname", regname, "string", true)
     count = normalize_nonzero_count(count)
     regname = regname or get_yank_default_regname()
-    my.win.cursor.each(0, function(cursor)
+    my.win.cursor.each(function(cursor)
       yank_to_pattern_pos(word_pattern, get_pattern_start, cursor, count, regname)
     end)
   end
@@ -314,7 +314,7 @@ do
     vim.validate("regname", regname, "string", true)
     count = normalize_nonzero_count(count)
     regname = regname or get_yank_default_regname()
-    my.win.cursor.each(0, function(cursor)
+    my.win.cursor.each(function(cursor)
       yank_to_pattern_pos(WORD_pattern, get_pattern_start, cursor, count, regname)
     end)
   end
@@ -326,7 +326,7 @@ do
     vim.validate("count", count, "number")
     count = normalize_nonzero_count(count)
     regname = regname or get_yank_default_regname()
-    my.win.cursor.each(0, function(cursor)
+    my.win[0].cursor.each(function(cursor)
       yank_to_pattern_pos(word_pattern, get_pattern_end, cursor, count, regname)
     end)
   end
@@ -338,7 +338,7 @@ do
     vim.validate("regname", regname, "string", true)
     count = normalize_nonzero_count(count)
     regname = regname or get_yank_default_regname()
-    my.win.cursor.each(0, function(cursor)
+    my.win.cursor.each(function(cursor)
       yank_to_pattern_pos(WORD_pattern, get_pattern_end, cursor, count, regname)
     end)
   end

@@ -49,7 +49,6 @@ local M = my.module.defer_require("my.win.cursor.motion", {
   },
   ["o"] = "OPERATOR",
   _shared = true,
-  -- PatternMotion = true,
 })
 
 local function do_mode_motion(name, ...)

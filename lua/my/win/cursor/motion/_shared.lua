@@ -220,7 +220,7 @@ function M.create_pattern_motion(pattern, offset, kind)
       limit = math.abs(count),
       strict = false,
     }
-    my.win.cursor.update(win, function(cursor)
+    my.win[win].cursor.update(function(cursor)
       if not wrap then
         search_position_opts.finish = cursor[1]
       end

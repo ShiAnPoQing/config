@@ -243,4 +243,10 @@ return {
   --     vim.cmd("colorscheme onenord")
   --   end,
   -- },
+  {
+    "rktjmp/lush.nvim",
+    lazy = true,
+    -- if you wish to use your own colorscheme:
+    -- { dir = '/absolute/path/to/colorscheme', lazy = true },
+  },
 }

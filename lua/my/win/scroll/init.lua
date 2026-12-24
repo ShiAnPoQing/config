@@ -37,20 +37,6 @@
 方案二：利用原生滚动命令(like <C-y><C-e><C-d><C-u><C-f><C-b>)
 --]]
 
---- @class my._win.scroll
---- @field up fun(count)
---- @field down fun(count)
---- @field left fun(count)
---- @field right fun(count)
---- @field page_up fun(count)
---- @field page_down fun(count)
---- @field page_left fun(count)
---- @field page_right fun(count)
---- @field half_page_up fun(count)
---- @field half_page_down fun(count)
---- @field half_page_left fun(count)
---- @field half_page_right fun(count)
-
 --- @class my.win.scroll
 local M = {}
 local api = vim.api
@@ -102,54 +88,44 @@ local function set_virtualedit()
   })
 end
 
---- @param win integer
 --- @param count integer
-function M.down(win, count)
-  vim.validate("win", win, "number")
+function M.down(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   if count == 0 then
     return
   end
   local key = count .. "<C-e>"
-  api.nvim_win_call(win, function()
-    if not my.wo.scroll_only then
-      vim.cmd("normal! " .. vim.keycode(key))
-      return
-    end
-    if fn.line(".") == fn.line("$") then
-      return
-    end
-    vim.cmd("normal! " .. vim.keycode(key .. count .. "j"))
-  end)
+  if not my.wo.scroll_only then
+    vim.cmd("normal! " .. vim.keycode(key))
+    return
+  end
+  if fn.line(".") == fn.line("$") then
+    return
+  end
+  vim.cmd("normal! " .. vim.keycode(key .. count .. "j"))
 end
 
---- @param win integer
 --- @param count integer
-function M.up(win, count)
-  vim.validate("win", win, "number")
+function M.up(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   if count == 0 then
     return
   end
   local key = count .. "<C-y>"
-  api.nvim_win_call(win, function()
-    if not my.wo.scroll_only then
-      vim.cmd("normal! " .. vim.keycode(key))
-      return
-    end
-    if fn.line("w0") == 1 then
-      return
-    end
-    vim.cmd("normal! " .. vim.keycode(key .. count .. "k"))
-  end)
+  if not my.wo.scroll_only then
+    vim.cmd("normal! " .. vim.keycode(key))
+    return
+  end
+  if fn.line("w0") == 1 then
+    return
+  end
+  vim.cmd("normal! " .. vim.keycode(key .. count .. "k"))
 end
 
---- @param win integer
 --- @param count integer
-function M.right(win, count)
-  vim.validate("win", win, "number")
+function M.right(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   if count == 0 then
@@ -157,32 +133,29 @@ function M.right(win, count)
   end
   set_virtualedit()
   local key = count .. "zh"
-  api.nvim_win_call(win, function()
-    local mode = api.nvim_get_mode().mode
+  local mode = api.nvim_get_mode().mode
 
-    if not my.wo.scroll_only then
-      if mode == "i" then
-        local cursor = api.nvim_win_get_cursor(win)
-        vim.cmd("normal! " .. key .. vim.keycode("<Ignore>"))
-        api.nvim_win_set_cursor(win, cursor)
-      else
-        vim.cmd("normal! " .. key)
-      end
-      return
+  local win = vim.api.nvim_get_current_win()
+  if not my.wo.scroll_only then
+    if mode == "i" then
+      local cursor = api.nvim_win_get_cursor(win)
+      vim.cmd("normal! " .. key .. vim.keycode("<Ignore>"))
+      api.nvim_win_set_cursor(win, cursor)
+    else
+      vim.cmd("normal! " .. key)
     end
+    return
+  end
 
-    local wininfo = fn.getwininfo(api.nvim_get_current_win())[1]
-    if wininfo.leftcol == 0 then
-      return
-    end
-    vim.cmd("normal! " .. key .. count .. "h")
-  end)
+  local wininfo = fn.getwininfo(api.nvim_get_current_win())[1]
+  if wininfo.leftcol == 0 then
+    return
+  end
+  vim.cmd("normal! " .. key .. count .. "h")
 end
 
---- @param win integer
 --- @param count integer
-function M.left(win, count)
-  vim.validate("win", win, "number")
+function M.left(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   if count == 0 then
@@ -190,21 +163,20 @@ function M.left(win, count)
   end
   set_virtualedit()
   local key = count .. "zl"
-  api.nvim_win_call(win, function()
-    local mode = api.nvim_get_mode().mode
-    if not my.wo.scroll_only then
-      if mode == "i" then
-        local cur = api.nvim_win_get_cursor(win)
-        vim.cmd("normal! " .. key .. vim.keycode("<Ignore>"))
-        api.nvim_win_set_cursor(win, cur)
-      else
-        vim.cmd("normal! " .. key)
-      end
-      return
+  local mode = api.nvim_get_mode().mode
+  local win = vim.api.nvim_get_current_win()
+  if not my.wo.scroll_only then
+    if mode == "i" then
+      local cur = api.nvim_win_get_cursor(win)
+      vim.cmd("normal! " .. key .. vim.keycode("<Ignore>"))
+      api.nvim_win_set_cursor(win, cur)
+    else
+      vim.cmd("normal! " .. key)
     end
-    key = key .. count .. "l"
-    vim.cmd("normal! " .. key)
-  end)
+    return
+  end
+  key = key .. count .. "l"
+  vim.cmd("normal! " .. key)
 end
 
 --- @param win integer
@@ -411,132 +383,96 @@ local function scroll_right(win, get_width)
   fn.winrestview(view)
 end
 
---- @param win integer
 --- @param count integer
-function M.page_down(win, count)
-  vim.validate("win", win, "number")
+function M.page_down(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   if count == 0 then
     return
   end
-  win = win == 0 and api.nvim_get_current_win() or win
-  api.nvim_win_call(win, function()
-    scroll_down(win, function(height)
-      return count * height
-    end)
+  scroll_down(api.nvim_get_current_win(), function(height)
+    return count * height
   end)
 end
 
---- @param win integer
 --- @param count integer
-function M.page_up(win, count)
-  vim.validate("win", win, "number")
+function M.page_up(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   if count == 0 then
     return
   end
-  win = win == 0 and api.nvim_get_current_win() or win
-  api.nvim_win_call(win, function()
-    scroll_up(win, function(height)
-      return count * height
-    end)
+  scroll_up(api.nvim_get_current_win(), function(height)
+    return count * height
   end)
 end
 
---- @param win integer
 --- @param count integer
-function M.page_left(win, count)
-  vim.validate("win", win, "number")
+function M.page_left(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
-  win = win == 0 and api.nvim_get_current_win() or win
-  api.nvim_win_call(win, function()
-    scroll_left(win, function(width)
-      return count * width
-    end)
+  scroll_left(api.nvim_get_current_win(), function(width)
+    return count * width
   end)
 end
 
---- @param win integer
 --- @param count integer
-function M.page_right(win, count)
-  vim.validate("win", win, "number")
+function M.page_right(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   if count == 0 then
     return
   end
-  win = win == 0 and api.nvim_get_current_win() or win
-  api.nvim_win_call(win, function()
-    scroll_right(win, function(width)
-      return count * width
-    end)
+  scroll_right(api.nvim_get_current_win(), function(width)
+    return count * width
   end)
 end
 
---- @param win integer
 --- @param count integer
-function M.half_page_down(win, count)
-  vim.validate("win", win, "number")
+function M.half_page_down(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   if count == 0 then
     return
   end
-  api.nvim_win_call(win, function()
-    scroll_down(win, function(height)
-      return (count * height) / 2
-    end)
+  scroll_down(vim.api.nvim_get_current_win(), function(height)
+    return (count * height) / 2
   end)
 end
 
---- @param win integer
 --- @param count integer
-function M.half_page_up(win, count)
-  vim.validate("win", win, "number")
+function M.half_page_up(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   if count == 0 then
     return
   end
-  api.nvim_win_call(win, function()
-    scroll_up(win, function(height)
-      return (count * height) / 2
-    end)
+  scroll_up(vim.api.nvim_get_current_win(), function(height)
+    return (count * height) / 2
   end)
 end
 
---- @param win integer
 --- @param count integer
-function M.half_page_left(win, count)
-  vim.validate("win", win, "number")
+function M.half_page_left(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   if count == 0 then
     return
   end
-  api.nvim_win_call(win, function()
-    scroll_left(win, function(width)
-      return (count * width) / 2
-    end)
+  scroll_left(vim.api.nvim_get_current_win(), function(width)
+    return (count * width) / 2
   end)
 end
 
---- @param win integer
 --- @param count integer
-function M.half_page_right(win, count)
-  vim.validate("win", win, "number")
+function M.half_page_right(count)
   vim.validate("count", count, "number")
   count = math.floor(count)
   if count == 0 then
     return
   end
-  api.nvim_win_call(win, function()
-    scroll_right(win, function(width)
-      return (count * width) / 2
-    end)
+  scroll_right(vim.api.nvim_get_current_win(), function(width)
+    return (count * width) / 2
   end)
 end
 
