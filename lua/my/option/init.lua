@@ -499,7 +499,6 @@ function M._init_()
       end
     end,
   })
-
   vim.api.nvim_create_autocmd("BufNew", {
     callback = function(ev)
       for name, _ in pairs(options) do
@@ -511,7 +510,6 @@ function M._init_()
       end
     end,
   })
-
   -- new window global value = copy(last window global value)
   vim.api.nvim_create_autocmd("WinNewPre", {
     callback = function(ev)
@@ -543,7 +541,6 @@ function M._init_()
       })
     end,
   })
-
   vim.api.nvim_create_autocmd("BufWinEnter", {
     callback = function(ev)
       init_local_to_window_options(ev.win, ev.buf)

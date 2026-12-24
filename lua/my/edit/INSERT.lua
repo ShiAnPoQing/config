@@ -532,4 +532,9 @@ do
   end
 end
 
+--- @param count integer
+function M.move_line(count)
+  my.edit.NORMAL.move_line(count)
+end
+
 return M

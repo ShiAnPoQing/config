@@ -5,6 +5,8 @@
 --- @field ['c'] my.edit.COMMAND
 --- @field INSERT my.edit.INSERT
 --- @field ['i'] my.edit.INSERT
+--- @field VISUAL my.edit.VISUAL
+--- @field ['x'] my.edit.VISUAL
 local M = my.module.defer_require("my.edit", {
   NORMAL = true,
   ["n"] = "NORMAL",
@@ -12,6 +14,8 @@ local M = my.module.defer_require("my.edit", {
   ["c"] = "COMMAND",
   INSERT = true,
   ["i"] = "INSERT",
+  VISUAL = true,
+  ["x"] = "VISAUL",
 })
 
 --- neovim multicursor cascade 不合理, 真心不好用
@@ -93,6 +97,15 @@ end
 function M.above_below_add_blank_line()
   M.above_add_blank_line_follow()
   M.below_add_blank_line_follow()
+end
+
+--- @param count integer
+function M.move_line(count)
+  local mode = vim.api.nvim_get_mode().mode
+  if vim.list_contains({ "V", "v", "" }, mode) then
+    mode = "x"
+  end
+  my.util.try(M[mode], count)
 end
 
 return M

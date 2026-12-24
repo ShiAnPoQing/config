@@ -379,3 +379,35 @@ end, {
     return completes
   end,
 })
+
+vim.api.nvim_create_autocmd("TermOpen", {
+  once = true,
+  callback = function()
+    vim.api.nvim_create_user_command("Tls", function()
+      local messages = {}
+      local output_lines = vim.split(vim.api.nvim_exec2("ls", { output = true }).output, "\n")
+
+      local function get_match_output(buf)
+        for _, line in ipairs(output_lines) do
+          local match = vim.split(line, " ", { trimempty = true })
+          if tonumber(match[1]) == buf then
+            return line
+          end
+        end
+      end
+      for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        local buftype = vim.api.nvim_get_option_value("buftype", { buf = buf })
+        if buftype == "directory" then
+          local output = get_match_output(buf)
+          if output then
+            table.insert(messages, output)
+          end
+        end
+      end
+      if #messages == 0 then
+        return
+      end
+      vim.api.nvim_echo({ { table.concat(messages, "\n"), "Normal" } }, false)
+    end)
+  end,
+})

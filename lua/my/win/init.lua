@@ -64,6 +64,4 @@ function M.swap_buf(opts)
   vim.validate("opts", opts, "table", true)
 end
 
-function M.get() end
-
 return M

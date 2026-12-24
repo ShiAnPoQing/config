@@ -3,26 +3,14 @@ return {
   ["w"] = { "i", "n" },
   ["e"] = { "a", "n" },
   ["W"] = {
-    function()
-      return string.format(
-        "<Cmd>lua my.win.cursor.motion.NORMAL.line_start(0, { follow = true })<Cr>%si",
-        tostring(vim.v.count1)
-      )
-    end,
+    "<Cmd>lua my.insert.NORMAL.line_start(0)<cr>",
     "n",
-    expr = true,
-    desc = "[motion & insert]: line start [count] insert",
+    desc = "[insert]: line start [count] insert",
   },
   ["E"] = {
-    function()
-      return string.format(
-        "<Cmd>lua my.win.cursor.motion.NORMAL.line_end(0, { follow = true })<Cr>%sa",
-        tostring(vim.v.count1)
-      )
-    end,
+    "<Cmd>lua my.insert.NORMAL.line_end(0)<cr>",
     "n",
-    expr = true,
-    desc = "[motion & insert]: line end [count] insert",
+    desc = "[insert]: line end [count] insert",
   },
   ["<leader>k"] = {
     "K",
@@ -74,26 +62,14 @@ return {
     desc = "[motion]: non blank line start",
   },
   ["<space>w"] = {
-    function()
-      return string.format(
-        "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_start(0, { follow = true })<Cr>%si",
-        tostring(vim.v.count1)
-      )
-    end,
+    "<Cmd>lua my.insert.NORMAL.non_blank_line_start(0)<Cr>",
     "n",
-    expr = true,
-    desc = "[motion & insert]: non blank line start [count] insert",
+    desc = "[insert]: non blank line start [count] insert",
   },
   ["<M-space><M-h>"] = {
-    function()
-      return string.format(
-        "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_start(0, { follow = true })<Cr>%si",
-        tostring(vim.v.count1)
-      )
-    end,
+    "<Cmd>lua my.insert.NORMAL.non_blank_line_start(0)<Cr>",
     "n",
-    expr = true,
-    desc = "[motion & insert]: non blank line start [count] insert",
+    desc = "[insert]: non blank line start [count] insert",
   },
   ["<space>l"] = {
     "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_end(0)<Cr>",
@@ -101,42 +77,24 @@ return {
     desc = "[motion]: non blank line end",
   },
   ["<space>e"] = {
-    function()
-      return string.format(
-        "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_end(0, { follow = true })<Cr>%sa",
-        tostring(vim.v.count1)
-      )
-    end,
+    "<Cmd>lua my.insert.NORMAL.non_blank_line_end(0)<Cr>",
     "n",
-    expr = true,
-    desc = "[motion & insert]: non blank line end [count] insert",
+    desc = "[insert]: non blank line end [count] insert",
   },
   ["<M-space><M-l>"] = {
-    function()
-      return string.format(
-        "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_end(0, { follow = true })<Cr>%sa",
-        tostring(vim.v.count1)
-      )
-    end,
+    "<Cmd>lua my.insert.NORMAL.non_blank_line_end(0)<Cr>",
     "n",
-    expr = true,
-    desc = "[motion & insert]: non blank line end [count] insert",
+    desc = "[insert]: non blank line end [count] insert",
   },
   ["<space><space>h"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.line_start(0)<Cr>",
+    "<Cmd>lua my.insert.NORMAL.line_end(0)<cr>",
     "n",
     desc = "[motion]: line start",
   },
   ["<space><space>w"] = {
-    function()
-      return string.format(
-        "<Cmd>lua my.win.cursor.motion.NORMAL.line_start(0, { follow = true })<Cr>%si",
-        tostring(vim.v.count1)
-      )
-    end,
+    "<Cmd>lua my.insert.NORMAL.line_start(0)<cr>",
     "n",
-    expr = true,
-    desc = "[motion & insert]: line start [count] insert",
+    desc = "[insert]: line start [count] insert",
   },
   ["<space><space>l"] = {
     "<Cmd>lua my.win.cursor.motion.NORMAL.line_end(0)<Cr>",
@@ -144,15 +102,9 @@ return {
     desc = "[motion]: line end",
   },
   ["<space><space>e"] = {
-    function()
-      return string.format(
-        "<Cmd>lua my.win.cursor.motion.NORMAL.line_end(0, { follow = true })<Cr>%sa",
-        tostring(vim.v.count1)
-      )
-    end,
+    "<Cmd>lua my.insert.NORMAL.line_end(0)<cr>",
     "n",
-    expr = true,
-    desc = "[motion & insert]: line end [count] insert",
+    desc = "[insert]: line end [count] insert",
   },
   ["i"] = {
     "<Cmd>lua my.win.cursor.motion.NORMAL.word_start(-vim.v.count1)<Cr>",

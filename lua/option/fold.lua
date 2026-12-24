@@ -50,13 +50,15 @@ end
 local function create_hl_group(hl_info)
   local parts = {}
   for k, v in pairs(hl_info) do
-    parts[#parts + 1] = ("%s_%s"):format(k, tostring(v))
+    local part = ("%s_%s"):format(k, type(v) ~= "table" and tostring(v) or "table")
+    parts[#parts + 1] = part
   end
   local name = table.concat(parts, "_")
   vim.api.nvim_set_hl(0, name, hl_info)
   return name
 end
 
+--- @param data vim.inspect_pos.Result
 --- @return string
 local function compute_hl_group(data)
   if #data.semantic_tokens > 0 then
@@ -65,8 +67,8 @@ local function compute_hl_group(data)
     end)
     local hl_info = {}
     for _, token in ipairs(data.semantic_tokens) do
-      local ns_id = token.opts.ns_id
-      hl_info = vim.tbl_extend("force", hl_info, get_hl_info(ns_id, token.opts.hl_group_link or token.opts.hl_group))
+      hl_info =
+        vim.tbl_extend("force", hl_info, get_hl_info(token.opts.ns_id, token.opts.hl_group_link or token.opts.hl_group))
     end
     if vim.tbl_count(hl_info) > 0 then
       return create_hl_group(hl_info)

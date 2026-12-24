@@ -68,12 +68,13 @@ do
   --- @param buf integer
   --- @param lnum integer
   --- @param cursor [integer, integer]
+  --- @param smart? boolean
   --- @return [integer, integer]
-  local function compute_non_blank_line_start_pos(buf, lnum, cursor)
+  local function compute_non_blank_line_start_pos(buf, lnum, cursor, smart)
     local line = api.nvim_buf_get_lines(buf, lnum - 1, lnum, false)[1]
     local col = line:find("%S") or 1
     col = col - 1
-    if col == cursor[2] and lnum == cursor[1] then
+    if smart and col == cursor[2] and lnum == cursor[1] then
       col = 0
     end
     return { lnum, col }
@@ -82,12 +83,13 @@ do
   --- @param buf integer
   --- @param lnum integer
   --- @param cursor [integer, integer]
+  --- @param smart? boolean
   --- @return [integer, integer]
-  local function compute_non_blank_line_end_pos(buf, lnum, cursor)
+  local function compute_non_blank_line_end_pos(buf, lnum, cursor, smart)
     local line = api.nvim_buf_get_lines(buf, lnum - 1, lnum, false)[1]
     local col = line:find("(%S)%s*$") or math.max(1, #line)
     col = col - 1
-    if col == cursor[2] and lnum == cursor[1] then
+    if smart and col == cursor[2] and lnum == cursor[1] then
       if math.max(#line - 1, 0) == col then
         col = #line
       else
@@ -100,6 +102,7 @@ do
   --- @class my.win.cursor.LineMotion.Opts
   --- @field insert? boolean
   --- @field follow? boolean
+  --- @field smart? boolean default true
 
   --- @param count integer
   --- @param opts? my.win.cursor.LineMotion.Opts
@@ -111,8 +114,9 @@ do
     local win = api.nvim_get_current_win()
     local buf = api.nvim_win_get_buf(win)
     local buf_line_count = api.nvim_buf_line_count(buf)
+    local smart = opts.smart ~= false
     my.win[win].cursor.update(function(cursor)
-      return compute_non_blank_line_start_pos(buf, clamp_line(cursor[1] + count, buf_line_count), cursor)
+      return compute_non_blank_line_start_pos(buf, clamp_line(cursor[1] + count, buf_line_count), cursor, smart)
     end, { mcursor = true, follow = opts.follow })
   end
 
@@ -126,8 +130,9 @@ do
     local win = api.nvim_get_current_win()
     local buf = api.nvim_win_get_buf(win)
     local buf_line_count = api.nvim_buf_line_count(buf)
+    local smart = opts.smart ~= false
     my.win[win].cursor.update(function(cursor)
-      return compute_non_blank_line_end_pos(buf, clamp_line(cursor[1] + count, buf_line_count), cursor)
+      return compute_non_blank_line_end_pos(buf, clamp_line(cursor[1] + count, buf_line_count), cursor, smart)
     end, { mcursor = true, follow = opts.follow })
   end
 

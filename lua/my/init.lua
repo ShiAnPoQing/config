@@ -807,15 +807,5 @@ do
 end
 
 do
-  if vim.env.TERM == "xterm-ghostty" or vim.env.TERM == "tmux-256color" then
-    my.key.set("<c-9>", "<F19>")
-    my.key.set("<c-0>", "<F18>")
-    my.key.set("<c-bs>", "<F17>")
-    my.key.set("<m-space>", "<C-esc>")
-    my.key.set("<c-space>", "<S-esc>")
-  end
-end
-
-do
   my.option._init_()
 end

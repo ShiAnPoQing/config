@@ -1,3 +1,44 @@
+local ignore_fts = { "fzf" }
+
+vim.api.nvim_create_autocmd("TermOpen", {
+  callback = function(ev)
+    local cwd = ev.match:match("^term://(.-)//%d+:")
+    local buf = ev.buf
+    local ft = vim.bo[buf].filetype
+    if vim.list_contains(ignore_fts, ft) then
+      return
+    end
+    for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+      local short = vim.fn.fnamemodify(cwd, ":~")
+      vim.wo[win].winbar = "zsh: " .. short
+    end
+  end,
+})
+
+vim.api.nvim_create_autocmd("TermRequest", {
+  callback = function(ev)
+    local dir = ev.data.sequence:match("\027]7;file://[^/]*(.+)")
+    if not dir then
+      return
+    end
+    local buf = ev.buf
+    dir = dir:gsub("%%(%x%x)", function(h)
+      return string.char(tonumber(h, 16))
+    end)
+    local ft = vim.bo[buf].filetype
+    if vim.list_contains(ignore_fts, ft) then
+      return
+    end
+    if vim.fn.isdirectory(dir) == 1 then
+      vim.b[ev.buf].osc7_dir = dir
+      local short = vim.fn.fnamemodify(dir, ":~")
+      for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+        vim.wo[win].winbar = "zsh: " .. short
+      end
+    end
+  end,
+})
+
 vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
   group = vim.api.nvim_create_augroup("custom-checktime", { clear = true }),
   callback = function()
