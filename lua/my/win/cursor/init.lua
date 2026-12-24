@@ -5,15 +5,17 @@ local M = my.module.defer_require("my.win.cursor", {
     scope = true,
   },
 })
+local api = vim.api
+local fn = vim.fn
 
 --- @param pattern string
 --- @return boolean
 function M.at_pattern(pattern)
   vim.validate("pattern", pattern, "string")
-  local win = vim.api.nvim_get_current_win()
-  return vim.api.nvim_win_call(win, function()
-    local col = vim.fn.col(".")
-    local word = vim.fn.matchstrpos(vim.api.nvim_get_current_line(), pattern, col - 1)
+  local win = api.nvim_get_current_win()
+  return api.nvim_win_call(win, function()
+    local col = fn.col(".")
+    local word = fn.matchstrpos(api.nvim_get_current_line(), pattern, col - 1)
     local start = word[2]
     if start == -1 then
       return false
@@ -29,12 +31,12 @@ end
 --- @return boolean
 function M.at_pattern_start(pattern)
   vim.validate("pattern", pattern, "string")
-  local win = vim.api.nvim_get_current_win()
-  return vim.api.nvim_win_call(win, function()
-    local _, col = unpack(vim.api.nvim_win_get_cursor(win))
-    local r_line = vim.api.nvim_get_current_line():reverse()
+  local win = api.nvim_get_current_win()
+  return api.nvim_win_call(win, function()
+    local _, col = unpack(api.nvim_win_get_cursor(win))
+    local r_line = api.nvim_get_current_line():reverse()
 
-    local word = vim.fn.matchstrpos(r_line, pattern, #r_line - col - 1)
+    local word = fn.matchstrpos(r_line, pattern, #r_line - col - 1)
     local start = word[2]
     local end_ = word[3]
     if start ~= -1 then
@@ -52,12 +54,11 @@ end
 --- @return boolean
 function M.at_pattern_end(pattern)
   vim.validate("pattern", pattern, "string")
-  local win = vim.api.nvim_get_current_win()
-  return vim.api.nvim_win_call(win, function()
-    local _, col = unpack(vim.api.nvim_win_get_cursor(win))
-    local line = vim.api.nvim_get_current_line()
-
-    local word = vim.fn.matchstrpos(line, pattern, col)
+  local win = api.nvim_get_current_win()
+  return api.nvim_win_call(win, function()
+    local _, col = unpack(api.nvim_win_get_cursor(win))
+    local line = api.nvim_get_current_line()
+    local word = fn.matchstrpos(line, pattern, col)
     local start = word[2]
     local end_ = word[3]
     if start ~= -1 then
@@ -106,8 +107,8 @@ end
 --- @param opts? my.buf.search.Opts
 --- @return my.buf.search.Result[]
 function M.search(pattern, opts)
-  local win = vim.api.nvim_get_current_win()
-  return my.buf.search(pattern, vim.api.nvim_win_get_cursor(win), opts)
+  local win = api.nvim_get_current_win()
+  return my.buf.search(pattern, api.nvim_win_get_cursor(win), opts)
 end
 
 --- @param opts? my.buf.search.Opts
@@ -129,8 +130,8 @@ end
 function M.search_cword(opts)
   vim.validate("opts", opts, "table", true)
   opts = opts or {}
-  local win = vim.api.nvim_get_current_win()
-  local cursor = vim.api.nvim_win_get_cursor(win)
+  local win = api.nvim_get_current_win()
+  local cursor = api.nvim_win_get_cursor(win)
   return my.buf.search(word_pattern, cursor, {
     strict = false,
     finish = cursor,
@@ -142,8 +143,8 @@ end
 function M.search_cWORD(opts)
   vim.validate("opts", opts, "table", true)
   opts = opts or {}
-  local win = vim.api.nvim_get_current_win()
-  local cursor = vim.api.nvim_win_get_cursor(win)
+  local win = api.nvim_get_current_win()
+  local cursor = api.nvim_win_get_cursor(win)
   return my.buf.search(WORD_pattern, cursor, {
     finish = cursor,
     kind = opts.kind,
@@ -160,10 +161,10 @@ function M.update(get_cursor, opts)
   vim.validate("get_cursor", get_cursor, "function")
   vim.validate("opts", opts, "table", true)
   opts = opts or {}
-  local win = vim.api.nvim_get_current_win()
-  local buf = vim.api.nvim_win_get_buf(win)
-  vim.api.nvim_win_set_cursor(win, get_cursor(vim.api.nvim_win_get_cursor(win), -1))
-  local mode = vim.api.nvim_get_mode().mode
+  local win = api.nvim_get_current_win()
+  local buf = api.nvim_win_get_buf(win)
+  api.nvim_win_set_cursor(win, get_cursor(api.nvim_win_get_cursor(win), -1))
+  local mode = api.nvim_get_mode().mode
   local mcursor = opts.mcursor
   local follow = opts.follow
   local old_follow = vim.bo[buf].follow
@@ -180,7 +181,7 @@ end
 --- @param callback fun(cursor: [integer, integer])
 function M.each(callback)
   vim.validate("callback", callback, "function")
-  local cursor = vim.api.nvim_win_get_cursor(0)
+  local cursor = api.nvim_win_get_cursor(0)
   callback(cursor)
   my.buf.mcursor.each(function(c)
     callback(c)

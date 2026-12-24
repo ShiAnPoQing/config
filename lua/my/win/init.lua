@@ -47,4 +47,23 @@ setmetatable(M, {
   end,
 })
 
+--- @class my.win.swap.Opts
+
+--- @param win integer
+--- @param opts? my.win.swap.Opts
+function M.swap(win, opts)
+  vim.validate("win", win, "number")
+  vim.validate("opts", opts, "table", true)
+end
+
+--- @class my.win.swap_buf.Opts
+--- @field win? integer
+
+--- @param opts? my.win.swap_buf.Opts
+function M.swap_buf(opts)
+  vim.validate("opts", opts, "table", true)
+end
+
+function M.get() end
+
 return M

@@ -429,6 +429,51 @@ function M.get(name, opts)
 end
 
 function M._init_()
+  local function copy_last_win_buf_local_value(win, buf, wininfos)
+    local wininfo = {}
+    local last_win = my.b[buf].last_win
+    for key, value in pairs(wininfos[tostring(last_win)]) do
+      if is_local_varname(key) then
+        wininfo[key] = value
+      end
+    end
+    wininfos[tostring(win)] = wininfo
+    my.b[buf]._wininfos = wininfos
+  end
+
+  --- @param win integer
+  --- @param buf integer
+  local function init_local_to_window_options(win, buf)
+    for name, _ in pairs(options) do
+      local option_type = get_option_type(name)
+      if option_type == LOCAL_TO_WINDOW then
+        local wininfos = my.b[buf]._wininfos
+
+        -- exist buf not first enter this window
+        if wininfos and wininfos[tostring(win)] then
+          return
+        end
+
+        if not wininfos then
+          -- new buf first enter window
+          local win_global_value = M.get(name, { scope = "global", win = win })
+          M.set(name, win_global_value, { scope = "local", win = win })
+        else
+          -- exist buf first enter window
+          copy_last_win_buf_local_value(win, buf, wininfos)
+        end
+        -- update last window
+        my.b[buf].last_win = win
+      elseif option_type == GLOBAL_OR_LOCAL_TO_WINDOW then
+        local wininfos = my.b[buf]._wininfos
+        -- exist buf first enter win
+        if wininfos and not wininfos[tostring(win)] then
+          copy_last_win_buf_local_value(win, buf, wininfos)
+          my.b[buf].last_win = win
+        end
+      end
+    end
+  end
   vim.api.nvim_create_autocmd("VimEnter", {
     once = true,
     callback = function()
@@ -484,56 +529,24 @@ function M._init_()
               M.set(name, old_win_global_value, { scope = "global", win = new_win })
             end
           end
+          --- WinNew.ev.buf: old win buf
+          local old_win_buf = _ev.buf
+          --- :h BufWinEnter
+          --- :vsp :sp without params
+          vim.schedule(function()
+            local new_win_buf = vim.api.nvim_win_get_buf(new_win)
+            if new_win_buf == old_win_buf then
+              init_local_to_window_options(new_win, new_win_buf)
+            end
+          end)
         end,
       })
     end,
   })
 
-  local function copy_last_win_buf_local_value(win, buf, wininfos)
-    local wininfo = {}
-    local last_win = my.b[buf].last_win
-    for key, value in pairs(wininfos[tostring(last_win)]) do
-      if is_local_varname(key) then
-        wininfo[key] = value
-      end
-    end
-    wininfos[tostring(win)] = wininfo
-    my.b[buf]._wininfos = wininfos
-  end
-
   vim.api.nvim_create_autocmd("BufWinEnter", {
     callback = function(ev)
-      local buf = ev.buf
-      local win = ev.win
-      for name, _ in pairs(options) do
-        local option_type = get_option_type(name)
-        if option_type == LOCAL_TO_WINDOW then
-          local wininfos = my.b[buf]._wininfos
-
-          -- exist buf not first enter this window
-          if wininfos and wininfos[tostring(win)] then
-            return
-          end
-
-          if not wininfos then
-            -- new buf first enter window
-            local win_global_value = M.get(name, { scope = "global", win = win })
-            M.set(name, win_global_value, { scope = "local", win = win })
-          else
-            -- exist buf first enter window
-            copy_last_win_buf_local_value(win, buf, wininfos)
-          end
-          -- update last window
-          my.b[buf].last_win = win
-        elseif option_type == GLOBAL_OR_LOCAL_TO_WINDOW then
-          local wininfos = my.b[buf]._wininfos
-          -- exist buf first enter win
-          if wininfos and not wininfos[tostring(win)] then
-            copy_last_win_buf_local_value(win, buf, wininfos)
-            my.b[buf].last_win = win
-          end
-        end
-      end
+      init_local_to_window_options(ev.win, ev.buf)
     end,
   })
 end

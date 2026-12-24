@@ -135,7 +135,7 @@ function M.right(count)
   local key = count .. "zh"
   local mode = api.nvim_get_mode().mode
 
-  local win = vim.api.nvim_get_current_win()
+  local win = api.nvim_get_current_win()
   if not my.wo.scroll_only then
     if mode == "i" then
       local cursor = api.nvim_win_get_cursor(win)
@@ -164,7 +164,7 @@ function M.left(count)
   set_virtualedit()
   local key = count .. "zl"
   local mode = api.nvim_get_mode().mode
-  local win = vim.api.nvim_get_current_win()
+  local win = api.nvim_get_current_win()
   if not my.wo.scroll_only then
     if mode == "i" then
       local cur = api.nvim_win_get_cursor(win)
@@ -214,7 +214,7 @@ local function nvim_text_height_rev(win, end_row, end_vcol, max_height)
   --- @type boolean|nil
   local first = true
   while true do
-    local prevline_text_height = vim.api.nvim_win_text_height(win, {
+    local prevline_text_height = api.nvim_win_text_height(win, {
       start_row = end_row,
       end_row = end_row,
       end_vcol = first and end_vcol or nil,
@@ -227,7 +227,7 @@ local function nvim_text_height_rev(win, end_row, end_vcol, max_height)
     if height > max_height then
       return {
         end_row = prevline_text_height.end_row,
-        end_vcol = vim.api.nvim_win_text_height(win, {
+        end_vcol = api.nvim_win_text_height(win, {
           start_row = prevline_text_height.end_row,
           max_height = prevline_text_height.all - (height - max_height) + 1,
         }).end_vcol,
@@ -236,11 +236,10 @@ local function nvim_text_height_rev(win, end_row, end_vcol, max_height)
     if prevline_text_height.end_row == 0 or height == max_height then
       return {
         end_row = prevline_text_height.end_row,
-        end_vcol = prevline_text_height.all == 1 and prevline_text_height.end_vcol
-          or vim.api.nvim_win_text_height(win, {
-            start_row = prevline_text_height.end_row,
-            max_height = 1,
-          }).end_vcol,
+        end_vcol = prevline_text_height.all == 1 and prevline_text_height.end_vcol or api.nvim_win_text_height(win, {
+          start_row = prevline_text_height.end_row,
+          max_height = 1,
+        }).end_vcol,
       }
     end
 
@@ -435,7 +434,7 @@ function M.half_page_down(count)
   if count == 0 then
     return
   end
-  scroll_down(vim.api.nvim_get_current_win(), function(height)
+  scroll_down(api.nvim_get_current_win(), function(height)
     return (count * height) / 2
   end)
 end
@@ -447,7 +446,7 @@ function M.half_page_up(count)
   if count == 0 then
     return
   end
-  scroll_up(vim.api.nvim_get_current_win(), function(height)
+  scroll_up(api.nvim_get_current_win(), function(height)
     return (count * height) / 2
   end)
 end
@@ -459,7 +458,7 @@ function M.half_page_left(count)
   if count == 0 then
     return
   end
-  scroll_left(vim.api.nvim_get_current_win(), function(width)
+  scroll_left(api.nvim_get_current_win(), function(width)
     return (count * width) / 2
   end)
 end
@@ -471,7 +470,7 @@ function M.half_page_right(count)
   if count == 0 then
     return
   end
-  scroll_right(vim.api.nvim_get_current_win(), function(width)
+  scroll_right(api.nvim_get_current_win(), function(width)
     return (count * width) / 2
   end)
 end

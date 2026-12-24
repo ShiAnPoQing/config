@@ -9,33 +9,33 @@ my.win[winid]
 ==============================================================================
 my.win.cursor							*my.win.cursor*
 
-at_pattern({win}, {pattern})				*my.win.cursor.at_pattern()*
+at_pattern({pattern})				*my.win.cursor.at_pattern()*
 
-at_pattern_start({win}, {pattern})			*my.win.cursor.at_pattern_start()*
+at_pattern_start({pattern})			*my.win.cursor.at_pattern_start()*
 
-at_pattern_end({win}, {pattern})			*my.win.cursor.at_pattern_end()*
+at_pattern_end({pattern})			*my.win.cursor.at_pattern_end()*
 
-at_word({win})						*my.win.cursor.at_word()*
+at_word()					*my.win.cursor.at_word()*
 
-at_word_start({win})					*my.win.cursor.at_word_start()*
+at_word_start()					*my.win.cursor.at_word_start()*
 
-at_word_end({win})					*my.win.cursor.at_word_end()*
+at_word_end()					*my.win.cursor.at_word_end()*
 
-at_WORD({win})						*my.win.cursor.at_WORD()*
+at_WORD()					*my.win.cursor.at_WORD()*
 
-at_WORD_start({win})					*my.win.cursor.at_WORD_start()*
+at_WORD_start()					*my.win.cursor.at_WORD_start()*
 
-at_WORD_end({win})					*my.win.cursor.at_WORD_end()*
+at_WORD_end()					*my.win.cursor.at_WORD_end()*
 
-search({win}, {pattern}, {opts})			*my.win.cursor.search()*
+search({pattern}, {opts})			*my.win.cursor.search()*
 
-search_word({win}, {opts})				*my.win.cursor.search_word()*
+search_word({opts})				*my.win.cursor.search_word()*
 
-search_WORD({win}, {opts})				*my.win.cursor.search_WORD()*
+search_WORD({opts})				*my.win.cursor.search_WORD()*
 
-search_cword({win})					*my.win.cursor.search_cword()*
+search_cword()					*my.win.cursor.search_cword()*
 
-search_cWORD({win})					*my.win.cursor.search_cWORD()*
+search_cWORD()					*my.win.cursor.search_cWORD()*
 
 ==============================================================================
 my.win.cursor.motion					*my.win.cursor.motion*

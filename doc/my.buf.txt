@@ -9,9 +9,9 @@ my.buf[bufnr]
 
 trim_lines({start}, {end_}, {opts})			*my.buf.trim_lines()*
 
-search({buf}, {pattern}, {start}, {opts})		*my.buf.search()*
+search({pattern}, {start}, {opts})			*my.buf.search()*
 
-search_position({buf}, {pattern}, {start}, {opts})	*my.buf.search_position()*
+search_position({pattern}, {start}, {opts})		*my.buf.search_position()*
 
 list({opts})						*my.buf.list()*
 

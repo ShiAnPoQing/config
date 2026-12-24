@@ -35,6 +35,7 @@
 --- @field to my.t
 --- @field buf my.buf
 --- @field win my.win
+--- @field tab my.tab
 --- @field ui my.ui
 --- @field treesitter my.treesitter
 --- @field module my.module
@@ -72,6 +73,7 @@ my._submodules = {
   edit = true,
   buf = true,
   win = true,
+  tab = true,
   ui = true,
   treesitter = true,
   module = true,
