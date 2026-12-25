@@ -20,6 +20,17 @@ local function visual_mode_textobject(textobject)
 end
 
 return {
+  -- Insert
+  ["<space>w"] = {
+    "<Cmd>lua my.insert.VISUAL.line_start(vim.v.count1)<Cr>",
+    "x",
+    desc = "[insert]: current line start [count] insert",
+  },
+  ["<space>e"] = {
+    "<Cmd>lua my.insert.VISUAL.line_end(vim.v.count1)<Cr>",
+    "x",
+    desc = "[insert]: current line end [count] insert",
+  },
   --- Motion
   ["i"] = {
     function()
@@ -270,6 +281,13 @@ return {
     desc = "[textobject]: inner treesitter node",
   },
   --- Edit
+  -- ["<space><C-v>"] = {
+  --   function()
+  --     local mode = vim.api.nvim_get_mode().mode
+  --     if mode == "" then
+  --     end
+  --   end,
+  -- },
   ["<bs>"] = { "c", "x" },
   --- Nop
   ["<space>"] = { "<nop>", "x" },

@@ -598,6 +598,37 @@ require("vim._core.ui2").enable({
 -- end
 
 do
+  --- <BS>:
+  ---   1. 处于按键序列等待状态时，回退已输入的按键
+  ---   2. 处于计数序列等待状态时，回退已输入的数字
+  ---   3. 否则，回退原始映射
+  local ns = vim.api.nvim_create_namespace("my.bs")
+  vim.on_key(function(_, t)
+    local typed = vim.fn.keytrans(t)
+    if typed:sub(-4) ~= "<BS>" then
+      return
+    end
+    if #typed <= 4 then
+      if vim.v.count > 0 and vim.api.nvim_get_mode().mode == "n" then
+        local count = tostring(vim.v.count):sub(1, -2)
+        vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "n", false)
+        if count ~= "" then
+          vim.api.nvim_feedkeys(count, "n", false)
+        end
+        return ""
+      end
+      return
+    end
+    local _, chords = vim.keycode(typed:sub(0, -5), true)
+    chords = vim.list_slice(chords or {}, 2)
+    for _, chord in ipairs(chords or {}) do
+      vim.api.nvim_feedkeys(chord.key, "mt", false)
+    end
+    return ""
+  end, ns)
+end
+
+do
   -- builtin <Esc>/<C-c>: <Esc>/<C-c> will interrupt the current mapping, and do <esc> command
   --                      In visual mode: If it is waiting for the user to press a key.
   --                                      press <Esc>/<C-c> will exit visual mode, and do <esc> command.

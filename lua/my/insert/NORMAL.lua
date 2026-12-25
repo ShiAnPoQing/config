@@ -3,6 +3,7 @@ local M = {}
 
 --- @class my.insert.NORMAL.LineInsert.Opts
 --- @field auto_indent? boolean default true
+--- @field count? integer
 
 --- @param buf integer
 --- @param lnum integer

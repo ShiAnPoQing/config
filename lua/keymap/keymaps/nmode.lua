@@ -1069,11 +1069,6 @@ return {
     "n",
     desc = "Switch hlsearch",
   },
-
-  ["<BS>"] = {
-    { "s", "n", desc = "same as 's'" },
-    { "d", "x", desc = "same as 'd'" },
-  },
   ["<S-BS>"] = {
     { "x", "n" },
     desc = "Delete character after the cursor",
@@ -1863,6 +1858,23 @@ return {
   },
 
   --- Edit
+  ["<space><C-v>"] = {
+    function()
+      local virtualedit = vim.wo.virtualedit
+      vim.wo.virtualedit = "all"
+      vim.api.nvim_feedkeys(vim.keycode("<C-v>"), "n", false)
+      vim.api.nvim_create_autocmd("CmdAtom", {
+        callback = function(ev)
+          if ev.data.type == "visual" then
+            vim.wo.virtualedit = virtualedit
+            return true
+          end
+        end,
+      })
+    end,
+    "n",
+    desc = "[edit]: start Visual mode blockwise[temporary]",
+  },
   ["<bs>"] = { "s", "n" },
 
   --- Nop

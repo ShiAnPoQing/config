@@ -34,8 +34,6 @@ my.keymap.set("o", "<space><space>h", "<cmd>lua my.motion.OPERATOR.first()<cr>")
 my.keymap.set("x", "<space><space>l", "<cmd>lua my.motion.VISUAL.last()<cr>")
 my.keymap.set("o", "<space><space>l", "<cmd>lua my.motion.OPERATOR.last()<cr>")
 
-my.keymap.set("x", "<space>w", "<cmd>lua my.insert.VISUAL.first_non_blank()<cr>")
-
 my.keymap.set("x", "<space>e", "<cmd>lua my.insert.VISUAL.last_non_blank()<cr>")
 
 my.keymap.set("x", "<space><space>w", "<cmd>lua my.insert.VISUAL.first()<CR>")

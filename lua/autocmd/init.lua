@@ -67,12 +67,12 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 --   end,
 -- })
 
-vim.api.nvim_create_autocmd("BufReadPost", {
-  pattern = "*",
-  callback = function()
-    vim.api.nvim_exec2([[silent! normal! g`"zv]], { output = false })
-  end,
-})
+-- vim.api.nvim_create_autocmd("BufReadPost", {
+--   pattern = "*",
+--   callback = function()
+--     vim.api.nvim_exec2([[silent! normal! g`"zv]], { output = false })
+--   end,
+-- })
 
 vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("custom-man-unlisted", { clear = true }),
