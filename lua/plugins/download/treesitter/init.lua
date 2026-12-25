@@ -129,6 +129,7 @@ return {
         pattern = vim.list_extend(langs, { "typescriptreact", "javascriptreact", "tex", "jsonc" }),
         callback = function()
           vim.treesitter.start()
+          vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         end,
       })
     end,

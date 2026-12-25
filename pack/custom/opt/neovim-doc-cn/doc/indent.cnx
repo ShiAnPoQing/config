@@ -1,0 +1,1015 @@
+*indent.txt*    Nvim
+
+
+		  VIM REFERENCE MANUAL	  by Bram Moolenaar
+
+
+==============================================================================
+自动缩进
+
+本文件关于缩进 C 程序和其他文件。
+
+                                      输入 |gO| 查看目录。
+
+==============================================================================
+1. 缩进 C 风格程序				*C-indenting*
+
+C 风格缩进的基础在用户手册的 |30.2| 节中解释。
+
+Vim 有用于自动缩进 C 风格程序文件的选项。许多编程语言包括 Java 和 C++ 非常接近地遵循 C 建立的格式约定。这些选项只影响缩进，不执行其他格式化。还有其他选项影响其他类型的格式化以及缩进，主要见 |format-comments|、|fo-table|、|gq| 和 |formatting|。
+
+实际上有四种主要可用的缩进方法，如果启用，每一个都会覆盖前一个，或者对 'indentexpr' 而言非空:
+'autoindent'	使用前一行的缩进。
+'smartindent'	类似 'autoindent'，但也识别一些 C 语法以在适当位置增加/减少缩进。
+'cindent'	比其他两个更聪明地工作，并可配置为不同的缩进风格。
+'indentexpr'	最灵活的: 求值一个表达式来计算一行的缩进。当非空时此方法覆盖其他方法。见 |indent-expression|。
+本节其余部分描述 'cindent' 选项。
+
+注意 'cindent' 缩进并不适用于每种代码场景。Vim 不是 C 编译器: 它不识别所有语法。一个要求是顶层函数的 "{" 在第一列。否则它们很容易与声明混淆。
+
+这五个选项控制 C 程序缩进:
+
+选项		描述 ~
+'cindent'	使 Vim 自动执行 C 程序缩进。
+'cinkeys'	指定在插入模式下哪些键触发重新缩进。
+'cinoptions'	设置你偏好的缩进风格。
+'cinwords'	定义在下一行开始额外缩进的关键字。
+'cinscopedecls'	定义被识别为 C++ 作用域声明的字符串。
+
+如果 'lisp' 未打开且 'equalprg' 为空，"=" 操作符使用 Vim 的内置算法缩进，而不是调用外部程序。
+
+关于如何为 C 代码文件自动设置 'cindent' 选项并为其他文件重置，见 |autocommand|。
+
+					*cinkeys-format* *indentkeys-format*
+'cinkeys' 选项是一个字符串，控制 Vim 在特定上下文中输入某些字符或命令时的缩进响应。注意这不仅触发 C 缩进。当 'indentexpr' 非空时使用 'indentkeys'。'cinkeys' 和 'indentkeys' 的格式相同。
+
+默认是 "0{,0},0),0],:,0#,!^F,o,O,e"，它指定缩进如下发生:
+
+	键	含义 ~
+	"0{"	如果你在一行中输入 "{" 作为第一个字符
+	"0}"	如果你在一行中输入 "}" 作为第一个字符
+	"0)"	如果你在一行中输入 ")" 作为第一个字符
+	"0]"	如果你在一行中输入 "]" 作为第一个字符
+	":"	如果你在标签或 case 语句后输入 ":"
+	"0#"	如果你在一行中输入 "#" 作为第一个字符
+	"!^F"	如果你输入 CTRL-F (它不会被插入)
+	"o"	如果你在任何地方输入 <CR> 或使用 "o" 命令 (不在插入模式中!)
+	"O"	如果你使用 "O" 命令 (不在插入模式中!)
+	"e"	如果你在行首为 "else" 输入第二个 'e'
+
+可以位于每个键之前的字符:				*i_CTRL-F*
+
+字符	含义 ~
+!	当 "!" 位于键之前时，Vim 不会插入该键，而是重新缩进当前行。这允许你定义一个命令键来重新缩进当前行。CTRL-F 是此目的的默认键。如果你为此定义 CTRL-I 要小心，因为 CTRL-I 是 <Tab> 的 ASCII 码。
+*	当 "*" 位于键之前时，Vim 会在插入键之前重新缩进行。如果 'cinkeys' 包含 "*<Return>"，Vim 在打开新行之前重新缩进当前行。
+0	当零位于键之前 (但出现在 "!" 或 "*" 之后) 时，Vim 只在键是你在一行中输入的第一个字符时重新缩进行。当用在 "=" 之前时，Vim 只在词之前只有空白时重新缩进行。
+
+当 "!" 和 "*" 都不在键之前时，Vim 在你输入键之后重新缩进行。所以 ";" 设置包含 ";" 的一行的缩进。
+
+特殊键名:
+
+	记法	含义 ~
+	<>	尖括号表示键的拼写名称。例如: "<Up>"、"<Ins>" (见 |key-notation|)。
+	^	前面有脱字符 (^) 的字母是控制字符。例如: "^F" 是 CTRL-F。
+	o	当你使用 "o" 命令或 Vim 在当前行下方打开新行时 (例如，当你在插入模式中输入 <Enter>) 重新缩进行。
+	O	当你使用 "O" 命令时重新缩进行。
+	e	当你输入第二个 'e' 时重新缩进以 "else" 开头的行。
+	:	当输入一个在标签或 case 语句之后的 ':' 时重新缩进行。对于 C++ 中 "class::method" 里的 ":" 不重新缩进。要对任何 ":" 重新缩进，使用 "<:>"。
+	=word	当输入 "word" 的最后一个字符时重新缩进。"word" 实际上可能是另一个词的一部分。因此 "=end" 会在输入 "endif" 或 "endwhile" 中的 "d" 时导致重新缩进。但在输入 "bend" 时不会。当补全产生以 "word" 开头的词时也重新缩进。"0=word" 在词之前只有空白时重新缩进。
+	=~word	类似 =word，但忽略大小写。
+
+如果你确实想在输入 'o'、'O'、'e'、'0'、'<'、'>'、"*"、':' 或 '!' 时重新缩进，分别对这些键使用 "<o>"、"<O>"、"<e>"、"<0>"、"<<"、">>"、"<*>"、"<:>" 或 "<!>"。
+
+对于 emacs 风格的缩进模式，即不是每次按 <Enter> 都缩进，而只在按 <Tab> 时缩进，我建议: >
+	:set cinkeys=0{,0},:,0#,!<Tab>,!^F
+你可能还想关闭 'autoindent'。
+
+注意: 如果你手动更改当前行的缩进，Vim 忽略该行的 cindent 设置。这防止 Vim 在你通过缩进中键入 <BS>、<Tab> 或 <Space> 或使用 CTRL-T 或 CTRL-D 更改缩进后重新缩进。
+
+						*cinoptions-values*
+'cinoptions' 选项设置 Vim 如何执行缩进。选项字符后的值可以是以下之一 (N 是任意数字):
+
+	值	含义 ~
+	N	缩进 N 个空格
+	-N	向左缩进 N 个空格
+	Ns	N 倍 'shiftwidth' 空格
+	-Ns	向左 N 倍 'shiftwidth' 空格
+
+在下面的列表中，
+"N" 表示你选择的数字 (数字可以为负)。当数字后有 's' 时，Vim 将数字乘以 'shiftwidth': "1s" 是 'shiftwidth'，"2s" 是两倍 'shiftwidth'，等等。你也可以使用小数点: "-0.5s" 是负半个 'shiftwidth'。
+下面的示例假设 'shiftwidth' 为 4。
+							*cino->*
+	>N    为"普通"缩进增加的数量。用于应该增加缩进的行之后 (以 "if"、左花括号等开头的行)。(默认 'shiftwidth')。
+
+		cino=		    cino=>2		cino=>2s >
+		  if (cond)	      if (cond)		  if (cond)
+		  {		      {			  {
+		      foo;		foo;			  foo;
+		  }		      }			  }
+<
+							*cino-e*
+	eN    如果左花括号在行尾 (更精确: 不是一行中的第一个字符)，则在一对花括号内部给当前缩进增加 N。当你希望 "{" 在行首时与 "{" 在行尾时有不同缩进时很有用。(默认 0)。
+
+		cino=		    cino=e2		cino=e-2 >
+		  if (cond) {	      if (cond) {	  if (cond) {
+		      foo;		    foo;	    foo;
+		  }		      }			  }
+		  else		      else		  else
+		  {		      {			  {
+		      bar;		  bar;		      bar;
+		  }		      }			  }
+<
+							*cino-n*
+	nN    为 "if"、"while" 等之后的语句给当前缩进增加 N，如果它不在花括号内。当你希望语句之前没有 "{" 时与有 "{" 之前有不同缩进时很有用。(默认 0)。
+
+		cino=		    cino=n2		cino=n-2 >
+		  if (cond)	      if (cond)		  if (cond)
+		      foo;		    foo;	    foo;
+		  else		      else		  else
+		  {		      {			  {
+		      bar;		  bar;		      bar;
+		  }		      }			  }
+<
+							*cino-f*
+	fN    将函数或其他块的第一个左花括号放在第 N 列。这仅适用于不在其他花括号内且位于行首的左花括号。花括号之后的内容相对于此花括号放置。(默认 0)。
+
+		cino=		    cino=f.5s		cino=f1s >
+		  func()	      func()		  func()
+		  {			{		      {
+		      int foo;		    int foo;		  int foo;
+<
+							*cino-{*
+	`{N`    将左花括号放在距离当前缩进 N 个字符处。这仅适用于在其他花括号内的左花括号。(默认 0)。
+
+		cino=		    cino={.5s		cino={1s >
+		  if (cond)	      if (cond)		  if (cond)
+		  {			{		      {
+		      foo;		  foo;		      foo;
+<
+							*cino-}*
+	`}N`    将右花括号放在距离匹配的左花括号 N 个字符处。(默认 0)。
+
+		cino=		    cino={2,}-0.5s	cino=}2 >
+		  if (cond)	      if (cond)		  if (cond)
+		  {			{		  {
+		      foo;		  foo;		      foo;
+		  }		      }			    }
+<
+							*cino-^*
+	^N    如果左花括号在第 0 列，则在一对花括号内部给当前缩进增加 N。这可以为整个函数指定不同缩进 (有些人可能喜欢设为负数)。(默认 0)。
+
+		cino=		    cino=^-2		cino=^-s >
+		  func()	      func()		  func()
+		  {		      {			  {
+		      if (cond)		if (cond)	  if (cond)
+		      {			{		  {
+			  a = b;	    a = b;	      a = b;
+		      }			}		  }
+		  }		      }			  }
+<
+							*cino-L*
+	LN    控制跳转标签的放置。如果 N 为负，标签将放在第 1 列。如果 N 非负，标签的缩进将是当前缩进减去 N。(默认 -1)。
+
+		cino=               cino=L2             cino=Ls >
+		  func()              func()              func()
+		  {                   {                   {
+		      {                   {                   {
+		          stmt;               stmt;               stmt;
+		  LABEL:                    LABEL:            LABEL:
+		      }                   }                   }
+		  }                   }                   }
+<
+							*cino-:*
+	:N    将 case 标签放在距离 switch() 的缩进 N 个字符处。(默认 'shiftwidth')。
+
+		cino=		    cino=:0 >
+		  switch (x)	      switch(x)
+		  {		      {
+		      case 1:	      case 1:
+			  a = b;	  a = b;
+		      default:	      default:
+		  }		      }
+<
+							*cino-=*
+	=N    将 case 标签之后出现的语句放在距离标签的缩进 N 个字符处。(默认 'shiftwidth')。
+
+		cino=		    cino==10 >
+		   case 11:		case 11:  a = a + 1;
+		       a = a + 1;		  b = b + 1;
+<
+							*cino-l*
+	lN    如果 N != 0，Vim 将对齐到 case 标签，而不是同一行中它之后的语句。
+
+		cino=			    cino=l1 >
+		    switch (a) {	      switch (a) {
+			case 1: {		  case 1: {
+				    break;	      break;
+				}		  }
+<
+							*cino-b*
+	bN    如果 N != 0，Vim 将最后的 "break" 与 case 标签对齐，因此 case..break 看起来像一种块。(默认: 0)。
+	      当使用 1 时，考虑将 "0=break" 添加到 'cinkeys'。
+
+		cino=		    cino=b1 >
+		  switch (x)	      switch(x)
+		  {		      {
+		      case 1:		  case 1:
+			  a = b;	      a = b;
+			  break;	  break;
+
+		      default:		  default:
+			  a = 0;	      a = 0;
+			  break;	  break;
+		  }		      }
+<
+							*cino-g*
+	gN    将 C++ 作用域声明放在距离它们所在块的缩进 N 个字符处。(默认 'shiftwidth')。默认情况下，作用域声明是 "public:"、"protected:" 或 "private:"。可以用 'cinscopedecls' 选项调整。
+
+		cino=		    cino=g0 >
+		  {		      {
+		      public:	      public:
+			  a = b;	  a = b;
+		      private:	      private:
+		  }		      }
+<
+							*cino-h*
+	hN    将 C++ 作用域声明之后出现的语句放在距离标签的缩进 N 个字符处。(默认 'shiftwidth')。
+
+		cino=		    cino=h10 >
+		   public:		public:   a = a + 1;
+		       a = a + 1;		  b = b + 1;
+<
+							*cino-N*
+	NN    在 C++ namespace 内部的缩进比普通块额外多 N 个字符。(默认 0)。
+
+		cino=			   cino=N-s >
+		  namespace {                namespace {
+		      void function();       void function();
+		  }                          }
+
+		  namespace my               namespace my
+		  {                          {
+		      void function();       void function();
+		  }                          }
+<
+							*cino-E*
+	EN    在 C++ 链接说明 (extern "C" 或 extern "C++") 内部的缩进比普通块额外多 N 个字符。(默认 0)。
+
+		cino=			   cino=E-s >
+		  extern "C" {               extern "C" {
+		      void function();       void function();
+		  }                          }
+
+		  extern "C"                 extern "C"
+		  {                          {
+		      void function();       void function();
+		  }                          }
+<
+							*cino-p*
+	pN    K&R 风格函数声明的参数声明将距离边距缩进 N 个字符。(默认 'shiftwidth')。
+
+		cino=		    cino=p0		cino=p2s >
+		  func(a, b)	      func(a, b)	  func(a, b)
+		      int a;	      int a;			  int a;
+		      char b;	      char b;			  char b;
+<
+							*cino-t*
+	tN    将函数返回类型声明距离边距缩进 N 个字符。(默认 'shiftwidth')。
+
+		cino=		    cino=t0		cino=t7 >
+		      int	      int			 int
+		  func()	      func()		  func()
+<
+							*cino-i*
+	iN    缩进 C++ 基类声明和构造函数初始化，如果它们在新行开始 (否则它们对齐在 ':' 的右侧)。(默认 'shiftwidth')。
+
+		cino=			  cino=i0 >
+		  class MyClass :	    class MyClass :
+		      public BaseClass      public BaseClass
+		  {}			    {}
+		  MyClass::MyClass() :	    MyClass::MyClass() :
+		      BaseClass(3)	    BaseClass(3)
+		  {}			    {}
+<
+							*cino-+*
+	+N    在函数内部将续行 (溢出到下一行的行) 额外缩进 N 个字符。(默认 'shiftwidth')。
+              在函数外部，当上一行以反斜杠结尾时，使用 2 * N。
+
+		cino=			  cino=+10 >
+		  a = b + 9 *		    a = b + 9 *
+		      c;			      c;
+<
+							*cino-c*
+	cN    在注释开始符之后缩进注释行，当没有其他文本可对齐时，距离注释开始符 N 个字符。(默认 3)。另见 |format-comments|。
+
+		cino=			  cino=c5 >
+		  /*			    /*
+		     text.			 text.
+		   */			     */
+<
+							*cino-C*
+	CN    当 N 非零时，即使注释开始符后有其他文本，也按上面 c 标志指定的量缩进注释行。(默认 0)。
+
+		cino=c0			  cino=c0,C1 >
+		  /********		    /********
+		    text.		    text.
+		  ********/		    ********/
+<	      (示例使用 ":set comments& comments-=s1:/* comments^=s0:/*")
+
+							*cino-/*
+	/N    将注释行额外缩进 N 个字符。(默认 0)。
+		cino=			  cino=/4 >
+		  a = b;		    a = b;
+		  /* comment */			/* comment */
+		  c = d;		    c = d;
+<
+							*cino-(*
+	(N    在未闭合括号中时，距离有未闭合括号的行缩进 N 个字符。为每个额外的未闭合括号增加一个 'shiftwidth'。当 N 为 0 或未闭合括号是其行中第一个非空白字符时，与未闭合括号后的下一个非空白字符对齐。(默认 'shiftwidth' * 2)。
+
+		cino=			  cino=(0 >
+		  if (c1 && (c2 ||	    if (c1 && (c2 ||
+			      c3))		       c3))
+		      foo;			foo;
+		  if (c1 &&		    if (c1 &&
+			  (c2 || c3))		(c2 || c3))
+		     {			       {
+<
+							*cino-u*
+	uN    与 (N 相同，但用于深一层的嵌套级别。(默认 'shiftwidth')。
+
+		cino=			  cino=u2 >
+		  if (c123456789	    if (c123456789
+			  && (c22345		    && (c22345
+			      || c3))		      || c3))
+<
+							*cino-U*
+	UN    当 N 非零时，如果未闭合括号是其行中第一个非空白字符，则不忽略由 ( 或 u 指定的缩进。(默认 0)。
+
+		cino= 或 cino=(s	  cino=(s,U1 >
+		  c = c1 &&		    c = c1 &&
+		      (				(
+		       c2 ||			    c2 ||
+		       c3			    c3
+		      ) && c4;			) && c4;
+<
+							*cino-w*
+	wN    在未闭合括号中且 N 非零时，并且分别使用 "(0" 或 "u0"，或使用 "U0" 且未闭合括号是其行中第一个非空白字符时，与未闭合括号后紧接的字符对齐，而不是与第一个非空白字符对齐。(默认 0)。
+
+		cino=(0			  cino=(0,w1 >
+		  if (   c1		    if (   c1
+			 && (   c2		&& (   c2
+				|| c3))		    || c3))
+		      foo;			foo;
+<
+							*cino-W*
+	WN    在未闭合括号中且 N 非零时，并且分别使用 "(0" 或 "u0"，且未闭合括号是其行中最后一个非空白字符且不是右括号时，将下一行相对于外部上下文 (即行的开始或下一个未闭合括号) 缩进 N 个字符。(默认: 0)。
+
+		cino=(0			   cino=(0,W4 >
+		  a_long_line(		    a_long_line(
+			      argument,		argument,
+			      argument);	argument);
+		  a_short_line(argument,    a_short_line(argument,
+			       argument);		 argument);
+<
+							*cino-k*
+	kN    在跟随 "if"、"for" 或 "while" 的未闭合括号中且 N 非零时，覆盖由 "(N" 定义的行为: 使缩进相对于外部上下文 (即 "if"、"for" 或 "while" 所在的行) 为 N 个字符。对更深层嵌套没有影响。只对 "if"、"for" 和 "while" 条件影响像 "wN" 这样的标志。如果为 0，则默认为 "(N" 标志定义的行为。(默认: 0)。
+
+		cino=(0			   cino=(0,ks >
+		  if (condition1	    if (condition1
+		      && condition2)		    && condition2)
+		      action();			action();
+		  function(argument1	    function(argument1
+			   && argument2);	     && argument2);
+<
+							*cino-m*
+	mN    当 N 非零时，将以右括号开头的行与具有匹配左括号的行的第一个字符对齐。(默认 0)。
+
+		cino=(s			  cino=(s,m1 >
+		  c = c1 && (		    c = c1 && (
+		      c2 ||			c2 ||
+		      c3			c3
+		      ) && c4;		    ) && c4;
+		  if (			    if (
+		      c1 && c2			c1 && c2
+		     )			    )
+		      foo;			foo;
+<
+							*cino-M*
+	MN    当 N 非零时，将以右括号开头的行与上一行的第一个字符对齐。(默认 0)。
+
+		cino=			  cino=M1 >
+		  if (cond1 &&		    if (cond1 &&
+			 cond2			   cond2
+		     )				   )
+<
+				*java-cinoptions* *java-indenting* *cino-j*
+	jN    正确缩进 Java 匿名类。也适用于 Javascript。值 'N' 目前未使用但必须非零 (例如 'j1')。'j1' 将正确缩进例如以下代码片段: >
+
+		object.add(new ChangeListener() {
+		    public void stateChanged(ChangeEvent e) {
+			do_something();
+		    }
+		});
+<
+			*javascript-cinoptions* *javascript-indenting* *cino-J*
+	JN    通过不将 JavaScript 对象声明与标签混淆来正确缩进它们。值 'N' 目前未使用但必须非零 (例如 'J1')。如果你启用这个，你可能还想设置 |cino-j|。 >
+
+		var bar = {
+		    foo: {
+			that: this,
+			some: ok,
+		    },
+		    "bar":{
+			a : 2,
+			b: "123abc",
+			x: 4,
+			"y": 5
+		    }
+		}
+<
+								*cino-)*
+	)N    Vim 最多搜索 N 行远的未闭合括号。这限制了搜索括号所需的时间。(默认 20 行)。
+
+								*cino-star*
+	`*N`    Vim 最多搜索 N 行远的未闭合注释。这限制了搜索注释开始所需的时间。如果你的 `/* */` 注释在 N 行后停止缩进，这就是你想更改的值。
+	      (默认 70 行)。
+
+								*cino-#*
+	#N    当 N 非零时识别以 '#' 开头的 shell/Perl 注释，不识别预处理器行；允许右移以 "#" 开头的行。
+	      当 N 为零 (默认): 不识别 '#' 注释，识别预处理器行；右移以 "#" 开头的行不起作用。
+
+								*cino-P*
+	PN    当 N 非零时识别 C pragmas，并像任何其他代码一样缩进它们；不涉及其他预处理器指令。
+	      当 N 为零 (默认): 不识别 C pragmas，将它们像其他每个预处理器指令一样对待。
+
+
+默认值完整写出为: >
+	cinoptions=>s,e0,n0,f0,{0,}0,^0,L-1,:s,=s,l0,b0,gs,hs,N0,E0,ps,ts,is,+s,
+			c3,C0,/0,(2s,us,U0,w0,W0,k0,m0,j0,J0,)20,*70,#0,P0
+
+Vim 在以下情况将一行放在第 1 列:
+- 它以 '#' 开头 (预处理器指令)，如果 'cinkeys' 包含 '#0'。
+- 它以标签开头 (关键字后跟 ':'，不是 "case" 和 "default") 且 'cinoptions' 不包含正值的 'L' 条目。
+- 任何缩进组合导致该行缩进小于 0。
+
+==============================================================================
+2. 按表达式缩进				*indent-expression*
+
+使用灵活缩进的基础在用户手册的 |30.3| 节中解释。
+
+如果你想写自己的缩进文件，它必须设置 'indentexpr' 选项。设置 'indentkeys' 选项通常很有用。
+关于提示见 $VIMRUNTIME/indent/README.txt 文件。
+关于示例见 $VIMRUNTIME/indent 目录。
+
+
+关于特定缩进文件的说明 ~
+
+
+CLOJURE					*ft-clojure-indent* *clojure-indent*
+
+Clojure 缩进与传统 Lisp 有些不同，部分由于使用方括号和花括号，其他方面由于社区约定。这些约定并非普遍遵循，所以 Clojure 缩进脚本提供了一些配置选项。
+
+
+							*g:clojure_maxlines*
+
+设置 `searchpairpos()` 的最大扫描距离。较大的值以性能换取处理非常长形式时的正确性。值为 0 将无限制扫描。默认是 300。
+
+
+						*g:clojure_fuzzy_indent*
+					*g:clojure_fuzzy_indent_patterns*
+					*g:clojure_fuzzy_indent_blacklist*
+
+'lispwords' 选项是一个逗号分隔的词列表，标记特殊形式，其子形式应以两个空格缩进。
+
+例如:
+>
+	(defn bad []
+	      "Incorrect indentation")
+
+	(defn good []
+	  "Correct indentation")
+<
+如果你想用 |pattern| 而不是指定 'lispwords'，你可以使用模糊缩进特性:
+>
+	" 默认
+	let g:clojure_fuzzy_indent = 1
+	let g:clojure_fuzzy_indent_patterns = ['^with', '^def', '^let']
+	let g:clojure_fuzzy_indent_blacklist =
+		\ ['-fn$', '\v^with-%(meta|out-str|loading-context)$']
+<
+|g:clojure_fuzzy_indent_patterns| 和 |g:clojure_fuzzy_indent_blacklist| 是模式列表，将与列表头部的未限定符号匹配。这意味着像 `"^foo"` 这样的模式将匹配所有这些候选: `foobar`、`my.ns/foobar` 和 `#'foobar`。
+
+每个候选词按此顺序测试特殊处理:
+
+	1. 如果词字面上在 'lispwords' 中则返回 true
+	2. 如果词匹配 |g:clojure_fuzzy_indent_blacklist| 中的模式则返回 false
+	3. 如果词匹配 |g:clojure_fuzzy_indent_patterns| 中的模式则返回 true
+	4. 否则返回 false 并正常缩进
+
+
+					*g:clojure_special_indent_words*
+
+Clojure 中的一些形式缩进使得每个子形式只缩进两个空格，无论 'lispwords'。如果你有应该以这种特殊方式缩进的自定义构造，你可以将你的符号添加到下面的默认列表。
+>
+	" 默认
+	let g:clojure_special_indent_words =
+	   \ 'deftype,defrecord,reify,proxy,extend-type,extend-protocol,letfn'
+<
+
+					*g:clojure_align_multiline_strings*
+
+将多行字符串中的后续行对齐到开引号后的列，而不是同一列。
+
+例如:
+>
+	(def default
+	  "Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do
+	  eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
+	  enim ad minim veniam, quis nostrud exercitation ullamco laboris
+	  nisi ut aliquip ex ea commodo consequat.")
+
+	(def aligned
+	  "Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do
+	   eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
+	   enim ad minim veniam, quis nostrud exercitation ullamco laboris
+	   nisi ut aliquip ex ea commodo consequat.")
+<
+
+						*g:clojure_align_subforms*
+
+默认情况下，看起来像函数调用且其头部子形式在自己的行上的带括号复合形式的后续子形式相对于左括号缩进两个空格:
+>
+	(foo
+	  bar
+	  baz)
+<
+将此选项设为 `1` 会改变此行为，使所有子形式对齐到同一列，模拟 clojure-mode.el 的默认行为:
+>
+	(foo
+	 bar
+	 baz)
+<
+
+FORTRAN							*ft-fortran-indent*
+
+块 if、select case、select type、select rank、where、forall、type、interface、associate、block、enum、critical 和 change team 构造被缩进。子程序、函数、模块和程序块的缩进是可选的。注释、带标签语句和续行在自由源形式中缩进，而在固定源形式中不缩进，因为左边距要求。因此当使用固定源形式时，带标签语句和续行需要手动缩进修正。关于用于检测源格式的方法的进一步讨论见 |ft-fortran-syntax|。
+
+Do 循环 ~
+默认所有 do 循环不缩进。在 Fortran 中 do 循环可以是非结构化的，有 (可能多个) 循环结束于几乎任意类型的带标签可执行语句。正确缩进需要编译器质量的解析。以任意类型带标签语句结束的 do 循环的旧代码可以用 Tidy 等精细程序缩进。结构化 do/continue 循环也不缩进，因为 continue 语句用于结束 do 循环之外的目的。像 Tidy 这样的程序可以将结构化 do/continue 循环转换为 do/enddo 形式。do/enddo 种类的 do 循环可以缩进。如果你只使用 do/enddo 形式的结构化循环，你应该通过在 vimrc 中如下设置 fortran_do_enddo 变量来声明这一点 >
+
+   let fortran_do_enddo=1
+
+在这种情况下 do 循环将被缩进。如果你所有循环都只在例如 .f90 文件中是 do/enddo 类型，那么你应该用自动命令设置缓冲区标志，例如 >
+
+  au! BufRead,BufNewFile *.f90 let b:fortran_do_enddo=1
+
+以使 .f90 文件中的 do 循环缩进，而在具有其他扩展名如 .for 的 Fortran 文件中保持不变。
+
+程序单元 ~
+程序单元 (子程序、函数、模块和程序块) 的缩进可以通过设置变量 fortran_indent_more 增加，通过设置变量 fortran_indent_less 减少。这些变量可以在你的 vimrc 中为所有 fortran 文件设置如下 >
+
+  let fortran_indent_less=1
+
+可以通过如下设置相应的缓冲区本地变量实现更细粒度的控制 >
+
+  let b:fortran_indent_less=1
+
+
+HTML				*ft-html-indent* *html-indent* *html-indenting*
+
+这是关于你可以在 vimrc 中设置以自定义 HTML 缩进的变量。
+
+你可以设置 <script> 和 <style> "blocktags" 之后第一行的缩进 (默认 "zero"): >
+
+      :let g:html_indent_script1 = "inc"
+      :let g:html_indent_style1 = "inc"
+<
+      值	含义 ~
+      "zero"	零缩进
+      "auto"	自动缩进 (与 blocktag 相同缩进)
+      "inc"	自动缩进 + 一个缩进步
+
+你可以设置打开 <tag 行后属性的缩进: >
+
+      :let g:html_indent_attribute = 1
+<
+      值	含义 ~
+      1		自动缩进，比 <tag 多一个缩进步
+      2		自动缩进，两个缩进步 (默认)
+      > 2	自动缩进，更多缩进步
+
+许多标签默认增加后续内容的缩进 (见脚本中的 "Add Indent Tags")。你可以用以下添加更多标签: >
+
+      :let g:html_indent_inctags = "html,body,head,tbody"
+
+你也可以用以下移除这样的标签: >
+
+      :let g:html_indent_autotags = "th,td,tr,tfoot,thead"
+
+两个变量的默认值为空。注意: 初始的 "inctags" 每个 Vim 会话只定义一次。
+
+用户变量只在脚本被 source 时读取。要在会话期间启用你的更改而不重新加载 HTML 文件，你可以手动执行: >
+
+      :call HtmlIndent_CheckUserSettings()
+
+详情:
+  计算具有 "alien" 内容的 "blocktags" 内部缩进: >
+      BLOCKTAG   INDENT EXPR	    WHEN APPLICABLE
+      <script> : {customizable}	    如果块的第一行
+	       : cindent(v:lnum)    如果属性为空或包含 "java"
+	       : -1		    否则 (vbscript、tcl、...)
+      <style>  : {customizable}	    如果块的第一行
+	       : GetCSSIndent()	    否则
+      <!-- --> : -1
+<
+IDRIS2							*ft-idris2-indent*
+
+Idris 2 缩进可以通过几个变量配置，这些变量控制不同语言构造的缩进级别:
+
+"g:idris2_indent_if" 变量控制 `if` 语句后 `then` 和 `else` 块的缩进。默认 3。
+
+"g:idris2_indent_case" 变量控制 `case` 表达式中模式的缩进。默认 5。
+
+"g:idris2_indent_let" 变量控制 `let` 绑定后的缩进。默认 4。
+
+"g:idris2_indent_rewrite" 变量控制 `rewrite` 表达式后的缩进。默认 8。
+
+"g:idris2_indent_where" 变量控制 `where` 块的缩进。默认 6。
+
+"g:idris2_indent_do" 变量控制 `do` 块中的缩进。默认 3。
+
+示例配置: >
+
+	let g:idris2_indent_if = 2
+	let g:idris2_indent_case = 4
+	let g:idris2_indent_let = 4
+	let g:idris2_indent_rewrite = 8
+	let g:idris2_indent_where = 6
+	let g:idris2_indent_do = 3
+<
+
+MATLAB			*ft-matlab-indent* *matlab-indent* *matlab-indenting*
+
+MATLAB Editor/Debugger Language Preferences 中的 Function indenting format 设置对应于: >
+    :let g:MATLAB_function_indent = {0, 1 或 2 (默认)}
+
+其中 0 是 Classic，1 是 Indent nested functions，2 是 Indent all functions。
+
+
+PHP				*ft-php-indent* *php-indent* *php-indenting*
+
+注意:	PHP 文件只有在 PHP |syntax| 激活时才会正确缩进。
+
+如果你正在编辑 Unix 'fileformat' 的文件且换行前存在 '\r' 字符，缩进不会正确进行；你必须先用类似命令移除那些无用字符: >
+
+    :%s /\r$//g
+
+或者，你可以简单地 |:let| 变量 PHP_removeCRwhenUnix 为 1，脚本将在 Vim 加载 PHP 文件时 (在每个 |BufRead|) 静默移除它们。
+
+选项: ~
+
+PHP 缩进可以通过修改一些全局变量的值以几种方式更改:
+
+					*php-comment* *PHP_autoformatcomment*
+默认不启用注释自动格式化 (如果你想使用自己的 'formatoptions'): >
+    :let g:PHP_autoformatcomment = 0
+
+否则，'t' 将从 'formatoptions' 字符串中移除并添加 "qrowcb"，更多信息见 |fo-table|。
+
+
+							*PHP_outdentSLComments*
+为单行注释添加额外缩进: >
+    :let g:PHP_outdentSLComments = N
+
+其中 N 是要添加的 'shiftwidth' 数量。
+
+只有单行注释会受影响，例如: >
+    # Comment
+    // Comment
+    /* Comment */
+<
+
+							*PHP_default_indenting*
+为每个 PHP 行添加额外缩进，N 是要添加的 'shiftwidth' 数量: >
+    :let g:PHP_default_indenting = N
+
+例如，N = 1 时，这将给出:
+>
+    <?php
+	if (!isset($History_lst_sel))
+	    if (!isset($History_lst_sel))
+		if (!isset($History_lst_sel)) {
+		    $History_lst_sel=0;
+		} else
+		    $foo="bar";
+
+	$command_hist = TRUE;
+    ?>
+(注意 PHP 容器标记和代码之间的额外缩进)
+
+							*PHP_outdentphpescape*
+将 PHP 转义标签缩进为周围非 PHP 代码 (只影响 PHP 转义标签): >
+    :let g:PHP_outdentphpescape = 0
+<
+
+							*PHP_removeCRwhenUnix*
+当 'fileformat' 设为 Unix 时自动移除 '\r' 字符: >
+    :let g:PHP_removeCRwhenUnix = 1
+<
+
+							*PHP_BracesAtCodeLevel*
+将花括号缩进到与其包含的代码相同的级别: >
+    :let g:PHP_BracesAtCodeLevel = 1
+
+这将给出以下结果: >
+    if ($foo)
+	{
+	foo();
+	}
+而不是: >
+    if ($foo)
+    {
+	foo();
+    }
+
+注意:	如果使用此选项，缩进会稍慢，因为某些优化不可用。
+
+					*PHP_vintage_case_default_indent*
+缩进 switch() 块中的 'case:' 和 'default:' 语句: >
+    :let g:PHP_vintage_case_default_indent = 1
+
+在 PHP 中 'case/default' 块内不需要花括号，因此 'case:' 和 'default:' 缩进到与 'switch()' 相同的级别以避免无意义缩进。你可以使用上述选项返回传统方式。
+
+							*PHP_noArrowMatching*
+默认缩进脚本将通过匹配 '->' 的位置来缩进多行链式调用: >
+
+    $user_name_very_long->name()
+                        ->age()
+                        ->info();
+<
+你可以通过将此选项设为 1 恢复到经典缩进方式: >
+    :let g:PHP_noArrowMatching = 1
+<
+你将获得以下结果: >
+
+    $user_name_very_long->name()
+        ->age()
+        ->info();
+<
+
+					*PHP_IndentFunctionCallParameters*
+为多行函数调用中的参数添加额外缩进级别。 >
+    let g:PHP_IndentFunctionCallParameters = 1
+
+函数调用参数将额外缩进 1 级。对于两个空格缩进: >
+
+    function call_the_thing(
+      $with_this,
+      $and_that
+    ) {
+      $this->do_the_thing(
+          $with_this,
+          $and_that
+      );
+    }
+<
+
+				*PHP_IndentFunctionDeclarationParameters*
+为多行函数定义中的参数添加额外缩进级别。 >
+    let g:PHP_IndentFunctionDeclarationParameters = 1
+<
+声明中的函数参数将额外缩进 1 级。对于两个空格缩进: >
+
+    function call_the_thing(
+        $with_this,
+        $and_that
+    ) {
+      $this->do_the_thing(
+        $with_this,
+        $and_that
+      );
+    }
+<
+
+PYTHON							*ft-python-indent*
+
+缩进量可以用 `g:python_indent` |Dictionary| 设置，需要在添加项目之前创建: >
+	let g:python_indent = {}
+给出的示例是默认值。注意字典值被设置为表达式，这样你之后可以更改 'shiftwidth' 的值而无需更新这些值。
+
+左括号后的缩进: >
+	let g:python_indent.open_paren = 'shiftwidth() * 2'
+嵌套括号后的缩进: >
+	let g:python_indent.nested_paren = 'shiftwidth()'
+续行的缩进: >
+	let g:python_indent.continue = 'shiftwidth() * 2'
+
+默认情况下，多行构造上的右括号对齐在上一行第一个非空白字符之下。
+如果你更喜欢它对齐在开始多行构造的行的第一个字符之下，重置此键: >
+	let g:python_indent.closed_paren_align_last_line = v:false
+
+该方法使用 |searchpair()| 向后查找未闭合括号。这有时可能很慢，因此它在 150 毫秒后超时。如果你注意到缩进不正确，你可以设置更大的超时毫秒数: >
+	let g:python_indent.searchpair_timeout = 500
+
+如果向后查找未闭合括号仍然太慢，特别是在复制粘贴操作期间，或者你不需要多行括号内缩进，你可以完全禁用此特性: >
+	let g:python_indent.disable_parentheses_indenting = 1
+
+为了向后兼容，也支持这些变量: >
+	g:pyindent_open_paren
+	g:pyindent_nested_paren
+	g:pyindent_continue
+	g:pyindent_searchpair_timeout
+	g:pyindent_disable_parentheses_indenting
+
+
+R								*ft-r-indent*
+
+如果函数参数跨多行则对齐。如果你不喜欢函数参数对齐，在你的 |vimrc| 中放入:
+>
+   let r_indent_align_args = 0
+<
+所有以注释字符 # 开头的行获得与普通 R 代码相同的缩进级别。Emacs/ESS 用户可能习惯于以单个 # 开头的行缩进到第 40 列，## 按 R 代码缩进，### 不缩进。如果你更喜欢以注释字符开头的行像 Emacs/ESS 那样对齐，在你的 |vimrc| 中放入:
+>
+   let r_indent_ess_comments = 1
+<
+如果你更喜欢以单个 # 开头的行对齐到不同于第 40 列的列，你应该为变量 r_indent_comment_column 设置新值，如下例:
+>
+   let r_indent_comment_column = 30
+<
+以 "<-" 结尾的行之后的任何代码都被缩进。Emacs/ESS 如果代码是顶层函数则不缩进。如果你在这方面更喜欢类似 Emacs/ESS 的行为，在你的 |vimrc| 中放入:
+>
+   let r_indent_ess_compatible = 1
+<
+下面是启用和不启用此选项时的缩进示例:
+>
+   ### r_indent_ess_compatible = 1           ### r_indent_ess_compatible = 0
+   foo <-                                    foo <-
+       function(x)                               function(x)
+   {                                             {
+       paste(x)                                      paste(x)
+   }                                             }
+<
+代码将在匹配模式 `'\(&\||\|+\|-\|\*\|/\|=\|\~\|%\|->\)\s*$'` 的行之后缩进。如果你希望在不同模式匹配的行之后缩进，你应该在你的 |vimrc| 中设置 `r_indent_op_pattern` 的适当值。
+
+
+SHELL							*ft-sh-indent*
+
+shell 文件中各种情况应用的缩进量可以通过在 |Dictionary| b:sh_indent_defaults 中将以下键设置为特定量，或设置为引用将返回所需量的函数的 |Funcref| 来配置:
+
+b:sh_indent_options["default"]	默认缩进量。
+
+b:sh_indent_options["continuation-line"]
+				为续行添加的缩进量。
+
+b:sh_indent_options["case-labels"]
+				为 case 标签添加的缩进量。
+				(实际上未实现)
+
+b:sh_indent_options["case-statements"]
+				为 case 语句添加的缩进量。
+
+b:sh_indent_options["case-breaks"]
+				为 case break 添加 (或更可能移除) 的缩进量。
+
+VERILOG							*ft-verilog-indent*
+
+一般块语句如 if、for、case、always、initial、function、specify 和 begin 等被缩进。模块块语句 (第一级块) 默认不缩进。你可以通过在 vimrc 中如下设置变量打开缩进: >
+
+  let b:verilog_indent_modules = 1
+
+然后模块块将被缩进。要停止这个，移除变量: >
+
+  :unlet b:verilog_indent_modules
+
+要只为 Verilog 文件设置变量。可以使用以下语句: >
+
+  au BufReadPost * if exists("b:current_syntax")
+  au BufReadPost *   if b:current_syntax == "verilog"
+  au BufReadPost *     let b:verilog_indent_modules = 1
+  au BufReadPost *   endif
+  au BufReadPost * endif
+
+此外，设置变量 b:verilog_indent_width 来更改缩进宽度 (默认是 'shiftwidth'): >
+
+  let b:verilog_indent_width = 4
+  let b:verilog_indent_width = shiftwidth() * 2
+
+另外，你可以打开详细模式用于调试问题: >
+
+  let b:verilog_indent_verbose = 1
+
+确保先执行 ":set cmdheight=2" 以允许显示消息。
+
+
+VHDL							*ft-vhdl-indent*
+
+默认执行 generic/port mapping 语句的对齐。这导致以下对齐示例: >
+
+  ENTITY sync IS
+  PORT (
+         clk        : IN  STD_LOGIC;
+         reset_n    : IN  STD_LOGIC;
+         data_input : IN  STD_LOGIC;
+         data_out   : OUT STD_LOGIC
+       );
+  END ENTITY sync;
+
+要关闭这个，将 >
+
+  let g:vhdl_indent_genportmap = 0
+
+添加到 vimrc 文件，这导致前面的对齐示例变为: >
+
+  ENTITY sync IS
+  PORT (
+    clk        : IN  STD_LOGIC;
+    reset_n    : IN  STD_LOGIC;
+    data_input : IN  STD_LOGIC;
+    data_out   : OUT STD_LOGIC
+  );
+  END ENTITY sync;
+
+
+默认执行右侧赋值 "<=" 语句的对齐。这导致以下对齐示例: >
+
+  sig_out <= (bus_a(1) AND
+             (sig_b OR sig_c)) OR
+             (bus_a(0) AND sig_d);
+
+要关闭这个，将 >
+
+  let g:vhdl_indent_rhsassign = 0
+
+添加到 vimrc 文件，这导致前面的对齐示例变为: >
+
+  sig_out <= (bus_a(1) AND
+    (sig_b OR sig_c)) OR
+    (bus_a(0) AND sig_d);
+
+
+整行注释 (以 "--" 开头的行) 被缩进以与非常前一行的注释对齐，前提是 "--" 后跟空白。
+
+例如: >
+
+  sig_a <= sig_b; -- start of a comment
+                  -- continuation of the comment
+                  -- more of the same comment
+
+在插入模式中，输入 "-- " (注意空格 " ") 后，按 CTRL-F 将当前 "-- " 与前一行的 "--" 对齐。
+
+如果非常前一行不包含 "--"，那么整行注释将与下一个非空白且不是整行注释的行的开始对齐。
+
+缩进以下代码: >
+
+  sig_c <= sig_d; -- comment 0
+         -- comment 1
+               -- comment 2
+    --debug_code:
+    --PROCESS(debug_in)
+         --BEGIN
+            --  FOR i IN 15 DOWNTO 0 LOOP
+             --    debug_out(8*i+7 DOWNTO 8*i) <= debug_in(15-i);
+            --  END LOOP;
+     --END PROCESS debug_code;
+
+      -- comment 3
+  sig_e <= sig_f; -- comment 4
+           -- comment 5
+
+结果为: >
+
+  sig_c <= sig_d; -- comment 0
+                  -- comment 1
+                  -- comment 2
+  --debug_code:
+  --PROCESS(debug_in)
+  --BEGIN
+  --  FOR i IN 15 DOWNTO 0 LOOP
+  --    debug_out(8*i+7 DOWNTO 8*i) <= debug_in(15-i);
+  --  END LOOP;
+  --END PROCESS debug_code;
+
+  -- comment 3
+  sig_e <= sig_f; -- comment 4
+                  -- comment 5
+
+注意 "--debug_code:" 不与 "-- comment 2" 对齐，因为在 "--debug_code:" 中 "--" 后没有空白。
+
+鉴于注释缩进的动态性质，缩进应该做两次。第一遍，代码将被缩进。第二遍，整行注释将根据正确缩进的代码进行缩进。
+
+
+VIM							*ft-vim-indent*
+							*g:vim_indent_cont*
+对于缩进 Vim 脚本，有一个变量指定续行 (以反斜杠开头的行) 的缩进量: >
+
+	:let g:vim_indent_cont = shiftwidth() * 3
+
+三倍 shiftwidth 是默认值。
+
+YAML							*ft-yaml-indent*
+
+默认情况下，yaml 缩进脚本不尝试检测多行标量。如果你想启用这个，设置以下变量: >
+
+  let g:yaml_indent_multiline_scalar = 1
+<
+ vim:tw=78:ts=8:noet:ft=help:norl:

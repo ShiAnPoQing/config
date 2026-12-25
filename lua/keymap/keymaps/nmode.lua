@@ -87,7 +87,7 @@ return {
     desc = "[insert]: non blank line end [count] insert",
   },
   ["<space><space>h"] = {
-    "<Cmd>lua my.insert.NORMAL.line_end(0)<cr>",
+    "<Cmd>lua my.win.cursor.motion.NORMAL.line_start(0)<Cr>",
     "n",
     desc = "[motion]: line start",
   },

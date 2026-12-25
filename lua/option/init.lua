@@ -407,17 +407,75 @@ expandtab: boolean, default: false                      local to buffer
 --]]
 vim.o.expandtab = true
 
+--[[
+:h indent.txt
+:h 'autoindent'
+:h 'smartindent'
+:h 'cindent'
+:h 'cinkeys'
+:h 'cinoptions'
+:h 'cinwords'
+:h 'cinscopedecls'
+:h 'indentexpr'
+:h 'indentkeys'
+
+如果启用或非空('indentexpr')，每一个都会覆盖前一个
+
+local to buffer  'autoindent'  使用前一行的缩进
+local to buffer  'smartindent' 类似 'autoindent'，但也识别一些 C 语法以在适当位置增加/减少缩进
+local to buffer  'cindent'     比其他两个更聪明地工作，并可配置为不同的缩进风格，并不适用于每种代码场景
+local to buffer  'indentexpr'  最灵活的: 求值一个表达式来计算一行的缩进。当非空时此方法覆盖其他方法
+
+默认置位 'autoindent': 开始新行时从当前行复制缩进 <CR> o O
+  删除缩进:
+    1. 除了 <BS> 或 CTRL-D 之外没有输入任何内容，然后输入 <Esc>、CTRL-O 或 <CR>，缩进再次被删除。
+    2. 将光标移动到另一行具有相同的效果
+
+如果置位 'smartindent': 开始新行时进行智能自动缩进, 通常使用 'smartindent' 时也应开启 'autoindent'
+
+- 以 '{' 结尾的行后
+- 在以 'cinwords' 中的关键字开头的行之后
+- 在以 "}" 开头的行之前（仅使用 "O" 命令时）
+- 当在新行中输入 '}' 作为第一个字符时，该行获得与匹配的 "{" 相同的缩进
+- 当在新行中输入 '#' 作为第一个字符时，移除该行的缩进， '#' 放在第一列。下一行恢复缩进
+  使用 ">>" 命令时，以 '#' 开头的行不右移
+
+
+如果置位 'cindent': 启用自动 C 程序缩进
+
+  'cinkeys'       指定在插入模式下哪些键触发重新缩进。
+                  default: "0{,0},0),0],:,0#,!^F,o,O,e"
+                  "0{"  如果你在一行中输入 "{" 作为第一个字符
+                  "0}"  如果你在一行中输入 "}" 作为第一个字符
+                  "0)"  如果你在一行中输入 ")" 作为第一个字符
+                  "0]"  如果你在一行中输入 "]" 作为第一个字符
+                  ":"   如果你在标签或 case 语句后输入 ":"
+                  "0#"  如果你在一行中输入 "#" 作为第一个字符
+                  "!^F" 如果你输入 CTRL-F (它不会被插入)
+                  "o"   如果你在任何地方输入 <CR> 或使用 "o" 命令 (不在插入模式中!)
+                  "O"   如果你使用 "O" 命令 (不在插入模式中!)
+                  "e"   如果你在行首为 "else" 输入第二个 'e'
+  'cinoptions'    设置你偏好的缩进风格。
+
+  'cinwords'      定义在下一行开始额外缩进的关键字。
+                  default: "if,else,while,do,for,switch"
+                  注意 'ignorecase' 不用于 'cinwords'。如果大小写不重要，同时包含关键字的大写和小写： "if,If,IF"
+  'cinscopedecls' 定义被识别为 C++ 作用域声明的字符串。
+                  default: "public,protected,private"
+
+如果 'indentexpr' 非空: 求值以获得行正确缩进的表达式
+
+  'indentkeys'    指定在插入模式下哪些键触发重新缩进。
+                  default: "0{,0},0),0],:,0#,!^F,o,O,e"
+--]]
+
+-- use nvim-treesitter
+-- FileTtype: vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+
+-- as fallback
 vim.o.autoindent = true
--- indentexpr
--- indentkeys
--- 启用自动 C 程序缩进
-vim.o.cindent = true
--- copyindent
--- cinkeys
--- cinoptions
--- cinwords
--- 在开始新行时进行智能自动缩进
 vim.o.smartindent = true
+-- copyindent
 
 -----------------------------------------------------------------------
 -- Line wrap & Line break
