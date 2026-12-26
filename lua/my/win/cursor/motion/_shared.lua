@@ -223,7 +223,8 @@ function M.create_pattern_motion(pattern, offset, kind)
       if not wrap then
         search_position_opts.finish = cursor[1]
       end
-      local pos = my.buf.search_position(pattern, cursor, search_position_opts)
+      local pos = my.buf._search_word_position(cursor, search_position_opts)
+      -- local pos = my.buf.search_position(pattern, cursor, search_position_opts)
       if pos then
         return pos
       end

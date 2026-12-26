@@ -40,4 +40,16 @@ function M.defer_require(root, mod)
   })
 end
 
+--- @return '"'|'*'|'+'
+function M.get_yank_default_regname()
+  local clipboard = vim.opt.clipboard:get()
+  if #clipboard == 0 then
+    return '"'
+  end
+  if #clipboard == 1 and clipboard[1] == "unnamed" then
+    return "*"
+  end
+  return "+"
+end
+
 return M

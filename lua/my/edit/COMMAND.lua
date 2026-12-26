@@ -129,7 +129,7 @@ do
 end
 
 do
-  function M.delete_to_line_first_non_blank_character()
+  function M.delete_to_non_blank_line_start()
     local cmd, pos = get_cmdline_and_cmdpos()
     if pos == 1 then
       return
@@ -143,7 +143,7 @@ do
     vim.fn.setcmdline(left_part .. cmd:sub(pos), #left_part + 1)
   end
 
-  function M.delete_to_line_last_non_blank_character()
+  function M.delete_to_non_blank_line_end()
     local cmd, pos = get_cmdline_and_cmdpos()
     if #cmd == pos - 1 then
       return
@@ -156,7 +156,7 @@ do
     vim.fn.setcmdline(cmd:sub(1, pos - 1) .. cmd:sub(new_pos + 1), pos)
   end
 
-  function M.delete_to_line_first_character()
+  function M.delete_to_line_start()
     local cmd, pos = get_cmdline_and_cmdpos()
     if pos == 1 then
       return
@@ -164,12 +164,94 @@ do
     vim.fn.setcmdline(cmd:sub(pos), 1)
   end
 
-  function M.delete_to_line_last_character()
+  function M.delete_to_line_end()
     local cmd, pos = get_cmdline_and_cmdpos()
     if #cmd == pos - 1 then
       return
     end
     vim.fn.setcmdline(cmd:sub(1, pos - 1), pos)
+  end
+end
+
+do
+  --- @param count integer
+  --- @param regname? string
+  function M.yank_to_word_start(count, regname)
+    vim.validate("count", count, "number")
+    vim.validate("regname", regname, "string", true)
+    regname = regname or my.util.get_yank_default_regname()
+  end
+
+  --- @param count integer
+  --- @param regname? string
+  function M.yank_to_word_end(count, regname)
+    vim.validate("count", count, "number")
+    vim.validate("regname", regname, "string", true)
+    regname = regname or my.util.get_yank_default_regname()
+  end
+
+  --- @param count integer
+  --- @param regname? string
+  function M.yank_to_WORD_start(count, regname)
+    vim.validate("count", count, "number")
+    vim.validate("regname", regname, "string", true)
+    regname = regname or my.util.get_yank_default_regname()
+  end
+
+  --- @param count integer
+  --- @param regname? string
+  function M.yank_to_WORD_end(count, regname)
+    vim.validate("count", count, "number")
+    vim.validate("regname", regname, "string", true)
+    regname = regname or my.util.get_yank_default_regname()
+  end
+
+  --- @param regname? string
+  function M.yank_cword(regname)
+    vim.validate("regname", regname, "string", true)
+    regname = regname or my.util.get_yank_default_regname()
+  end
+
+  --- @param regname? string
+  function M.yank_cWORD(regname)
+    vim.validate("regname", regname, "string", true)
+    regname = regname or my.util.get_yank_default_regname()
+  end
+
+  --- @param regname? string
+  function M.yank_to_line_end(regname)
+    vim.validate("regname", regname, "string", true)
+    regname = regname or my.util.get_yank_default_regname()
+    local cmd, pos = get_cmdline_and_cmdpos()
+    if pos == #cmd + 1 then
+      return
+    end
+    local text = cmd:sub(pos - 1)
+    vim.fn.setreg(regname, text)
+  end
+
+  --- @param regname? string
+  function M.yank_to_line_start(regname)
+    vim.validate("regname", regname, "string", true)
+    regname = regname or my.util.get_yank_default_regname()
+    local cmd, pos = get_cmdline_and_cmdpos()
+    if pos == 1 then
+      return
+    end
+    local text = cmd:sub(1, pos - 1)
+    vim.fn.setreg(regname, text)
+  end
+
+  --- @param regname? string
+  function M.yank_to_non_blank_line_end(regname)
+    vim.validate("regname", regname, "string", true)
+    regname = regname or my.util.get_yank_default_regname()
+  end
+
+  --- @param regname? string
+  function M.yank_to_non_blank_line_start(regname)
+    vim.validate("regname", regname, "string", true)
+    regname = regname or my.util.get_yank_default_regname()
   end
 end
 

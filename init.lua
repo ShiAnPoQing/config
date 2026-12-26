@@ -1,12 +1,4 @@
 require("my")
-vim.pack.add({ { src = "https://github.com/BrokenSunny/native-packer", version = "branch" } })
-require("test")
-require("keymap")
-require("lsp")
-require("window")
-require("command")
-require("autocmd")
-
 do
   if vim.env.TERM == "xterm-ghostty" or vim.env.TERM == "tmux-256color" then
     my.key.set("<c-9>", "<F19>")
@@ -16,6 +8,13 @@ do
     my.key.set("<c-space>", "<S-esc>")
   end
 end
+vim.pack.add({ { src = "https://github.com/BrokenSunny/native-packer", version = "branch" } })
+require("test")
+require("keymap")
+require("lsp")
+require("window")
+require("command")
+require("autocmd")
 
 require("native-packer").add({
   require("plugins.download.style"),

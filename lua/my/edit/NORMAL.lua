@@ -40,4 +40,140 @@ function M.move_line(count)
   end
 end
 
+--- @class my.edit.NORMAL.start_visual.Opts
+--- @field on_leave? fun(ctx)
+
+local visual_modes = { char = "v", line = "V", block = "" }
+
+--- @param mode "char"|"line"|"block"
+--- @param opts? my.edit.NORMAL.start_visual.Opts
+function M.start_visual(mode, opts)
+  vim.validate("mode", mode, "string")
+  vim.validate("opts", opts, "table", true)
+  opts = opts or {}
+  local key = visual_modes[mode]
+  if not key then
+    error("my.edit.NORMAL.start_visual(): mode must be one of {'char' 'line', 'block'}", 2)
+  end
+  local on_leave = opts.on_leave
+  if on_leave then
+    if not type(on_leave) == "function" then
+      error("my.edit.NORMAL.start_visual(): on_leave must be a function", 2)
+    end
+    vim.api.nvim_create_autocmd("CmdAtom", {
+      callback = function(ev)
+        if ev.data.type == "visual" then
+          my.util.try(on_leave)
+          return true
+        end
+      end,
+    })
+  end
+  vim.cmd(string.format("normal! %s", key))
+end
+
+--- @param mode "char"|"line"|"block"
+--- @param opts table<string, any>
+function M.start_visual_with_options(mode, opts)
+  vim.validate("mode", mode, "string")
+  vim.validate("opts", opts, "table")
+  local key = visual_modes[mode]
+  if not key then
+    error("my.edit.NORMAL.start_visual_with_options(): opts.type must be one of {'char' 'line', 'block'}", 2)
+  end
+  opts = vim.deepcopy(opts)
+  local old_options = {}
+  for k, v in pairs(opts) do
+    old_options[k] = vim.api.nvim_get_option_value(k, { scope = "local" })
+    vim.api.nvim_set_option_value(k, v, { scope = "local" })
+  end
+  local id = vim.api.nvim_create_autocmd("OptionSet", {
+    callback = function(ev)
+      if old_options[ev.match] ~= nil then
+        old_options[ev.match] = vim.v.option_new
+      end
+    end,
+  })
+  vim.api.nvim_create_autocmd("CmdAtom", {
+    callback = function(ev)
+      if ev.data.type == "visual" then
+        for k, v in pairs(old_options) do
+          vim.api.nvim_set_option_value(k, v, { scope = "local" })
+        end
+        vim.api.nvim_del_autocmd(id)
+        return true
+      end
+    end,
+  })
+  vim.cmd(string.format("normal! %s", key))
+end
+
+--- @class my.edit.NORMAL.start_insert.Opts
+--- @field on_leave? fun(ctx)
+
+local insert_modes = { insert = "i", append = "a" }
+
+--- @param mode "insert"|"append"
+--- @param opts? my.edit.NORMAL.start_insert.Opts
+function M.start_insert(mode, opts)
+  vim.validate("mode", mode, "string")
+  vim.validate("opts", opts, "table", true)
+  local key = insert_modes[mode]
+  if not key then
+    error("my.edit.NORMAL.start_insert(): mode must be one of {'insert', 'append'}", 2)
+  end
+  opts = opts or {}
+  local on_leave = opts.on_leave
+  if on_leave then
+    if not type(on_leave) == "function" then
+      error("my.edit.NORMAL.start_insert(): on_leave must be a function", 2)
+    end
+    vim.api.nvim_create_autocmd("CmdAtom", {
+      callback = function(ev)
+        if ev.data.type == "insert" then
+          my.util.try(on_leave)
+          return true
+        end
+      end,
+    })
+  end
+  vim.api.nvim_feedkeys(key, "n", false)
+end
+
+--- @param mode "insert"|"append"
+--- @param opts table<string, any>
+function M.start_insert_with_options(mode, opts)
+  vim.validate("mode", mode, "string")
+  vim.validate("opts", opts, "table")
+  local key = insert_modes(mode)
+  if not key then
+    error("my.edit.NORMAL.start_insert_with_options(): mode must be one of {'insert', 'append'}", 2)
+  end
+  opts = vim.deepcopy(opts)
+  local old_options = {}
+  for k, v in pairs(opts) do
+    old_options[k] = vim.api.nvim_get_option_value(k, { scope = "local" })
+    vim.api.nvim_set_option_value(k, v, { scope = "local" })
+  end
+  local id = vim.api.nvim_create_autocmd("OptionSet", {
+    callback = function(ev)
+      if old_options[ev.match] ~= nil then
+        old_options[ev.match] = vim.v.option_new
+      end
+    end,
+  })
+  vim.api.nvim_create_autocmd("CmdAtom", {
+    callback = function(ev)
+      if ev.data.type == "insert" then
+        for k, v in pairs(old_options) do
+          vim.api.nvim_set_option_value(k, v, { scope = "local" })
+        end
+        vim.api.nvim_del_autocmd(id)
+        return true
+      end
+    end,
+  })
+  vim.api.nvim_feedkeys(key, "n", false)
+end
+
 return M

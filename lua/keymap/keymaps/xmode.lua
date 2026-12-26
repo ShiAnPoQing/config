@@ -281,13 +281,28 @@ return {
     desc = "[textobject]: inner treesitter node",
   },
   --- Edit
-  -- ["<space><C-v>"] = {
-  --   function()
-  --     local mode = vim.api.nvim_get_mode().mode
-  --     if mode == "" then
-  --     end
-  --   end,
-  -- },
+  ["sv"] = {
+    function()
+      local mode = vim.api.nvim_get_mode().mode
+      local v = vim.opt_local.virtualedit:get() --[[@as table<string>]]
+
+      vim.api.nvim_create_autocmd("CmdAtom", {
+        callback = function(ev)
+          if ev.data.type == "visual" then
+            return true
+          end
+        end,
+      })
+
+      if mode == "" then
+        if vim.list_contains(v, "block") then
+          vim.wo.virtualedit = "none"
+        end
+      end
+    end,
+    "x",
+    desc = "[edit]: swith virtualedit[temporary]",
+  },
   ["<bs>"] = { "c", "x" },
   --- Nop
   ["<space>"] = { "<nop>", "x" },

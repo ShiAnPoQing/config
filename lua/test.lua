@@ -619,6 +619,7 @@ do
       end
       return
     end
+    vim.print("count")
     local _, chords = vim.keycode(typed:sub(0, -5), true)
     chords = vim.list_slice(chords or {}, 2)
     for _, chord in ipairs(chords or {}) do

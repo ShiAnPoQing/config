@@ -690,7 +690,7 @@ do
     if type(count) == "number" then
       return
     end
-    vim.notify(string.format("my.search_str_from: count expected number, but got %s", type(count)))
+    vim.notify(string.format("my.search_str(): count expected number, but got %s", type(count)))
   end
 
   --- @class my.search_str.Result
@@ -784,8 +784,8 @@ do
   my.mode.create({
     mode = "io",
     pmode = "i",
-    key = "<C-M-F13>",
-    enter = function(ctx)
+    leader = "<C-M-F13>",
+    on_start = function(ctx)
       my.var.set("ioperator", ctx.operator)
       vim.api.nvim_exec_autocmds("User", {
         pattern = "MyModeEnter",
@@ -800,7 +800,7 @@ do
 
   --- @param operator "y"|"d"
   function my.start_insert_operator(operator)
-    my.mode.enter("io", {
+    my.mode.start("io", {
       operator = operator,
     })
   end

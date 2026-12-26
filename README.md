@@ -75,3 +75,46 @@ my.win[win].cursor.set
 1. 处于按键序列等待状态时，回退已输入的按键
 1. 处于计数序列等待状态时，回退已输入的数字
 1. 否则，回退原始映射
+
+### Mappings
+
+#### NORMAL mode mappings
+
+1. motion:
+   1. pattern motion:
+      1. char motion:
+         `h`
+         `l`
+      1. word motion:
+         `i(I)`
+         `<space>i(<space>I)(<S-Space>I)`
+         `<space>o(<space>O)(<S-Space>O)`
+         `o(O)`
+   1. line motion:
+      `j`
+      `k`
+
+#### OPERATOR-PENDING mode mappings
+
+#### INSERT mode mappings
+
+#### REPLACE mode mappings
+
+#### VISUAL mode mappings
+
+#### SELECT mode mappings
+
+#### COMMAND mode mappings
+
+#### TERMINAL mode mappings
+
+#### FileType mappings
+
+#### BufType mappings
+
+### Command-line
+
+builtin command
+custom command
+proxy builtin command(仅对进入 Command-line 执行的 builtin command 有效)
+proxy custom command(仅对进入 Command-line 执行的 builtin command 有效)

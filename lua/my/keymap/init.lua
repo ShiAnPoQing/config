@@ -1,17 +1,6 @@
 --- @class my.keymap
 local M = vim._defer_require("my.keymap", {})
 
-local mode_infos = {
-  ["io"] = {
-    leader = "<C-M-F13>",
-    wrap = function(rhs)
-      local result = rhs()
-      my.var.set("mode", nil)
-      return result
-    end,
-  },
-}
-
 --- @class my.keymap.set.Opts: vim.keymap.set.Opts
 --- @field trans? boolean
 
@@ -36,10 +25,10 @@ function M.set(modes, lhs, rhs, opts)
   for _, mode in ipairs(modes) do
     if mode == "io" then
       for _, l in ipairs(lhs) do
-        local info = my.mode.get(mode)
-        vim.keymap.set("i", info.key .. l, function()
+        local info = my.mode.get_info(mode)
+        vim.keymap.set("i", info.leader .. l, function()
           local r = rhs()
-          my.mode.leave(mode)
+          my.mode.stop(mode)
           return r
         end, opts)
       end

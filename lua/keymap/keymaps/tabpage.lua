@@ -56,7 +56,6 @@ return {
       vim.ui.input({
         prompt = "New Tab Edit: ",
         completion = "file",
-        -- highlight = function(input) end,
       }, function(input)
         if not input then
           return

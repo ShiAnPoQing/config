@@ -1,12 +1,25 @@
 --- @class my.mode
-local M = {}
+local M = my.module.defer_require("my.mode", {
+  NORMAL = true,
+  ["n"] = "NORMAL",
+  VISUAL = true,
+  ["x"] = "VISUAL",
+  SELECT = true,
+  ["s"] = "SELECT",
+  COMMAND = true,
+  ["c"] = "COMMAND",
+  OPERATOR = true,
+  ["o"] = "OPERATOR",
+  INSERT = true,
+  ["i"] = "INSERT",
+})
 
 --- @class my.mode.create.Opts
 --- @field mode string mode
 --- @field pmode string parent mode
---- @field key string
---- @field enter? fun(ctx: table)
---- @field leave? fun(ctx: table)
+--- @field leader string
+--- @field on_start? fun(ctx: table)
+--- @field on_stop? fun(ctx: table)
 
 --- @class my.mode.Config: my.mode.create.Opts
 
@@ -18,7 +31,8 @@ function M.create(config)
   vim.validate("config", config, "table")
   vim.validate("config.mode", config.mode, "string")
   vim.validate("config.pmode", config.pmode, "string")
-  vim.validate("config.key", config.key, "string")
+  vim.validate("config.key", config.leader, "string")
+  config = vim.deepcopy(config)
   if modes[config.mode] then
     error(string.format('my.mode.create(): Mode "%s" already exists', config.mode))
     return
@@ -28,13 +42,13 @@ end
 
 --- @param mode string
 --- @return my.mode.Config
-function M.get(mode)
-  return modes[mode]
+function M.get_info(mode)
+  return vim.deepcopy(modes[mode])
 end
 
 --- @param mode string
 --- @param ctx any
-function M.enter(mode, ctx)
+function M.start(mode, ctx)
   vim.validate("mode", mode, "string")
   local cfg = modes[mode]
   if not cfg then
@@ -47,22 +61,19 @@ function M.enter(mode, ctx)
     return
   end
   my.var.set("mode", mode)
-  if type(cfg.enter) == "function" then
-    cfg.enter(ctx)
-  end
-  vim.api.nvim_feedkeys(vim.keycode(cfg.key), "mit", false)
+  my.util.try(cfg.on_start, ctx)
+  vim.api.nvim_feedkeys(vim.keycode(cfg.leader), "mit", false)
 end
 
-function M.leave(mode, ctx)
+--- @param mode string
+function M.stop(mode, ctx)
   vim.validate("mode", mode, "string")
   local cfg = modes[mode]
   if not cfg then
     error(string.format('my.mode.enter(): Mode "%s" is undefined', mode))
     return
   end
-  if type(cfg.leave) == "function" then
-    cfg.leave(ctx)
-  end
+  my.util.try(cfg.on_stop, ctx)
   my.var.set("mode", nil)
 end
 

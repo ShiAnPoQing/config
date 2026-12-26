@@ -269,17 +269,6 @@ do
     return 0
   end
 
-  local function get_yank_default_regname()
-    local clipboard = vim.opt.clipboard:get()
-    if #clipboard == 0 then
-      return '"'
-    end
-    if #clipboard == 1 and clipboard[1] == "unnamed" then
-      return "*"
-    end
-    return "+"
-  end
-
   local function hl_yank(start_row, start_col, end_row, end_col)
     local ns = vim.api.nvim_create_namespace("my.edit.yank")
     vim.hl.range(0, ns, "IncSearch", { start_row, start_col }, { end_row - 1, end_col }, { timeout = 100 })
@@ -301,7 +290,7 @@ do
     vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
     count = normalize_nonzero_count(count)
-    regname = regname or get_yank_default_regname()
+    regname = regname or my.util.get_yank_default_regname()
     my.win.cursor.each(function(cursor)
       yank_to_pattern_pos(word_pattern, get_pattern_start, cursor, count, regname)
     end)
@@ -313,7 +302,7 @@ do
     vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
     count = normalize_nonzero_count(count)
-    regname = regname or get_yank_default_regname()
+    regname = regname or my.util.get_yank_default_regname()
     my.win.cursor.each(function(cursor)
       yank_to_pattern_pos(WORD_pattern, get_pattern_start, cursor, count, regname)
     end)
@@ -325,7 +314,7 @@ do
     vim.validate("regname", regname, "string", true)
     vim.validate("count", count, "number")
     count = normalize_nonzero_count(count)
-    regname = regname or get_yank_default_regname()
+    regname = regname or my.util.get_yank_default_regname()
     my.win[0].cursor.each(function(cursor)
       yank_to_pattern_pos(word_pattern, get_pattern_end, cursor, count, regname)
     end)
@@ -337,7 +326,7 @@ do
     vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
     count = normalize_nonzero_count(count)
-    regname = regname or get_yank_default_regname()
+    regname = regname or my.util.get_yank_default_regname()
     my.win.cursor.each(function(cursor)
       yank_to_pattern_pos(WORD_pattern, get_pattern_end, cursor, count, regname)
     end)
@@ -346,7 +335,7 @@ do
   --- @param regname? string
   function M.yank_cword(regname)
     vim.validate("regname", regname, "string", true)
-    regname = regname or get_yank_default_regname()
+    regname = regname or my.util.get_yank_default_regname()
     local cursor = vim.api.nvim_win_get_cursor(0)
     local results = my.buf.search([[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)\|\(\s\+\)]], cursor, {
       strict = false,
@@ -372,7 +361,7 @@ do
   --- @param regname? string
   function M.yank_cWORD(regname)
     vim.validate("regname", regname, "string", true)
-    regname = regname or get_yank_default_regname()
+    regname = regname or my.util.get_yank_default_regname()
   end
 
   --- @param count integer
@@ -381,7 +370,7 @@ do
     vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
     count = math.floor(count)
-    regname = regname or get_yank_default_regname()
+    regname = regname or my.util.get_yank_default_regname()
     local buf = vim.api.nvim_get_current_buf()
     local cursor = vim.api.nvim_win_get_cursor(0)
     local start_row, end_row
@@ -412,7 +401,7 @@ do
       error("count must be >= 0, but got " .. count, 2)
     end
     count = math.floor(count)
-    regname = regname or get_yank_default_regname()
+    regname = regname or my.util.get_yank_default_regname()
     local buf = vim.api.nvim_get_current_buf()
     local cursor = vim.api.nvim_win_get_cursor(0)
     local lnum = cursor[1]
@@ -440,7 +429,7 @@ do
       error("count must be >= 0, but got " .. count, 2)
     end
     count = math.floor(count)
-    regname = regname or get_yank_default_regname()
+    regname = regname or my.util.get_yank_default_regname()
     local buf = vim.api.nvim_get_current_buf()
     local cursor = vim.api.nvim_win_get_cursor(0)
     local lnum = cursor[1]
@@ -466,7 +455,7 @@ do
     vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
     count = math.abs(math.floor(count))
-    regname = regname or get_yank_default_regname()
+    regname = regname or my.util.get_yank_default_regname()
     local buf = vim.api.nvim_get_current_buf()
     local cursor = vim.api.nvim_win_get_cursor(0)
     local lnum = cursor[1]
@@ -501,7 +490,7 @@ do
     vim.validate("count", count, "number")
     vim.validate("regname", regname, "string", true)
     count = math.abs(math.floor(count))
-    regname = regname or get_yank_default_regname()
+    regname = regname or my.util.get_yank_default_regname()
     local buf = vim.api.nvim_get_current_buf()
     local cursor = vim.api.nvim_win_get_cursor(0)
     local lnum = cursor[1]

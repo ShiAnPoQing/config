@@ -41,6 +41,7 @@ end)
 
 require("command.commands.buffer")
 require("command.commands.help")
+require("command.commands.tabpage")
 
 vim.keymap.set("n", "<Plug>(InsertCascading)", "<Cmd>lua _insert_cmd_cascading()<CR>")
 

@@ -215,61 +215,89 @@ return {
   -- },
   ["<C-space><C-h>"] = {
     function()
-      my.edit["c"].delete_to_line_first_non_blank_character()
+      my.edit["c"].delete_to_non_blank_line_start()
     end,
     "c",
     desc = "[edit]: delete to first non-blank character(smart)",
   },
   ["<C-space><C-l>"] = {
     function()
-      my.edit["c"].delete_to_line_last_non_blank_character()
+      my.edit["c"].delete_to_non_blank_line_end()
     end,
     "c",
     desc = "[edit]: delete to last non-blank character(smart)",
   },
   ["<C-space><C-space><C-h>"] = {
     function()
-      my.edit["c"].delete_to_line_first_character()
+      my.edit["c"].delete_to_line_start()
     end,
     "c",
     desc = "[edit]: delete to first character",
   },
   ["<C-space><C-space><C-l>"] = {
     function()
-      my.edit["c"].delete_to_line_last_character()
+      my.edit["c"].delete_to_line_end()
     end,
     "c",
     desc = "[edit]: delete to last character",
   },
   ["<C-space><C-space><C-S-h>"] = {
     function()
-      my.edit["c"].delete_to_line_first_character()
+      my.edit["c"].delete_to_line_start()
     end,
     "c",
     desc = "[edit]: delete to first character",
   },
   ["<C-space><C-space><C-S-l>"] = {
     function()
-      my.edit["c"].delete_to_line_last_character()
+      my.edit["c"].delete_to_line_end()
     end,
     "c",
     desc = "[edit]: delete to last character",
   },
   ["<C-u>"] = {
     function()
-      my.edit["c"].delete_to_line_first_character()
+      my.edit["c"].delete_to_line_start()
     end,
     "c",
     desc = "[edit]: delete to first character",
   },
   ["<M-u>"] = {
     function()
-      my.edit["c"].delete_to_line_last_character()
+      my.edit["c"].delete_to_line_end()
     end,
     "c",
     desc = "[edit]: delete to last character",
   },
-
+  --- Edit
+  ["<M-y><M-Space><M-h>"] = {
+    function()
+      my.edit.COMMAND.yank_to_non_blank_line_start()
+    end,
+    "c",
+    desc = "[edit]: yank to non blank line start",
+  },
+  ["<M-y><M-Space><M-l>"] = {
+    function()
+      my.edit.COMMAND.yank_to_non_blank_line_end()
+    end,
+    "c",
+    desc = "[edit]: yank to non blank line end",
+  },
+  ["<M-y><M-Space><M-Space><M-h>"] = {
+    function()
+      my.edit.COMMAND.yank_to_line_start()
+    end,
+    "c",
+    desc = "[edit]: yank to line start",
+  },
+  ["<M-y><M-Space><M-Space><M-l>"] = {
+    function()
+      my.edit.COMMAND.yank_to_line_end()
+    end,
+    "c",
+    desc = "[edit]: yank to line end",
+  },
   --- Nop
   ["<C-W>"] = { "<nop>", "c" },
 }

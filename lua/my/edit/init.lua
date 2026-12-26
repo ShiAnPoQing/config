@@ -108,4 +108,9 @@ function M.move_line(count)
   my.util.try(M[mode], count)
 end
 
+--- @class my.edit.start_visual.Opts
+
+--- @param opts? my.edit.start_visual.Opts
+function M.start_visual(opts) end
+
 return M

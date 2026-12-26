@@ -1860,20 +1860,54 @@ return {
   --- Edit
   ["<space><C-v>"] = {
     function()
-      local virtualedit = vim.wo.virtualedit
-      vim.wo.virtualedit = "all"
-      vim.api.nvim_feedkeys(vim.keycode("<C-v>"), "n", false)
+      local old_ve = vim.wo.virtualedit
+      local t_ve = vim.opt_local.virtualedit:get() --[[@as table<string>]]
+      local win = vim.api.nvim_get_current_win()
+      vim.wo.virtualedit = (vim.list_contains(t_ve, "all") or vim.list_contains(t_ve, "block")) and "none" or "block"
+      local id = vim.api.nvim_create_autocmd("OptionSet", {
+        pattern = "virtualedit",
+        callback = function()
+          old_ve = vim.v.option_new
+        end,
+      })
       vim.api.nvim_create_autocmd("CmdAtom", {
         callback = function(ev)
           if ev.data.type == "visual" then
-            vim.wo.virtualedit = virtualedit
+            vim.wo[win].virtualedit = old_ve
+            vim.api.nvim_del_autocmd(id)
             return true
           end
         end,
       })
+      vim.cmd("normal! ")
     end,
     "n",
-    desc = "[edit]: start Visual mode blockwise[temporary]",
+    desc = "[edit]: start visual mode blockwise[temporary]",
+  },
+  ["<C-space><C-v>"] = {
+    function()
+      local old_ve = vim.wo.virtualedit
+      local t_ve = vim.opt_local.virtualedit:get() --[[@as table<string>]]
+      local win = vim.api.nvim_get_current_win()
+      vim.wo.virtualedit = (vim.list_contains(t_ve, "all") or vim.list_contains(t_ve, "block")) and "none" or "block"
+      local id = vim.api.nvim_create_autocmd("OptionSet", {
+        callback = function()
+          old_ve = vim.v.option_new
+        end,
+      })
+      vim.api.nvim_create_autocmd("CmdAtom", {
+        callback = function(ev)
+          if ev.data.type == "visual" then
+            vim.wo[win].virtualedit = old_ve
+            vim.api.nvim_del_autocmd(id)
+            return true
+          end
+        end,
+      })
+      vim.cmd("normal! ")
+    end,
+    "n",
+    desc = "[edit]: start visual mode blockwise[temporary]",
   },
   ["<bs>"] = { "s", "n" },
 

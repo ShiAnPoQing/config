@@ -1,0 +1,435 @@
+*visual.txt*    Nvim
+
+
+		  VIM REFERENCE MANUAL	  by Bram Moolenaar
+
+
+==============================================================================
+可视模式				*Visual* *Visual-mode* *visual-mode*
+
+可视模式是一种灵活且简单的方式，用于为操作符选择一段文本。它是选择文本块的唯一方式 (|visual-block|)。
+
+这在用户手册的 |04.4| 节中介绍。
+
+                                      输入 |gO| 查看目录。
+
+==============================================================================
+1. 使用可视模式					*visual-use*
+
+使用可视模式由三部分组成:
+1. 用 "v"、"V" 或 CTRL-V 标记文本的开始。
+   光标下的字符将用作开始。
+2. 移动到文本的末尾。
+   从可视模式开始处直到并包括光标下字符的文本被高亮。
+3. 输入一个操作符命令。
+   高亮的字符将被操作。
+
+|hl-Visual| 组决定可视选择的高亮。
+'virtualedit' 选项可用于允许将光标定位到没有实际字符的位置。
+
+高亮的文本通常包括光标下的字符。
+然而，当 'selection' 选项设为 "exclusive" 且光标在可视区域之后时，光标下的字符不被包括。
+
+使用 "v" 时，开始位置之前和结束位置之后的文本不会被高亮。然而，所有大写和非字母操作符，除了 "~" 和 "U"，无论如何都会作用于整行。见下面的操作符列表。
+
+							*visual-block*
+使用 CTRL-V (块状可视模式) 时，高亮的文本将是开始位置和光标之间的矩形。然而，一些操作符无论如何都会作用于整行 (见下面的列表)。更改和替换操作符将删除高亮的文本，然后在左上角位置开始插入。
+
+==============================================================================
+2. 开始和停止可视模式				*visual-start*
+
+[count]v						*v* *charwise-visual*
+			开始逐字符可视模式。
+			带 [count] 时，选择与上次可视操作相同数量的字符或行，但在当前光标位置，乘以 [count]。
+			当上次可视操作是在块上时，块的宽度和高度都乘以 [count]。
+			当没有上次可视操作时，选择 [count] 个字符。这类似于将光标向右移动 N * [count] 个字符。当 'selection' 不是 "exclusive" 时少一个。
+
+[count]V						*V* *linewise-visual*
+			开始逐行可视模式。
+			带 [count] 时，选择与上次可视操作相同数量的行，但在当前光标位置，乘以 [count]。当没有上次可视操作时，选择 [count] 行。
+
+[count]CTRL-V					*CTRL-V* *blockwise-visual*
+			开始块状可视模式。
+
+如果你在可视模式中使用 <Esc>、点击鼠标左键或使用任何跳转到另一个缓冲区的命令，高亮停止且没有文本受影响。同样当你在逐字符可视模式中按 "v"、在块状可视模式中按 "CTRL-V" 或在逐行可视模式中按 "V"。如果你按 CTRL-Z，高亮停止且编辑器被挂起或启动新 shell |CTRL-Z|。
+
+	      输入后的新模式:		*v_v* *v_CTRL-V* *v_V*
+
+旧模式		"v"	"CTRL-V"		"V" ~
+普通		可视	块状可视	逐行可视
+可视		普通	块状可视	逐行可视
+块状可视	可视	普通			逐行可视
+逐行可视	可视	块状可视		普通
+
+gv						*gv* *v_gv* *reselect-Visual*
+			以之前的可视区域和模式开始可视模式。在可视模式中，当前和之前的可视区域被交换。在可视模式中使用 "p" 或 "P" 后，放入的文本将被选中。
+
+			内部创建临时可视选择的操作符目标 (|gn|、"d<C-v>j"、|omap-info| 文本对象) 不更新之前的 ("gv") 区域 (也不更新 |'<| |'>|、|visualmode()|)。
+
+gn							*gn* *v_gn*
+			像用 `n` 一样向前搜索上次使用的搜索模式，并开始可视模式以选择匹配。如果光标在匹配上，可视选择它。如果有待处理的操作符，对匹配进行操作。
+			例如，"dgn" 删除下一个匹配的文本。如果可视模式激活，扩展选择直到下一个匹配的末尾。
+
+			可视标记 |'<| |'>| 不被改变，所以带 |/\%V| 模式的 "cgn" 可以用 |.| 重复。
+
+			'wrapscan' 适用。
+			注意: 与 `n` 不同，搜索方向不取决于之前的搜索命令。
+
+gN							*gN* *v_gN*
+			类似 |gn| 但向后搜索，像用 `N` 一样。
+
+							*<LeftMouse>*
+<LeftMouse>		设置当前光标位置。如果可视模式激活则停止它。只在 'mouse' 选项包含 'n' 或 'a' 时。如果位置在屏幕上最后一行 'so' 行内，文本向上滚动。如果位置在屏幕上第一行 'so' 行内，文本向下滚动。
+
+							*<RightMouse>*
+<RightMouse>		如果可视模式未激活则开始它。从光标位置到点击位置的文本被高亮。如果可视模式已经激活，将高亮文本的开始或结束 (以较近者为准) 移动到点击位置。只在 'mouse' 选项包含 'n' 或 'a' 时。
+
+			注意: 当 'mousemodel' 设为 "popup" 时，必须使用 <S-LeftMouse> 而不是 <RightMouse>。
+
+							*<LeftRelease>*
+<LeftRelease>		如果不在与 <LeftMouse> 相同的位置，这类似 <LeftMouse>。在较旧版本的 xterm 中，在按钮释放之前你不会看到选中的区域，除非可以访问运行 xterm 的显示 (通过 DISPLAY 环境变量或 -display 参数)。只在 'mouse' 选项包含 'n' 或 'a' 时。
+
+<A-LeftMouse>		块状开始或扩展可视区域，见 |<A-LeftMouse>|。
+
+如果可视模式未激活且 "v"、"V" 或 CTRL-V 前面有计数，之前高亮区域的大小用于开始。然后你可以移动高亮区域的末尾并给出操作符。使用旧区域的类型 (字符、行或块)。
+- 逐行可视模式: 行数乘以计数。
+- 块状可视模式: 行数和列数乘以计数。
+- 一行内的普通可视模式: 字符数乘以计数。
+- 多行的普通可视模式: 行数乘以计数，在最后一行使用与之前高亮区域最后一行相同数量的字符。
+文本的开始是光标位置。如果 "$" 命令被用作扩展高亮文本的最后命令之一，区域将扩展到最长行的最右列。
+
+如果你想高亮与上次完全相同的区域，你可以使用 "gv" |gv| |v_gv|。
+
+							*v_<Esc>*
+<Esc>			在可视模式中: 停止可视模式。
+						*v_META* *v_ALT*
+		ALT (|META|) 可能像 <Esc> 一样作用，如果该组合键未映射。
+		例如，如果 <A-x> 没有可视模式映射，<A-x> 像 <Esc>x 一样作用。
+
+CTRL-C							*v_CTRL-C*
+			在可视模式中: 停止可视模式。当插入模式待处理时 (模式消息显示 "-- (insert) VISUAL --")，它也被停止。
+
+==============================================================================
+3. 更改可视区域				*visual-change*
+
+o							*v_o*
+			转到高亮文本的另一端: 当前光标位置成为高亮文本的开始，光标移动到高亮文本的另一端。高亮区域保持不变。
+
+O							*v_O*
+			转到高亮文本的另一端。这类似 "o"，但在可视块模式中光标移动到同一行的另一个角。当角位于占据屏幕上多个位置的字符 (例如 <Tab>) 时，高亮文本可能改变。
+
+							*v_$*
+当 "$" 命令与块状可视模式一起使用时，高亮文本的右端由最长的高亮行决定。当使用不直接向上或向下移动的移动命令时停止。
+
+对于移动块的末尾可以使用许多命令，但你不能使用 Ex 命令、进行更改或放弃文件的命令。命令 (以) "."、"&"、CTRL-^、"Z"、CTRL-]、CTRL-T、CTRL-R、CTRL-I 和 CTRL-O 开头会导致蜂鸣且可视模式继续。
+
+当切换到同一缓冲区的另一个窗口时，该窗口中的光标位置被调整，以便仍选择相同的可视区域。这对于在一个窗口中查看可视区域的开始，在另一个窗口中查看末尾特别有用。然后你可以使用 <RightMouse> (或当 'mousemodel' 是 "popup" 时使用 <S-LeftMouse>) 来拖动可视区域的任一端。
+
+==============================================================================
+4. 操作可视区域				*visual-operators*
+
+可以使用的操作符是:
+
+	键	动作					见 ~
+	~	切换大小写					|v_~|
+	d	删除						|v_d|
+	c	更改 (4)					|v_c|
+	y	复制						|v_y|
+	>	右移 (4)					|v_>|
+	<	左移 (4)					|v_<|
+	!	通过外部命令过滤 (1)		|v_!|
+	=	通过 'equalprg' 选项命令过滤 (1)	|v_=|
+	gq	将行格式化为 'textwidth' 长度 (1)		|v_gq|
+
+可以使用的对象是:
+
+	键	对象					见 ~
+	aw	一个词 (带空白)			|v_aw|
+	iw	内词					|v_iw|
+	aW	一个 WORD (带空白)			|v_aW|
+	iW	内 WORD					|v_iW|
+	as	一个句子 (带空白)			|v_as|
+	is	内句子					|v_is|
+	ap	一个段落 (带空白)			|v_ap|
+	ip	内段落					|v_ip|
+	al	所有行					|v_al|
+	il	内行					|v_il|
+	ab	一个 () 块 (带括号)			|v_ab|
+	ib	内 () 块					|v_ib|
+	aB	一个 {} 块 (带花括号)			|v_aB|
+	iB	内 {} 块					|v_iB|
+	at	一个 <tag> </tag> 块 (带标签)		|v_at|
+	it	内 <tag> </tag> 块			|v_it|
+	a<	一个 <> 块 (带 <>)				|v_a<|
+	i<	内 <> 块					|v_i<|
+	a[	一个 [] 块 (带 [])				|v_a[|
+	i[	内 [] 块					|v_i[|
+	a"	一个双引号字符串 (带引号)		|v_aquote|
+	i"	内双引号字符串			|v_iquote|
+	a'	一个单引号字符串 (带引号)		|v_a'|
+	i'	内简单引号字符串			|v_i'|
+	a`	一个反引号字符串 (带反引号)		|v_a`|
+	i`	内反引号字符串			|v_i`|
+
+此外可以使用以下命令:
+
+	键	动作					见 ~
+	:	为高亮的行开始 Ex 命令 (1)	|v_:|
+	r	更改 (4)					|v_r|
+	s	更改						|v_s|
+	C	更改 (2)(4)					|v_C|
+	S	更改 (2)					|v_S|
+	R	更改 (2)					|v_R|
+	x	删除						|v_x|
+	D	删除 (3)					|v_D|
+	X	删除 (2)					|v_X|
+	Y	复制 (2)					|v_Y|
+	p	放置						|v_p|
+	P	放置而不覆盖寄存器		|v_P|
+	J	连接 (1)					|v_J|
+	U	变为大写					|v_U|
+	u	变为小写					|v_u|
+	^]	查找标签					|v_CTRL-]|
+	I	块插入					|v_b_I|
+	A	块追加					|v_b_A|
+
+(1): 总是整行，见 |:visual_example|。
+(2): 不使用 CTRL-V 时为整行。
+(3): 不使用 CTRL-V 时为整行，使用 CTRL-V 时删除到行尾。
+(4): 使用 CTRL-V 时只操作块。
+
+注意 ":vmap" 命令可用于专门映射可视模式中的键。例如，如果你想让 "/" 命令不扩展可视区域，而是取高亮文本并搜索它: >
+	:vmap / y/<C-R>"<CR>
+(在 <> 记法 |<>| 中，输入时你应该字面输入它；你需要从 'cpoptions' 中移除 'B' 标志。)
+
+如果你想用 """ 命令给出寄存器名，就在输入操作符字符之前这样做: "v{move-around}"xd"。
+
+如果你想给命令一个计数，就在输入操作符字符之前这样做: "v{move-around}3>" (将行向右移动 3 个缩进)。
+
+							*{move-around}*
+{move-around} 是任何移动命令序列。注意与 {motion} 的区别，{motion} 只是一个移动命令。
+
+操作可视区域的另一种方式是在模式中使用 |/\%V| 项。例如，将可视区域中的所有 '(' 替换为 '#': >
+
+	:'<,'>s/\%V(/#/g
+
+注意当你在可视模式中按 ":" 时，"'<,'>" 会自动出现。
+
+==============================================================================
+5. 块状操作符					*blockwise-operators*
+
+提醒: 使用 'virtualedit' 能够选择在行尾之后或制表符中间开始或结束的块。
+
+可视块插入						*v_b_I*
+使用块状选择，I{string}<ESC> 将在块的每一行的块开始处插入 {string}，前提是该行延伸到块中。因此短的行保持不变。TAB 被拆分以保留可视列。只适用于向行添加文本，不适用于删除。见 |v_b_I_example|。
+
+可视块追加						*v_b_A*
+使用块状选择，A{string}<ESC> 将在块的每一行的块末尾追加 {string}。由于不同的行长，块 RHS 不直时有一些不同的行为:
+
+1. 块是用 <C-v>$ 创建的
+    在这种情况下，字符串被追加到每行的末尾。
+2. 块是用 <C-v>{move-around} 创建的
+    在这种情况下，字符串被追加到每行的块末尾，并插入空白以填充到块结束列。
+见 |v_b_A_example|。
+注意: "I" 和 "A" 对不延伸到选中块中的行行为不同。这是有意为之，以便你可以按你想要的方式做。
+只适用于向行添加文本，不适用于删除。
+
+可视块更改						*v_b_c*
+块中所有选中的文本将被替换为相同的文本字符串。使用 "c" 时，选中的文本被删除并启动插入模式。然后你可以输入文本 (没有换行)。当你按 <Esc> 时，相同的字符串被插入到所有之前选中的行中。
+
+可视块更改						*v_b_C*
+类似使用 "c"，但选择对所有行扩展直到行尾。
+
+								*v_b_<*
+可视块移位						*v_b_>*
+块按 'shiftwidth' 移位。块的 RHS 无关。块的 LHS 决定应用右移的点，填充根据 'ts' 和 'et' 最优地包含 TAB。块的 LHS 决定左移到的点。
+见 |v_b_>_example|。
+见 |v_b_<_example|。
+
+可视块替换						*v_b_r*
+高亮区域中的每个屏幕字符被替换为相同字符，即 TAB 被拆分且虚拟空白被替换，保持屏幕布局。
+见 |v_b_r_example|。
+
+
+==============================================================================
+6. 重复						*visual-repeat*
+
+重复可视操作以"语义"方式工作: |.| 在光标处重放捕获的键序列 (可视选择加操作符): "viwd" 然后 "." 删除光标处的词，无论其大小。(注意: 这与 Vim 不同，Vim 中可视重复作用于相同的固定大小区域。如果你更喜欢那种行为，见 |visual-fixed-size|。)
+
+给 "." 的 [count] 被前置到重放的键。如果选择被无法重放的命令 (鼠标、搜索、Ex 命令、滚动) 扩展，或使用了 |gv| (例如像 ">gv" 这样的映射)，"." 反而将操作符应用于相同大小的区域，就像前面有 "1v" (|v|) 一样。
+
+							*visual-fixed-size*
+示例: 要模拟 Vim 的固定大小可视点重复: 在一次可视操作后，重新选择固定大小区域 ("1v"，|v|) 并应用操作符: >lua
+
+    local vop ---@type string?
+    vim.api.nvim_create_autocmd('CmdAtom', {
+      ---@param ev {data: vim.event.cmdatom.data}
+      callback = function(ev)
+        if ev.data.type == 'visual' then
+          vop = ev.data.atoms and ev.data.atoms[#ev.data.atoms].keys or nil
+        elseif ev.data.changed then
+          vop = nil  -- 最后一次更改不再是可视的
+        end
+      end,
+    })
+    vim.keymap.set('n', '.', function()
+      vim.schedule(function()
+        vim.api.nvim_feedkeys(vop and ('1v' .. vop) or '.', 'n', false)
+      end)
+    end)
+<
+
+可视模式 |default-mappings| "@" 如果选择是逐行的，则为所有选中的行重复一个寄存器。详情见 |v_@-default|。例如，给定文本:
+
+	123(hello)321
+	456(world)654
+	456(NOT THIS)654
+
+寄存器 "x" 包含命令 `yi(VP`，可视选择前两行并输入 `@x` 产生:
+
+	hello
+	world
+	456(NOT THIS)654
+
+==============================================================================
+7. 示例						*visual-examples*
+
+							*:visual_example*
+目前 ":" 命令只作用于整行。当你选择一行的一部分时，执行像 ":!date" 这样的操作将替换整行。如果你只想替换行的一部分，你必须为它做一个映射。在未来的版本中 ":" 可能作用于部分行。
+
+这是一个示例，用 "date" 的输出替换选中的文本: >
+	:vmap _a <Esc>`>a<CR><Esc>`<i<CR><Esc>!!date<CR>kgJgJ
+
+(在 <> 记法 |<>| 中，输入时你应该字面输入它；你需要从 'cpoptions' 中移除 'B' 标志)
+
+这做的是:
+
+键		动作 ~
+<Esc>		停止可视模式
+`>		转到可视区域的末尾
+a<CR><Esc>	在可视区域之后断行
+`<		跳转到可视区域的开始
+i<CR><Esc>	在可视区域之前断行
+!!date<CR>	通过 date 过滤可视文本
+kJJ		将行重新连接在一起
+
+							*visual-search*
+这里有一个映射的想法，使得可以搜索选中的文本: >
+	:vmap X y/<C-R>"<CR>
+
+(在 <> 记法 |<>| 中，输入时你应该字面输入它；你需要从 'cpoptions' 中移除 'B' 标志)
+
+注意特殊字符 (如 '.' 和 "*") 会导致问题。
+
+可视块示例					*blockwise-examples*
+使用以下文本，我将指出产生块的命令以及下面的结果。在所有情况下，光标从测试文本第一行的 'a' 开始。
+假设以下 modeline 设置 ":ts=8:sw=4:"。
+
+这将有帮助
+:set hls
+/<TAB>
+其中 <TAB> 是真正的 TAB。这有助于可视化操作。
+
+测试文本是:
+
+abcdefghijklmnopqrstuvwxyz
+abc		defghijklmnopqrstuvwxyz
+abcdef  ghi		jklmnopqrstuvwxyz
+abcdefghijklmnopqrstuvwxyz
+
+1. fo<C-v>3jISTRING<ESC>					*v_b_I_example*
+
+abcdefghijklmnSTRINGopqrstuvwxyz
+abc	      STRING  defghijklmnopqrstuvwxyz
+abcdef  ghi   STRING  	jklmnopqrstuvwxyz
+abcdefghijklmnSTRINGopqrstuvwxyz
+
+2. fo<C-v>3j$ASTRING<ESC>					*v_b_A_example*
+
+abcdefghijklmnopqrstuvwxyzSTRING
+abc		defghijklmnopqrstuvwxyzSTRING
+abcdef  ghi		jklmnopqrstuvwxyzSTRING
+abcdefghijklmnopqrstuvwxyzSTRING
+
+3. fo<C-v>3j3l<..						*v_b_<_example*
+
+abcdefghijklmnopqrstuvwxyz
+abc	      defghijklmnopqrstuvwxyz
+abcdef  ghi   jklmnopqrstuvwxyz
+abcdefghijklmnopqrstuvwxyz
+
+4. fo<C-v>3j>..							*v_b_>_example*
+
+abcdefghijklmn		  opqrstuvwxyz
+abc			    defghijklmnopqrstuvwxyz
+abcdef  ghi			    jklmnopqrstuvwxyz
+abcdefghijklmn		  opqrstuvwxyz
+
+5. fo<C-v>5l3jrX						*v_b_r_example*
+
+abcdefghijklmnXXXXXXuvwxyz
+abc	      XXXXXXhijklmnopqrstuvwxyz
+abcdef  ghi   XXXXXX    jklmnopqrstuvwxyz
+abcdefghijklmnXXXXXXuvwxyz
+
+==============================================================================
+8. 选择模式						*Select* *Select-mode*
+
+选择模式看起来像可视模式，但接受的命令相当不同。这类似 Microsoft Windows 中的选择模式。
+当设置了 'showmode' 选项时，最后一行显示 "-- SELECT --"。
+
+进入选择模式:
+- 使用鼠标选择区域，且 'selectmode' 包含 "mouse"。
+  'mouse' 还必须包含当前模式的标志。
+- 使用按下 Shift 键的非可打印移动命令，且 'selectmode' 包含 "key"。例如: <S-Left> 和 <S-End>。'keymodel' 还必须包含 "startsel"。
+- 使用 "v"、"V" 或 CTRL-V 命令，且 'selectmode' 包含 "cmd"。
+- 在普通模式中使用 "gh"、"gH" 或 "g_CTRL-H" 命令。
+- 从可视模式，按 CTRL-G。			*v_CTRL-G*
+
+选择模式中的命令:
+- 可打印字符、<NL> 和 <CR> 导致选择被删除，Vim 进入插入模式。输入的字符被插入。
+- 按下 Shift 键的非可打印移动命令扩展选择。'keymodel' 必须包含 "startsel"。
+- 未按下 Shift 键的非可打印移动命令停止选择模式。'keymodel' 必须包含 "stopsel"。
+- ESC 停止选择模式。
+- CTRL-O 切换到一个命令持续时间的可视模式。 *v_CTRL-O*
+- CTRL-G 切换到可视模式。
+- CTRL-R {register} 选择用于输入文本时被删除的文本的寄存器。					  *v_CTRL-R*
+  除非你指定 "_" (黑洞) 寄存器，否则无名寄存器也被覆盖。
+
+否则，输入的字符像在可视模式中一样处理。
+
+在选择模式中使用操作符时，且选择是逐行的，选中的行被操作，但像逐字符选择一样。例如，当删除整行时，它以后可以粘贴到一行的中间。
+
+
+选择模式中的映射和菜单。			*Select-mode-mapping*
+
+当用 |:vmap| 或 |:vmenu| 命令定义映射和菜单时，它们在可视模式和选择模式中都工作。当这些在选择模式中使用时，Vim 自动切换到可视模式，以便与可视模式中相同的行为生效。如果你不想要这个，使用 |:xmap| 或 |:smap|。
+
+一个特殊的边界情况: >
+	:vnoremap <C-K> <Esc>
+这在可视模式中时结束可视模式，但在选择模式中不起作用，因为选择模式在执行映射键后被恢复。你需要使用: >
+	:snoremap <C-K> <Esc>
+<
+用户会期望可打印字符替换选中的区域。
+因此避免在选择模式中映射可打印字符。或者在 |:map| 和 |:vmap| 后使用 |:sunmap| 为选择模式移除它。
+
+在映射或菜单结束后，选择再次启用并进入选择模式，除非选中的区域被删除、另一个缓冲区成为当前缓冲区或窗口布局被改变。
+
+当输入的字符导致选择被删除并启动插入模式时，插入模式映射应用于此字符。这可能导致一些混淆，因为这意味着插入模式映射应用于在选择模式中输入的字符。语言映射也适用。
+
+gV							*gV* *v_gV*
+			避免在选择模式映射或菜单结束后自动重新选择可视区域。将此放在映射或菜单末尾之前。至少它应该在对其选择的任何操作之后。
+
+gh							*gh*
+			开始选择模式，逐字符。这类似 "v"，但开始选择模式而不是可视模式。
+			助记: "get highlighted"。
+
+gH							*gH*
+			开始选择模式，逐行。这类似 "V"，但开始选择模式而不是可视模式。
+			助记: "get Highlighted"。
+
+g CTRL-H						*g_CTRL-H*
+			开始选择模式，块状。这类似 CTRL-V，但开始选择模式而不是可视模式。
+			助记: "get Highlighted"。
+
+ vim:tw=78:ts=8:noet:ft=help:norl:
