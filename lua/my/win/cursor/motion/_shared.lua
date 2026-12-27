@@ -211,20 +211,20 @@ function M.create_pattern_motion(pattern, offset, kind)
     opts = opts or {}
     local wrap = opts.wrap == nil and my.o.cross_line or opts.wrap
     local win = vim.api.nvim_get_current_win()
-    --- @type my.buf.search_position.Opts
+    --- @type my.buf.search_word_position.Opts
     local search_position_opts = {
       backward = count < 0,
       kind = kind,
       offset = offset,
       limit = math.abs(count),
       strict = false,
+      blank_as_word = true,
     }
     my.win[win].cursor.update(function(cursor)
       if not wrap then
         search_position_opts.finish = cursor[1]
       end
-      local pos = my.buf._search_word_position(cursor, search_position_opts)
-      -- local pos = my.buf.search_position(pattern, cursor, search_position_opts)
+      local pos = my.buf.search_word_position(cursor, search_position_opts)
       if pos then
         return pos
       end

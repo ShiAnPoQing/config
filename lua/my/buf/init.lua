@@ -163,14 +163,7 @@ do
   --- @field limit? integer default nil
   --- @field backward? boolean
 
-  --- @class my.buf.search.Result
-  --- @field start_row integer
-  --- @field start_col integer
-  --- @field end_row integer
-  --- @field end_col integer
-  --- @field text string
-
-  --- @class my.buf.search._Opts
+  --- @class my.buf.search.ResolvedOpts
   --- @field start_row integer
   --- @field start_col integer
   --- @field end_row integer
@@ -180,16 +173,41 @@ do
   --- @field strict boolean
   --- @field kind "char"|"byte"
 
+  --- @class my.buf.search.word.Opts
+  --- @field blank_as_word? boolean
+
+  --- @class my.buf.search.word.ResolvedOpts
+  --- @field blank_as_word boolean|nil
+
+  --- @class my.buf.search.position.Opts
+  --- @field offset? fun(result: my.buf.search.Result): integer default 0
+
+  --- @class my.buf.search.position.ResolvedOpts
+  --- @field offset nil|fun(result: my.buf.search.Result): integer default 0
+
+  --- @class my.buf.search_word.Opts: my.buf.search.Opts, my.buf.search.word.Opts
+  --- @class my.buf.search_word.ResolvedOpts: my.buf.search.ResolvedOpts, my.buf.search.word.ResolvedOpts
+  --- @class my.buf.search_position.Opts: my.buf.search.Opts, my.buf.search.position.Opts
+  --- @class my.buf.search_position.ResolvedOpts: my.buf.search.ResolvedOpts, my.buf.search.position.ResolvedOpts
+  --- @class my.buf.search_word_position.Opts: my.buf.search_position.Opts, my.buf.search_word.Opts
+  --- @class my.buf.search_word_position.ResolvedOpts: my.buf.search_position.ResolvedOpts, my.buf.search_word.ResolvedOpts
+
+  --- @class my.buf.search.Result
+  --- @field start_row integer
+  --- @field start_col integer
+  --- @field end_row integer
+  --- @field end_col integer
+  --- @field text string
+
   --- @param buf integer
-  --- @param start integer|[integer, integer]
   --- @param opts my.buf.search.Opts
-  --- @return my.buf.search._Opts
-  local function normalize_search_opts(buf, start, opts)
+  --- @return my.buf.search.ResolvedOpts
+  local function resolve_search_opts(buf, opts)
     local limit = normalize_limit(opts.limit)
     local backward = opts.backward == true
     local strict = opts.strict ~= false
     local kind = opts.kind == "char" and opts.kind or "byte"
-    local start_row, start_col, end_row, end_col = normalize_range(buf, start, opts.finish, backward)
+    local start_row, start_col, end_row, end_col = normalize_range(buf, opts.start --[[@as any]], opts.finish, backward)
 
     return {
       strict = strict,
@@ -205,7 +223,7 @@ do
 
   --- @param buf integer
   --- @param pattern string,
-  --- @param opts my.buf.search._Opts
+  --- @param opts my.buf.search.ResolvedOpts
   --- @return my.buf.search.Result[]
   local function search(buf, pattern, opts)
     buf = buf == 0 and vim.api.nvim_get_current_buf() or buf
@@ -295,12 +313,20 @@ do
     vim.validate("start", start, { "number", "table" })
     vim.validate("opts", opts, "table", true)
     opts = opts or {}
+    opts.start = start
     local buf = vim.api.nvim_get_current_buf()
-    return search(buf, pattern, normalize_search_opts(buf, start, opts))
+    return search(buf, pattern, resolve_search_opts(buf, opts))
   end
 
-  --- @class my.buf.search_position.Opts: my.buf.search.Opts
-  --- @field offset? fun(result: my.buf.search.Result): integer default 0
+  --- @param opts my.buf.search.position.Opts
+  --- @return my.buf.search.position.ResolvedOpts
+  local function resolve_position_opts(opts)
+    return {
+      offset = type(opts.offset) == "function" and opts.offset or function()
+        return 0
+      end,
+    }
+  end
 
   --- @param pattern string
   --- @param start integer|[integer, integer]
@@ -311,24 +337,22 @@ do
     vim.validate("start", start, { "number", "table" })
     vim.validate("opts", opts, "table", true)
     opts = opts or {}
+    opts.start = start
     local buf = vim.api.nvim_get_current_buf()
-    local _opts = normalize_search_opts(buf, start, opts)
-    local strict = _opts.strict
-    local backward = _opts.backward
-    local get_offset = type(opts.offset) == "function" and opts.offset or function()
-      return 0
-    end
+    local resolved_opts = vim.tbl_deep_extend("force", resolve_position_opts(opts), resolve_search_opts(buf, opts)) --[[@as my.buf.search_position.ResolvedOpts]]
+    local strict = resolved_opts.strict
+    local backward = resolved_opts.backward
     --- @param result my.buf.search.Result
     --- @return integer
     local function compute_col(result)
-      local offset = get_offset(result)
+      local offset = resolved_opts.offset(result)
       offset = type(offset) == "number" and math.floor(offset) or 0
       offset = math.max(0, offset)
       return result.start_col + #vim.fn.strcharpart(result.text, 0, offset)
     end
 
     if strict then
-      local results = search(buf, pattern, _opts)
+      local results = search(buf, pattern, resolved_opts)
       local last = results[#results]
       if not last then
         return
@@ -336,9 +360,9 @@ do
       return { last.end_row, compute_col(last) }
     end
 
-    local limit = _opts.limit and _opts.limit + 1
-    _opts.limit = limit
-    local results = search(buf, pattern, _opts)
+    local limit = resolved_opts.limit and resolved_opts.limit + 1
+    resolved_opts.limit = limit
+    local results = search(buf, pattern, resolved_opts)
     local last = results[#results]
     if not last then
       return
@@ -346,7 +370,7 @@ do
     if limit and #results == limit then
       local first_match = results[1]
       local col = compute_col(first_match)
-      if (not backward and col > _opts.start_col) or (backward and col < _opts.end_col) then
+      if (not backward and col > resolved_opts.start_col) or (backward and col < resolved_opts.end_col) then
         last = results[#results - 1]
       end
     end
@@ -360,7 +384,7 @@ do
   --- @param end_row integer
   --- @param visitor fun(ctx: my.buf.search.Result): boolean|nil
   --- @param backward boolean|nil
-  local function each_word(buf, start_row, end_row, visitor, backward)
+  local function each_word(buf, start_row, end_row, visitor, backward, blank_as_word)
     backward = backward == true
     local step = 1
     local prepare_line = function(line)
@@ -388,6 +412,20 @@ do
 
     for i = start_row, end_row, step do
       local line = prepare_line(vim.api.nvim_buf_get_lines(buf, i - 1, i, false)[1])
+
+      if #line == 0 and blank_as_word then
+        local should_stop = visitor({
+          start_row = i,
+          start_col = 0,
+          end_row = i,
+          end_col = 0,
+          text = "",
+        })
+        if should_stop then
+          return
+        end
+        goto nextline
+      end
       --- current col (0-based)
       local ccol = 0
       --- start char class
@@ -424,11 +462,12 @@ do
         text = char
         ::continue::
       end
+      ::nextline::
     end
   end
 
   --- @param buf integer
-  --- @param opts my.buf.search._Opts
+  --- @param opts my.buf.search_word.ResolvedOpts
   --- @return my.buf.search.Result[]
   local function search_word(buf, opts)
     buf = buf == 0 and vim.api.nvim_get_current_buf() or buf
@@ -477,47 +516,56 @@ do
       if limit and #results == limit then
         return true
       end
-    end, backward)
+    end, backward, opts.blank_as_word)
 
     return results
   end
 
+  --- @param opts my.buf.search.word.Opts
+  --- @return my.buf.search.word.ResolvedOpts
+  local function resolve_word_opts(opts)
+    return { blank_as_word = opts.blank_as_word ~= false }
+  end
+
   --- @param start integer|[integer, integer]
-  --- @param opts? my.buf.search.Opts
+  --- @param opts? my.buf.search_word.Opts
   --- @return my.buf.search.Result[]
   function M.search_word(start, opts)
     vim.validate("start", start, { "number", "table" })
     vim.validate("opts", opts, "table", true)
     opts = opts or {}
+    opts.start = start
     local buf = vim.api.nvim_get_current_buf()
-    return search_word(buf, normalize_search_opts(buf, start, opts))
+    return search_word(
+      buf,
+      vim.tbl_deep_extend("force", resolve_word_opts(opts), resolve_search_opts(buf, opts)) --[[@as my.buf.search_word.ResolvedOpts]]
+    )
   end
 
   --- @param start integer|[integer, integer]
-  --- @param opts? my.buf.search_position.Opts
+  --- @param opts? my.buf.search_word_position.Opts
   --- @return [integer, integer]|nil
-  function M._search_word_position(start, opts)
+  function M.search_word_position(start, opts)
     vim.validate("start", start, { "number", "table" })
     vim.validate("opts", opts, "table", true)
     opts = opts or {}
+    opts.start = start
     local buf = vim.api.nvim_get_current_buf()
-    local _opts = normalize_search_opts(buf, start, opts)
-    local strict = _opts.strict
-    local backward = _opts.backward
-    local get_offset = type(opts.offset) == "function" and opts.offset or function()
-      return 0
-    end
+    local resolved_opts =
+      vim.tbl_deep_extend("force", resolve_search_opts(buf, opts), resolve_word_opts(opts), resolve_position_opts(opts)) --[[@as my.buf.search_word_position.ResolvedOpts]]
+    local strict = resolved_opts.strict
+    local backward = resolved_opts.backward
     --- @param result my.buf.search.Result
     --- @return integer
     local function compute_col(result)
-      local offset = get_offset(result)
+      local offset = resolved_opts.offset(result)
       offset = type(offset) == "number" and math.floor(offset) or 0
       offset = math.max(0, offset)
       return result.start_col + #vim.fn.strcharpart(result.text, 0, offset)
     end
 
     if strict then
-      local results = search_word(buf, _opts)
+      local results = search_word(buf, resolved_opts)
       local last = results[#results]
       if not last then
         return
@@ -525,9 +573,9 @@ do
       return { last.end_row, compute_col(last) }
     end
 
-    local limit = _opts.limit and _opts.limit + 1
-    _opts.limit = limit
-    local results = search_word(buf, _opts)
+    local limit = resolved_opts.limit and resolved_opts.limit + 1
+    resolved_opts.limit = limit
+    local results = search_word(buf, resolved_opts)
     local last = results[#results]
     if not last then
       return
@@ -539,15 +587,15 @@ do
         (
           not backward
           and (
-            (_opts.start_row == first_match.start_row and col > _opts.start_col)
-            or _opts.start_row < first_match.start_row
+            (resolved_opts.start_row == first_match.start_row and col > resolved_opts.start_col)
+            or resolved_opts.start_row < first_match.start_row
           )
         )
         or (
           backward
           and (
-            (_opts.end_row == first_match.start_row and col < _opts.end_col)
-            or _opts.end_row > first_match.start_row
+            (resolved_opts.end_row == first_match.start_row and col < resolved_opts.end_col)
+            or resolved_opts.end_row > first_match.start_row
           )
         )
       then
@@ -562,13 +610,6 @@ do
   --- @return my.buf.search.Result[]
   function M.search_WORD(start, opts)
     return my.buf.search([[\S\+]], start, opts)
-  end
-
-  --- @param start integer|[integer, integer]
-  --- @param opts? my.buf.search_position.Opts
-  --- @return [integer, integer]|nil
-  function M.search_word_position(start, opts)
-    return my.buf.search_position([[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], start, opts)
   end
 
   --- @param start integer|[integer, integer]
