@@ -226,9 +226,10 @@ my.win.cursor
 my.win.cursor = my.win[0].cursor
 my.win[{win}].cursor
 
-my.win.cursor.set
 my.win.cursor.update
+my.win.cursor.update_by_id
 my.win.cursor.get
+my.win.cursor.get_by_id
 my.win.cursor.each
 ```
 
@@ -308,15 +309,15 @@ my.buf.trim_lines
 my.buf.mcursor = my.buf[0].mcursor
 my.buf[{buf}].mcursor
 
-my.buf.mcursor.set
-
-my.buf.mcursor.exist
+my.buf.mcursor.add
 my.buf.mcursor.get
 my.buf.mcursor.get_by_id
 my.buf.mcursor.update
-
+my.buf.mcursor.update_by_id
 my.buf.mcursor.del
 my.buf.mcursor.del_by_id
+
+my.buf.mcursor.exist
 
 my.buf.mcursor.each
 ```

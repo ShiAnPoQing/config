@@ -9,7 +9,7 @@ local M = setmetatable({}, {
 })
 
 --- @return integer
-local function get_mcursor_ns()
+local function mcursor_ns()
   return vim.api.nvim_create_namespace("nvim.multicursor")
 end
 
@@ -39,7 +39,7 @@ end
 
 --- @return boolean
 function M.exist()
-  return #vim.api.nvim_buf_get_extmarks(vim.api.nvim_get_current_buf(), get_mcursor_ns(), 0, -1, { limit = 1 }) > 0
+  return #vim.api.nvim_buf_get_extmarks(vim.api.nvim_get_current_buf(), mcursor_ns(), 0, -1, { limit = 1 }) > 0
 end
 
 --- @class my.buf.mcursor.get.Opts
@@ -60,7 +60,7 @@ function M.get(opts)
   vim.validate("filter", filter, "function", true)
   local buf = vim.api.nvim_get_current_buf()
   local cursors = {}
-  local extmarks = vim.api.nvim_buf_get_extmarks(buf, get_mcursor_ns(), start, end_, { limit = opts.limit })
+  local extmarks = vim.api.nvim_buf_get_extmarks(buf, mcursor_ns(), start, end_, { limit = opts.limit })
   local collect = not need_id and function(cursor)
     table.insert(cursors, cursor)
   end or function(cursor, id)
@@ -88,18 +88,19 @@ end
 function M.get_by_id(id)
   vim.validate("id", id, "number")
   local buf = vim.api.nvim_get_current_buf()
-  return to_cursor(vim.api.nvim_buf_get_extmark_by_id(buf, get_mcursor_ns(), id, {}))
+  local extmark = vim.api.nvim_buf_get_extmark_by_id(buf, mcursor_ns(), id, {})
+  return { extmark[1] + 1, extmark[2] }
 end
 
---- @class my.buf.mcursor.set.Opts
+--- @class my.buf.mcursor.add.Opts
 --- @param pos [integer, integer] [row(1), col(0)]
-function M.set(pos)
+function M.add(pos)
   local is_valid = type(pos) == "table" and type(pos[1]) == "number" and type(pos[2]) == "number"
   if not is_valid then
     error("pos must be [integer, integer]", 2)
   end
   local buf = vim.api.nvim_get_current_buf()
-  vim.api.nvim_buf_set_extmark(buf, get_mcursor_ns(), pos[1] - 1, pos[2], {})
+  vim.api.nvim_buf_set_extmark(buf, mcursor_ns(), pos[1] - 1, pos[2], {})
 end
 
 --- @class my.buf.mcursor.del.Opts
@@ -118,7 +119,7 @@ function M.del(opts)
   local filter = opts.filter
   vim.validate("limit", limit, "number", true)
   vim.validate("filter", filter, "function", true)
-  local ns = get_mcursor_ns()
+  local ns = mcursor_ns()
   if not limit and not filter and type(start) == "number" and type(end_) == "number" then
     vim.api.nvim_buf_clear_namespace(buf, ns, start, end_)
   end
@@ -137,7 +138,7 @@ end
 
 --- @param id integer
 function M.del_by_id(id)
-  vim.api.nvim_buf_del_extmark(vim.api.nvim_get_current_buf(), get_mcursor_ns(), id)
+  vim.api.nvim_buf_del_extmark(vim.api.nvim_get_current_buf(), mcursor_ns(), id)
 end
 
 --- @class my.buf.mcursor.update.Opts
@@ -145,7 +146,7 @@ end
 --- @field end_? [integer, integer]|integer default -1 [row(1), col(0)]
 --- @field limit? integer default nil
 
---- @param callback fun(cursor: [integer, integer], id: integer): [integer, integer]|nil [row(1), col(0)]
+--- @param callback fun(cursor: [integer, integer], id: integer): nil|{}|[integer, integer] [row(1), col(0)]
 --- @param opts? my.buf.mcursor.update.Opts
 function M.update(callback, opts)
   vim.validate("callback", callback, "function")
@@ -156,23 +157,63 @@ function M.update(callback, opts)
     return
   end
   local start, end_ = normalize_range(opts.start, opts.end_)
-  local ns = get_mcursor_ns()
-
+  local ns = mcursor_ns()
   local extmarks = vim.api.nvim_buf_get_extmarks(buf, ns, start, end_, { limit = opts.limit })
-
-  if type(start) == "number" and type(end_) == "number" then
-    vim.api.nvim_buf_clear_namespace(buf, ns, start, end_)
-  else
-    for _, extmark in ipairs(extmarks) do
-      vim.api.nvim_buf_del_extmark(buf, ns, extmark[1])
-    end
-  end
   for _, extmark in ipairs(extmarks) do
-    local cursor = callback(to_cursor(extmark), extmark[1])
-    if type(cursor) == "table" then
-      vim.api.nvim_buf_set_extmark(buf, ns, cursor[1] - 1, cursor[2], {})
+    local id = extmark[1]
+    local cursor = callback(to_cursor(extmark), id)
+    if type(cursor) == "table" and type(cursor[1]) == "number" and type(cursor[2]) == "number" then
+      if cursor[1] - 1 == extmark[1] and cursor[2] == extmark[2] then
+        goto continue
+      end
+      vim.api.nvim_buf_set_extmark(buf, ns, cursor[1] - 1, cursor[2], { id = id, ui_watched = true })
     end
+    ::continue::
   end
+end
+
+--- @param pos nil|table
+--- @return nil|table
+local function check_pos(pos)
+  if pos == nil then
+    return
+  end
+  vim.validate("pos", pos, "table")
+  if #pos == 0 then
+    return
+  end
+  if not (type(pos[1]) == "number" and type(pos[2]) == "number") then
+    error("pos must be [integer, integer]", 2)
+  end
+  return pos
+end
+
+--- @param id integer
+--- @param pos nil|{}|[integer, integer]|fun(cursor: [integer, integer]): nil|{}|[integer, integer] nil for nothing to do, {} for del multicursor, [row(1), col(0)]
+function M.update_by_id(id, pos)
+  vim.validate("id", id, "number")
+  local get_pos
+  if type(pos) ~= "function" then
+    pos = check_pos(pos)
+    if pos == nil then
+      return
+    end
+  else
+    get_pos = pos
+  end
+
+  local ns = mcursor_ns()
+  local buf = vim.api.nvim_get_current_buf()
+  local extmark = vim.api.nvim_buf_get_extmark_by_id(buf, ns, id)
+  if #extmark == 0 then
+    return
+  end
+
+  local new_pos = get_pos and check_pos(get_pos({ extmark[1] + 1, extmark[2] })) or pos
+  if new_pos == nil or (new_pos[1] - 1 == extmark[1] and new_pos[2] == extmark[2]) then
+    return
+  end
+  vim.api.nvim_buf_set_extmark(buf, ns, new_pos[1] - 1, new_pos[2], { id = id, ui_watched = true })
 end
 
 --- @class my.buf.mcursor.each.Opts

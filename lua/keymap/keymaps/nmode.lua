@@ -1276,31 +1276,19 @@ return {
     end,
     "n",
   },
-  -- ["ao"] = {
-  --   function()
-  --     vim.cmd("normal! Q" .. vim.v.count1 .. "e")
-  --   end,
-  --   "n",
-  -- },
   ["[c"] = {
     function()
-      if not my.multicursor.active() then
-        return
-      end
-      vim.cmd("normal! Q" .. vim.v.count1 .. "[CQ")
+      my.win.cursor.switch(-vim.v.count1)
     end,
     "n",
-    desc = "Swap primary and secondary roles with the next [count] cursor",
+    desc = "[curosr]: switch to [count] previous curosr",
   },
   ["]c"] = {
     function()
-      if not my.multicursor.active() then
-        return
-      end
-      vim.cmd("normal! Q" .. vim.v.count1 .. "]CQ")
+      my.win.cursor.switch(vim.v.count1)
     end,
     "n",
-    desc = "Swap primary and secondary roles with the previous [count] cursor",
+    desc = "[cursor]: switch to [count] next cursor",
   },
   --- multi-cursor yank
   --- 1. 目前指针对于 unamed register 有效，同时考虑 */+ 寄存器继承问题

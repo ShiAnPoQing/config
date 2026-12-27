@@ -318,7 +318,7 @@ vim.o.scrolloff = 0
 -- Display
 -----------------------------------------------------------------------
 vim.o.list = true
-vim.o.listchars = "extends:⭆,tab:󰌥󰌒,trail:·"
+vim.o.listchars = "extends:,tab:󰌥󰌒,trail:·"
 
 vim.o.fillchars = "vert:│,horiz:─,fold: ,foldopen:┌,foldsep:│,foldclose:"
 -- display

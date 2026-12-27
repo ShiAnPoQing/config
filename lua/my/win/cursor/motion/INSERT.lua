@@ -67,7 +67,6 @@ end
 --- @param count integer
 function M.line_start(count)
   vim.validate("count", count, "number")
-  vim.print("hao")
   my.win.cursor.motion.NORMAL.line_start(count)
 end
 

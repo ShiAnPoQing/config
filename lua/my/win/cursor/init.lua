@@ -151,25 +151,69 @@ function M.search_cWORD(opts)
   })[1]
 end
 
---- @class my.win.cursor.set.Opts
---- @field mcursor? boolean default false
-
---- @param pos [integer, integer]
---- @param opts? my.win.cursor.set.Opts
-function M.set(pos, opts)
-  vim.validate("opts", opts, "table", true)
-  opts = opts or {}
-  if opts.mcursor == true then
-    local buf = vim.api.nvim_win_get_buf(vim.api.nvim_get_current_win())
-    my.buf[buf].mcursor.set(pos)
+--- @param count integer
+function M.switch(count)
+  vim.validate("count", count, "number")
+  count = count and math.floor(count)
+  if count == 0 then
     return
   end
+  local win = vim.api.nvim_get_current_win()
+  local buf = vim.api.nvim_win_get_buf(win)
+  if not my.buf[buf].mcursor.exist() then
+    return
+  end
+  vim.cmd(string.format("normal! Q%s%sCQ", tostring(math.abs(count)), count > 0 and "]" or "["))
+end
 
-  local is_valid = type(pos) == "table" and type(pos[1]) == "number" and type(pos[2]) == "number"
-  if not is_valid then
+--- @param pos [integer, integer]
+function M.add(pos)
+  local buf = vim.api.nvim_win_get_buf(vim.api.nvim_get_current_win())
+  my.buf[buf].mcursor.add(pos)
+end
+
+--- @param pos nil|table
+--- @return nil|table
+local function check_pos(pos)
+  if pos == nil then
+    return
+  end
+  vim.validate("pos", pos, "table")
+  if #pos == 0 then
+    return
+  end
+  if not (type(pos[1]) == "number" and type(pos[2]) == "number") then
     error("pos must be [integer, integer]", 2)
   end
-  vim.api.nvim_win_set_cursor(vim.api.nvim_get_current_win(), pos)
+  return pos
+end
+
+--- @param id integer -1 for primary cursor
+--- @param pos nil|{}|[integer, integer]|fun(cursor: [integer, integer]): nil|{}|[integer, integer] nil for nothing to do, {} for del multicursor, [row(1), col(0)]
+function M.update_by_id(id, pos)
+  vim.validate("id", id, "number")
+  local win = vim.api.nvim_get_current_win()
+  if id ~= -1 then
+    local buf = vim.api.nvim_win_get_buf(win)
+    my.buf[buf].mcursor.update_by_id(id, pos)
+  end
+
+  local get_pos
+  if type(pos) ~= "function" then
+    pos = check_pos(pos)
+    if pos == nil then
+      return
+    end
+  else
+    get_pos = pos
+  end
+
+  local cursor = vim.api.nvim_win_get_cursor(win)
+  local new_pos = get_pos and check_pos(get_pos(cursor)) or pos --[[@as table]]
+  if new_pos == nil or (new_pos[1] == cursor[1] and new_pos[2] == cursor[2]) then
+    return
+  end
+  vim.api.nvim_win_set_cursor(win, new_pos)
 end
 
 --- @class my.win.cursor.update.Opts
@@ -244,6 +288,18 @@ function M.get(opts)
     return unpack(mcursors)
   end
   return cursor
+end
+
+--- @param id integer|nil nil or -1 for primary cursor
+--- @return [integer, integer] [row(1), col(0)]
+function M.get_by_id(id)
+  vim.validate("id", id, "number", true)
+  local win = vim.api.nvim_get_current_win()
+  if not id or id == -1 then
+    return vim.api.nvim_win_get_cursor(win)
+  end
+  local buf = vim.api.nvim_win_get_buf(win)
+  return my.buf[buf].mcursor.get_by_id(id)
 end
 
 return M
