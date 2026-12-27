@@ -151,14 +151,29 @@ function M.search_cWORD(opts)
   })[1]
 end
 
+--- @class my.win.cursor.set.Opts
+--- @field mcursor? boolean default false
+
 --- @param pos [integer, integer]
-function M.set(pos)
-  local win = vim.api.nvim_get_current_win()
-  vim.api.nvim_win_set_cursor(win, pos)
+--- @param opts? my.win.cursor.set.Opts
+function M.set(pos, opts)
+  vim.validate("opts", opts, "table", true)
+  opts = opts or {}
+  if opts.mcursor == true then
+    local buf = vim.api.nvim_win_get_buf(vim.api.nvim_get_current_win())
+    my.buf[buf].mcursor.set(pos)
+    return
+  end
+
+  local is_valid = type(pos) == "table" and type(pos[1]) == "number" and type(pos[2]) == "number"
+  if not is_valid then
+    error("pos must be [integer, integer]", 2)
+  end
+  vim.api.nvim_win_set_cursor(vim.api.nvim_get_current_win(), pos)
 end
 
 --- @class my.win.cursor.update.Opts
---- @field mcursor? boolean default nil
+--- @field mcursor? boolean|my.buf.mcursor.update.Opts default false
 --- @field follow? boolean nil: follow vim.bo[buf].follow, false: force no follow, true: force no follow
 
 --- @param callback fun(cursor: [integer, integer], id: integer): [integer, integer]
@@ -167,52 +182,68 @@ function M.update(callback, opts)
   vim.validate("get_cursor", callback, "function")
   vim.validate("opts", opts, "table", true)
   opts = opts or {}
+  vim.validate("mcursor", opts.mcursor, { "boolean", "table" }, true)
   local win = api.nvim_get_current_win()
   local buf = api.nvim_win_get_buf(win)
   api.nvim_win_set_cursor(win, callback(api.nvim_win_get_cursor(win), -1))
   local mode = api.nvim_get_mode().mode
-  local mcursor = opts.mcursor == true
   local follow = opts.follow
   local old_follow = vim.bo[buf].follow
-  if mcursor and my.buf.mcursor.exist() and (follow ~= nil and follow or old_follow or mode == "i") then
+  if opts.mcursor and my.buf.mcursor.exist() and (follow ~= nil and follow or old_follow or mode == "i") then
     my.buf[buf].mcursor.update(function(cursor, id)
       return callback(cursor, id)
-    end)
+    end, type(opts.mcursor) == "table" and opts.mcursor or {} --[[@as my.buf.mcursor.update.Opts]])
   end
   if follow ~= nil then
     vim.bo[buf].follow = old_follow
   end
 end
 
---- @param callback fun(cursor: [integer, integer])
-function M.each(callback)
+--- @class my.win.cursor.each.Opts
+--- @field start? [integer, integer]|integer default 1 [row(1), col(0)]
+--- @field end_? [integer, integer]|integer default -1 [row(1), col(0)]
+--- @field limit? integer default all
+--- @field update? boolean default true
+--- @field sort? fun(a: [integer, integer, integer], b: [integer, integer, integer]): boolean [row(1), col(0), id]
+
+--- @param callback fun(cursor: [integer, integer], id: integer)
+--- @param opts? my.win.cursor.each.Opts
+function M.each(callback, opts)
+  if vim.v.cascading then
+    return
+  end
   vim.validate("callback", callback, "function")
+  vim.validate("opts", opts, "table", true)
+  opts = opts or {}
   local cursor = api.nvim_win_get_cursor(0)
-  callback(cursor)
-  my.buf.mcursor.each(function(c)
-    callback(c)
-  end)
+  callback(cursor, -1)
+  my.buf.mcursor.each(function(...)
+    callback(...)
+  end, opts --[[@as my.buf.mcursor.each.Opts]])
 end
 
 --- @class my.win.cursor.get.Opts
---- @field mcursor? boolean default nil
+--- @field mcursor? boolean|my.buf.mcursor.get.Opts default false
+
 --- @param opts? my.win.cursor.get.Opts
---- @return [integer, integer], ...
+--- @return [integer, integer, integer?], ...
 function M.get(opts)
   vim.validate("opts", opts, "table", true)
-  vim.print("hao")
   opts = opts or {}
-  local mcursor = opts.mcursor == true
+  vim.validate("mcursor", opts.mcursor, { "boolean", "table" }, true)
   local win = vim.api.nvim_get_current_win()
-  local cursors = { vim.api.nvim_win_get_cursor(win) }
-  if mcursor then
+  local cursor = vim.api.nvim_win_get_cursor(win)
+  if opts.mcursor then
     local buf = vim.api.nvim_win_get_buf(win)
-    local mcursors = vim.api.nvim_buf_get_extmarks(buf, my.buf.mcursor.ns, 0, -1)
-    for _, cursor in ipairs(mcursors) do
-      table.insert(cursors, { cursor[2] + 1, cursor[3] })
+    local mcursors =
+      my.buf[buf].mcursor.get(type(opts.mcursor) == "table" and opts.mcursor or {} --[[@as my.buf.mcursor.get.Opts]])
+    if mcursors[1] and mcursors[1][3] then
+      cursor[3] = -1
     end
+    table.insert(mcursors, 1, cursor)
+    return unpack(mcursors)
   end
-  return unpack(cursors)
+  return cursor
 end
 
 return M
