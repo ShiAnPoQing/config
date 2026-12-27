@@ -66,7 +66,7 @@ function M.word_start(count, opts)
   local buf = vim.api.nvim_win_get_buf(win)
   opts = opts or {}
 
-  --- @type my.buf.search_position.Opts
+  --- @type my.buf.search_word_position.Opts
   local search_opts = {
     limit = math.abs(count),
     backward = backward,
@@ -102,7 +102,7 @@ function M.word_end(count, opts)
   local backward = count < 0
   local win = vim.api.nvim_get_current_win()
   local buf = vim.api.nvim_win_get_buf(win)
-  --- @type my.buf.search_position.Opts
+  --- @type my.buf.search_word_position.Opts
   local search_opts = {
     limit = math.abs(count),
     backward = backward,

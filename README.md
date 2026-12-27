@@ -1,51 +1,333 @@
-# Neovim Config(仅供参考)
+# My Neovim Config(仅供参考)
 
-1. 给予 vim 的全新的理念:
-   1. vim 核心应当遵循: `user input → execute command`
-      1. 操作的原子应当是一个 `command`，即任何 `user input` 最终都应该是一个 `<Cmd>`
-         1. 推论1：在所有 `mode` 都应当可以手动执行一个`command`，
-            因此应当存在一个映射可以直接进入 `command mode`，
-            内置：`<C-o>` 可以满足推论，但不合理
-            ```
-            api: my.input_command
+## 核心理念: 合理化 → 主动取舍 → 相对合理
 
-            normal mode           → <S-;>             my.input_command()
-            operator pending mode → <S-;>             my.input_command()
-            visual mode           → <S-;>[<C-u>]      my.input_command()
-            select mode           → <C-S-;>           my.input_command()
-            insert mode           → <C-S-;>           my.input_command()
-            ```
-   1. 映射应当仅是 `command` 的触发器，而不应当是 `command` 本身
-      1. 内置映射不满足此要求:\
-         比如: `移动到行尾`(`cursor.set.current_line_last_character`)\
-         vim 只有 `$`，而没有该 `command`\
-         用户不得不： `feedkeys('$', 'n')`、或 `normal! $`
-   1. 映射应当遵循 **人体工学**, 而不是仅仅是英文含义\
-      比如: `$` 和 `0`\
-      一个对称的左右 `motion`， 但按键位置极其不对称，而且 `$ == <S-4>`
+> 以合理化为目标，主动取舍，达到相对合理
 
 ## Command
 
-### window set cursor
+1. `command` 应当是抽象原子化的
 
-`nvim_win_set_cursor`
-
-```
-window set cursor: nvim_win_set_cursor
-    1.current window
-      1. set cursor
-      2. motion
-    2.other window
-```
+> 任何命令都应当可以被显式定义为一个原子化的 `command`
 
 ```
+command1 = function()
+    delete_cline()
+    yank_cline()
+    down()
+end
+define("command1", "command1()")
+
+map("<C-o>", "start_mode1")
+map("<space>", "command1", "mode1")
+feedkeys("<C-o><space>")
+
+{
+    cmd="start_mode1()",
+    keys="<C-o>"
+}
+{
+    cmd="command1()",
+    keys="<space>",
+    atoms={
+        {
+            cmd="delete_current_line()",
+        },
+        {
+            cmd="yank_current_line()",
+        },
+        {
+            cmd="down()",
+        },
+    }
+}
+```
+
+2. `command` 应当只是 `command`，而非 `input`
+
+> `input` 不应被视为 `command`, `input` 只是命令触发器
+
+```
+command1 = function()
+    feedkeys('ddyyj')
+end
+define("command1", "command1()")
+
+map("<C-o>", "start_mode1")
+map("<space>", "command1", "mode1")
+feedkeys("<C-o><space>")
+
+{
+    cmd="start_mode1()",
+    keys="<C-o>"
+}
+{
+    cmd="command1()",
+    keys="<space>",
+    atoms={
+        {
+            cmd="delete_current_line()",
+            keys="dd"
+        },
+        {
+            cmd="yank_current_line()",
+            keys="yy"
+        },
+        {
+            cmd="down()",
+            keys="j"
+        }
+    }
+}
+```
+
+```
+feedkeys("iHello<esc>")
+
+{
+    cmd="start_insert()",
+    keys="i",
+}
+{
+    cmd="text('H')",
+    keys="H",
+    text="H"
+}
+{
+    cmd="text('e')",
+    keys="e",
+    text="e"
+}
+{
+    cmd="text('l')",
+    text="l"
+}
+{
+    cmd="text('l')",
+    keys="l",
+    text="l"
+}
+{
+    cmd="text('o')",
+    keys="o",
+    text="o"
+}
+{
+    cmd="stop_insert()",
+    keys="<esc>"
+}
+```
+
+```
+insert_session1 = function()
+    feedkeys("iHello<esc>")
+end
+define("insert_session1", "insert_session1()")
+
+{
+    cmd="insert_session1()",
+    keys="iHello<esc>",
+    text="iHello"
+    atoms={
+        {
+            cmd="start_insert()",
+            keys="i",
+        },
+        {
+            cmd="text('H')",
+            keys="H",
+            text="H"
+        },
+        {
+            cmd="text('e')",
+            keys="e",
+            text="e"
+        },
+        {
+            cmd="text('l')",
+            text="l"
+        },
+        {
+            cmd="text('l')",
+            keys="l",
+            text="l"
+        },
+        {
+            cmd="text('o')",
+            keys="o",
+            text="o"
+        },
+        {
+            cmd="stop_insert()",
+            keys="<esc>"
+        }
+    }
+}
+```
+
+```
+feedkeys("iHello<esc>")
+
+{
+  changed = true,
+  cmd = "i",
+  count = 1,
+  keys = "1iHello\27",
+  lhs = "1iHello\27",
+  moved = true,
+  pos = { 1, 0 },
+  text = "Hello",
+  type = "insert",
+  undoseq = 1
+}
+```
+
+### window command
+
+```
+my.win = my.win[0]
+my.win[{win}]
+
+my.win.swap
+my.win.swap_buf
+...
+
+my.win.util
+my.win.cursor
+```
+
+### window cursor command
+
+1. `cursor` 是什么:
+
+```
+1. cursor      → win cursor
+2. multicursor → win buf multicursor
+```
+
+2. `cursor` 能干啥:
+
+```
+1. set
+    1. set
+        my.win.cursor.set
+    2. motion
+        my.win.cursor.motion
+2. get
+    1. get
+        my.win.cursor.get
+    2. iter
+        my.win.cursor.each
+        ...
+    3. ...
+```
+
+```
+my.win.cursor = my.win[0].cursor
+my.win[{win}].cursor
+
 my.win.cursor.set
-my.win[0].cursor.set
-my.win[0].cursor.motion
-my.win[win].cursor.set
+my.win.cursor.update
+my.win.cursor.get
+my.win.cursor.each
 ```
+
+#### window cursor motion command
+
+1. `motion` 是什么: 文本规则化移动光标
+
+1. `motion` 的特点：
+
+```
+1. mode         区分模式
+2. direction    区分方向
+3. count        允许计数
+```
+
+3. `motion` 有哪些:
+
+```
+1. left-right
+    1. pattern_pos
+            pattern_start
+            pattern_end
+            pattern_middle
+            ...
+2. up-down
+3. left-right & up-down
+```
+
+```
+my.win.cursor.motion → ? → my.win.motion
+
+my.win.cursor.motion.NORMAL
+my.win.cursor.motion.INSERT
+my.win.cursor.motion.COMMAND
+my.win.cursor.motion.OPERATOR
+my.win.cursor.motion.VISUAL
+my.win.cursor.motion.SELECT
+
+my.win.cursor.motion.word_start
+my.win.cursor.motion.word_end
+my.win.cursor.motion.WORD_start
+my.win.cursor.motion.WORD_end
+
+my.win.cursor.motion.line_start
+my.win.cursor.motion.line_end
+my.win.cursor.motion.non_blank_line_start
+my.win.cursor.motion.non_blank_line_end
+
+my.win.cursor.motion.paragraph_start
+my.win.cursor.motion.paragraph_end
+
+...
+```
+
+## buffer command
+
+```
+my.buf = my.buf[0]
+my.buf[{buf}]
+
+my.buf.mcursor
+my.buf.util
+
+my.buf.search
+my.buf.search_position
+my.buf.search_word
+my.buf.search_word_position
+my.buf.search_WORD
+my.buf.search_WORD_position
+
+my.buf.trim_lines
+```
+
+### buffer multicursor command
+
+```
+my.buf.mcursor = my.buf[0].mcursor
+my.buf[{buf}].mcursor
+
+my.buf.mcursor.set
+
+my.buf.mcursor.exist
+my.buf.mcursor.get
+my.buf.mcursor.get_by_id
+my.buf.mcursor.update
+
+my.buf.mcursor.del
+my.buf.mcursor.del_by_id
+
+my.buf.mcursor.each
+```
+
+## tabpage command
+
+## Mode
 
 ## Mapping
+
+映射是基于 `mode` 的
 
 ### Mapping sequence
 

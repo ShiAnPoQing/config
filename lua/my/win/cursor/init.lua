@@ -151,26 +151,32 @@ function M.search_cWORD(opts)
   })[1]
 end
 
+--- @param pos [integer, integer]
+function M.set(pos)
+  local win = vim.api.nvim_get_current_win()
+  vim.api.nvim_win_set_cursor(win, pos)
+end
+
 --- @class my.win.cursor.update.Opts
---- @field mcursor? boolean
+--- @field mcursor? boolean default nil
 --- @field follow? boolean nil: follow vim.bo[buf].follow, false: force no follow, true: force no follow
 
---- @param get_cursor fun(cursor: [integer, integer], id: integer): [integer, integer]
+--- @param callback fun(cursor: [integer, integer], id: integer): [integer, integer]
 --- @param opts? my.win.cursor.update.Opts
-function M.update(get_cursor, opts)
-  vim.validate("get_cursor", get_cursor, "function")
+function M.update(callback, opts)
+  vim.validate("get_cursor", callback, "function")
   vim.validate("opts", opts, "table", true)
   opts = opts or {}
   local win = api.nvim_get_current_win()
   local buf = api.nvim_win_get_buf(win)
-  api.nvim_win_set_cursor(win, get_cursor(api.nvim_win_get_cursor(win), -1))
+  api.nvim_win_set_cursor(win, callback(api.nvim_win_get_cursor(win), -1))
   local mode = api.nvim_get_mode().mode
-  local mcursor = opts.mcursor
+  local mcursor = opts.mcursor == true
   local follow = opts.follow
   local old_follow = vim.bo[buf].follow
   if mcursor and my.buf.mcursor.exist() and (follow ~= nil and follow or old_follow or mode == "i") then
     my.buf[buf].mcursor.update(function(cursor, id)
-      return get_cursor(cursor, id)
+      return callback(cursor, id)
     end)
   end
   if follow ~= nil then
@@ -186,6 +192,27 @@ function M.each(callback)
   my.buf.mcursor.each(function(c)
     callback(c)
   end)
+end
+
+--- @class my.win.cursor.get.Opts
+--- @field mcursor? boolean default nil
+--- @param opts? my.win.cursor.get.Opts
+--- @return [integer, integer], ...
+function M.get(opts)
+  vim.validate("opts", opts, "table", true)
+  vim.print("hao")
+  opts = opts or {}
+  local mcursor = opts.mcursor == true
+  local win = vim.api.nvim_get_current_win()
+  local cursors = { vim.api.nvim_win_get_cursor(win) }
+  if mcursor then
+    local buf = vim.api.nvim_win_get_buf(win)
+    local mcursors = vim.api.nvim_buf_get_extmarks(buf, my.buf.mcursor.ns, 0, -1)
+    for _, cursor in ipairs(mcursors) do
+      table.insert(cursors, { cursor[2] + 1, cursor[3] })
+    end
+  end
+  return unpack(cursors)
 end
 
 return M

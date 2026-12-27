@@ -43,6 +43,7 @@
 --- @field autocmd my.autocmd
 --- @field mode my.mode
 --- @field cmdwin my.cmdwin
+--- @field ns my.ns
 _G.my = _G.my
   or {
     [-1] = setmetatable({}, {
@@ -81,6 +82,7 @@ my._submodules = {
   autocmd = true,
   mode = true,
   cmdwin = true,
+  ns = true,
 }
 
 local function accesss_my(paths)
@@ -797,14 +799,14 @@ do
       })
     end,
   })
-  vim.keymap.set('c', "<C-M-F13>", "<nop>")
+  vim.keymap.set("c", "<C-M-F13>", "<nop>")
 
   my.mode.create({
     mode = "co",
     pmode = "c",
     leader = "<C-M-F14>",
   })
-  vim.keymap.set('c', "<C-M-F14>", "<nop>")
+  vim.keymap.set("c", "<C-M-F14>", "<nop>")
 
   --- @param operator "y"|"d"
   function my.start_insert_operator(operator)
