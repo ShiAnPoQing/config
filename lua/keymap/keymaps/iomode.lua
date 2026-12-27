@@ -1,20 +1,11 @@
 return {
-  ["<M-l>"] = {
-    function()
-      local operator = my.v.ioperator
-      if operator == "y" then
-        my.edit.INSERT.yank_cword()
-      elseif operator == "d" then
-      end
-    end,
-    "io",
-  },
   ["wi"] = {
     function()
       local operator = my.v.ioperator
       if operator == "y" then
         my.edit.INSERT.yank_cword()
       elseif operator == "d" then
+        my.edit.INSERT.delete_cword(true)
       end
     end,
     "io",
@@ -33,6 +24,7 @@ return {
     function()
       local operator = my.v.ioperator
       if operator == "y" then
+        my.edit.INSERT.yank_cword()
       elseif operator == "d" then
         my.edit.INSERT.delete_cword(true)
       end
@@ -40,6 +32,17 @@ return {
     "io",
   },
   ["<M-o>"] = {
+    function()
+      local operator = my.v.ioperator
+      if operator == "y" then
+        my.edit.INSERT.yank_to_word_end(1)
+      elseif operator == "d" then
+        my.edit.INSERT.delete_to_forward_word_end()
+      end
+    end,
+    "io",
+  },
+  ["o"] = {
     function()
       local operator = my.v.ioperator
       if operator == "y" then
@@ -61,6 +64,17 @@ return {
     end,
     "io",
   },
+  ["i"] = {
+    function()
+      local operator = my.v.ioperator
+      if operator == "y" then
+        my.edit.INSERT.yank_to_word_start(-1)
+      elseif operator == "d" then
+        my.edit.INSERT.delete_to_backward_word_start()
+      end
+    end,
+    "io",
+  },
   ["<M-space><M-i>"] = {
     function()
       local operator = my.v.ioperator
@@ -72,7 +86,29 @@ return {
     end,
     "io",
   },
+  ["<space>i"] = {
+    function()
+      local operator = my.v.ioperator
+      if operator == "y" then
+        my.edit.INSERT.yank_to_word_end(-1)
+      elseif operator == "d" then
+        my.edit.INSERT.delete_to_backward_word_end()
+      end
+    end,
+    "io",
+  },
   ["<M-space><M-o>"] = {
+    function()
+      local operator = my.v.ioperator
+      if operator == "y" then
+        my.edit.INSERT.yank_to_word_end(1)
+      elseif operator == "d" then
+        my.edit.INSERT.delete_to_forward_word_start()
+      end
+    end,
+    "io",
+  },
+  ["<space>o"] = {
     function()
       local operator = my.v.ioperator
       if operator == "y" then

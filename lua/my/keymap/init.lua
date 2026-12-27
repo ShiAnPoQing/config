@@ -23,10 +23,10 @@ function M.set(modes, lhs, rhs, opts)
     end
   end
   for _, mode in ipairs(modes) do
-    if mode == "io" then
+    if mode == "io" or mode == "co" then
       for _, l in ipairs(lhs) do
         local info = my.mode.get_info(mode)
-        vim.keymap.set("i", info.leader .. l, function()
+        vim.keymap.set(info.pmode, info.leader .. l, function()
           local r = rhs()
           my.mode.stop(mode)
           return r

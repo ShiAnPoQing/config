@@ -52,4 +52,33 @@ function M.get_yank_default_regname()
   return "+"
 end
 
+--- @param str string
+--- @param byte_idx integer
+--- @return string
+function M.str_char_at(str, byte_idx)
+  vim.validate("str", str, "string")
+  vim.validate("byte_idx", byte_idx, "number")
+  local ok1, start_off = pcall(vim.str_utf_start, str, byte_idx)
+  if not ok1 then
+    return ""
+  end
+  local ok2, end_off = pcall(vim.str_utf_end, str, byte_idx)
+  if not ok2 then
+    return ""
+  end
+  return str:sub(byte_idx + start_off, byte_idx + end_off)
+end
+
+--- @param str string
+--- @return string
+function M.str_char_reverse(str)
+  local chars = vim.fn.strchars(str)
+  local result = {}
+  for i = chars, 1, -1 do
+    -- strcharpart 的 start 索引从 0 开始
+    table.insert(result, vim.fn.strcharpart(str, i - 1, 1))
+  end
+  return table.concat(result)
+end
+
 return M

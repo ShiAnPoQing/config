@@ -797,6 +797,14 @@ do
       })
     end,
   })
+  vim.keymap.set('c', "<C-M-F13>", "<nop>")
+
+  my.mode.create({
+    mode = "co",
+    pmode = "c",
+    leader = "<C-M-F14>",
+  })
+  vim.keymap.set('c', "<C-M-F14>", "<nop>")
 
   --- @param operator "y"|"d"
   function my.start_insert_operator(operator)

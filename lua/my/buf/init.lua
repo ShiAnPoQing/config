@@ -2,10 +2,14 @@ local submodules = {
   mcursor = {
     scope = true,
   },
+  util = {
+    scope = true,
+  },
 }
 
 --- @class my.buf
 --- @field mcursor my.buf.mcursor
+--- @field util my.buf.util
 --- @field [integer] my.buf
 local M = { _submodules = submodules }
 
@@ -295,16 +299,6 @@ do
     return search(buf, pattern, normalize_search_opts(buf, start, opts))
   end
 
-  --- @param charclass string
-  --- @param start integer|[integer, integer]
-  --- @param opts? table
-  function M.search_charclass(charclass, start, opts)
-    vim.validate("charclass", charclass, "string")
-    vim.validate("start", start, "table")
-    vim.validate("opts", opts, "table", true)
-    opts = opts or {}
-  end
-
   --- @class my.buf.search_position.Opts: my.buf.search.Opts
   --- @field offset? fun(result: my.buf.search.Result): integer default 0
 
@@ -359,77 +353,76 @@ do
     return { last.start_row, compute_col(last) }
   end
 
-  --- @param start integer|[integer, integer]
-  --- @param opts? my.buf.search.Opts
-  --- @return my.buf.search.Result[]
-  function M.search_word(start, opts)
-    return my.buf.search([[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]], start, opts)
-  end
-
-  local function utf8_reverse_nvim(s)
-    local chars = vim.fn.strchars(s)
-    local result = {}
-    for i = chars, 1, -1 do
-      -- strcharpart 的 start 索引从 0 开始
-      table.insert(result, vim.fn.strcharpart(s, i - 1, 1))
-    end
-    return table.concat(result)
-  end
-
+  --- 在指定行范围内按字符类切分每行文本，对每个连续片段调用 `visitor`；返回 true 时提前终止；
+  --- `backward=true` 时反向遍历。
   --- @param buf integer
   --- @param start_row integer
   --- @param end_row integer
-  --- @param is_done fun(ctx: my.buf.search.Result): boolean|nil
-  --- @param backword boolean|nil
-  local function match_word(buf, start_row, end_row, is_done, backword)
-    backword = backword == true
-    for i = backword and end_row or start_row, backword and start_row or end_row, backword and -1 or 1 do
-      local line = vim.api.nvim_buf_get_lines(buf, i - 1, i, false)[1]
-      if backword then
-        line = utf8_reverse_nvim(line)
+  --- @param visitor fun(ctx: my.buf.search.Result): boolean|nil
+  --- @param backward boolean|nil
+  local function each_word(buf, start_row, end_row, visitor, backward)
+    backward = backward == true
+    local step = 1
+    local prepare_line = function(line)
+      return line
+    end
+    local get_text = function(text, char)
+      return text .. char
+    end
+    local get_cols = function(ccol, scol)
+      return scol, ccol
+    end
+    if backward then
+      start_row, end_row = end_row, start_row
+      step = -1
+      prepare_line = function(line)
+        return my.util.str_char_reverse(line)
       end
+      get_text = function(text, char)
+        return char .. text
+      end
+      get_cols = function(ccol, scol, line)
+        return #line - ccol, #line - scol
+      end
+    end
+
+    for i = start_row, end_row, step do
+      local line = prepare_line(vim.api.nvim_buf_get_lines(buf, i - 1, i, false)[1])
+      --- current col (0-based)
       local ccol = 0
+      --- start char class
       local scls
+      --- start col
       local scol
       local text = ""
-      for _, pos in ipairs(vim.str_utf_pos(line)) do
+      --- 在 line 结尾添加一个空格，结束最后一个 word 的收集
+      for _, pos in ipairs(vim.str_utf_pos(line .. " ")) do
         ccol = pos - 1
         local char = vim.fn.strpart(line:sub(pos), 0, 1, 1)
         local cls = vim.fn.charclass(char)
+
         if cls == scls then
-          text = backword and char .. text or text .. char
-        else
-          if scls ~= nil and scls ~= 0 then
-            local done = is_done({
-              start_row = i,
-              start_col = backword and #line - ccol or scol,
-              end_row = i,
-              end_col = backword and #line - scol or ccol,
-              text = text,
-            })
-            if done then
-              return
-            end
+          text = get_text(text, char)
+          goto continue
+        end
+
+        if scls ~= nil and scls ~= 0 then
+          local start_col, end_col = get_cols(ccol, scol, line)
+          local should_stop = visitor({
+            start_row = i,
+            start_col = start_col,
+            end_row = i,
+            end_col = end_col,
+            text = text,
+          })
+          if should_stop then
+            return
           end
-          scls = cls
-          scol = ccol
-          text = char
         end
-      end
-      if #line > 0 then
-        ccol = #line
-
-        local done = is_done({
-          start_row = i,
-          start_col = backword and #line - ccol or scol,
-          end_row = i,
-          end_col = backword and #line - scol or ccol,
-          text = text,
-        })
-
-        if done then
-          return
-        end
+        scls = cls
+        scol = ccol
+        text = char
+        ::continue::
       end
     end
   end
@@ -458,7 +451,8 @@ do
     end
 
     --- @param result my.buf.search.Result
-    local function should_match(result)
+    --- @return boolean
+    local function is_target(result)
       local line = result.start_row
       local match_start_col = result.start_col
       local match_end_col = result.end_col
@@ -476,8 +470,8 @@ do
 
     local results = {}
 
-    match_word(buf, start_row, end_row, function(result)
-      if should_match(result) then
+    each_word(buf, start_row, end_row, function(result)
+      if is_target(result) then
         table.insert(results, result)
       end
       if limit and #results == limit then
@@ -491,7 +485,7 @@ do
   --- @param start integer|[integer, integer]
   --- @param opts? my.buf.search.Opts
   --- @return my.buf.search.Result[]
-  function M._search_word(start, opts)
+  function M.search_word(start, opts)
     vim.validate("start", start, { "number", "table" })
     vim.validate("opts", opts, "table", true)
     opts = opts or {}

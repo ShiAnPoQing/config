@@ -269,33 +269,39 @@ return {
     "c",
     desc = "[edit]: delete to last character",
   },
+  ["<M-y>"] = {
+    function()
+      my.mode.start("co")
+    end,
+    "c",
+  },
   --- Edit
-  ["<M-y><M-Space><M-h>"] = {
+  ["<M-Space><M-h>"] = {
     function()
       my.edit.COMMAND.yank_to_non_blank_line_start()
     end,
-    "c",
+    "co",
     desc = "[edit]: yank to non blank line start",
   },
-  ["<M-y><M-Space><M-l>"] = {
+  ["<M-Space><M-l>"] = {
     function()
       my.edit.COMMAND.yank_to_non_blank_line_end()
     end,
-    "c",
+    "co",
     desc = "[edit]: yank to non blank line end",
   },
-  ["<M-y><M-Space><M-Space><M-h>"] = {
+  ["<M-Space><M-Space><M-h>"] = {
     function()
       my.edit.COMMAND.yank_to_line_start()
     end,
-    "c",
+    "co",
     desc = "[edit]: yank to line start",
   },
-  ["<M-y><M-Space><M-Space><M-l>"] = {
+  ["<M-Space><M-Space><M-l>"] = {
     function()
       my.edit.COMMAND.yank_to_line_end()
     end,
-    "c",
+    "co",
     desc = "[edit]: yank to line end",
   },
   --- Nop

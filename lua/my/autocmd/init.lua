@@ -4,6 +4,7 @@ local M = {}
 --- @alias my.autocmd.Events vim.api.keyset.events
 --- | 'MyModeEnter'
 --- | 'MyModeEnter:io'
+--- | 'MyModeEnter:co'
 
 --- @param event my.autocmd.Events|my.autocmd.Events[]
 --- @param opts? vim.api.keyset.create_autocmd

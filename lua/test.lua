@@ -602,6 +602,8 @@ do
   ---   1. 处于按键序列等待状态时，回退已输入的按键
   ---   2. 处于计数序列等待状态时，回退已输入的数字
   ---   3. 否则，回退原始映射
+  --- 限制:
+  ---   1. command line 不生效
   local ns = vim.api.nvim_create_namespace("my.bs")
   vim.on_key(function(_, t)
     local typed = vim.fn.keytrans(t)
@@ -619,7 +621,6 @@ do
       end
       return
     end
-    vim.print("count")
     local _, chords = vim.keycode(typed:sub(0, -5), true)
     chords = vim.list_slice(chords or {}, 2)
     for _, chord in ipairs(chords or {}) do
