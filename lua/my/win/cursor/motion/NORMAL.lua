@@ -11,15 +11,15 @@ local fn = vim.fn
 M.word_end = shared.create_word_motion(function(result)
   return vim.fn.strcharlen(result.text) - 1
 end, "char")
-M.WORD_end = shared.create_WORD_motion(function(result)
+M.WORD_end = shared.create_word_motion(function(result)
   return vim.fn.strcharlen(result.text) - 1
-end, "char")
+end, "char", true)
 M.word_start = shared.create_word_motion(function()
   return 0
 end, "char")
-M.WORD_start = shared.create_WORD_motion(function()
+M.WORD_start = shared.create_word_motion(function()
   return 0
-end, "char")
+end, "char", true)
 
 --- @param count integer
 function M.paragraph_start(count)

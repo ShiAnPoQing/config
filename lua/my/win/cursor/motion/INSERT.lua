@@ -33,15 +33,15 @@ local api = vim.api
 M.word_end = shared.create_word_motion(function(result)
   return vim.fn.strcharlen(result.text)
 end, "byte")
-M.WORD_end = shared.create_WORD_motion(function(result)
+M.WORD_end = shared.create_word_motion(function(result)
   return vim.fn.strcharlen(result.text)
-end, "byte")
+end, "byte", true)
 M.word_start = shared.create_word_motion(function()
   return 0
 end, "byte")
-M.WORD_start = shared.create_WORD_motion(function()
+M.WORD_start = shared.create_word_motion(function()
   return 0
-end, "byte")
+end, "byte", true)
 
 --- @param line integer
 --- @param max_line integer

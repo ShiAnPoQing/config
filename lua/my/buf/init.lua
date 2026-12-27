@@ -120,42 +120,6 @@ do
 end
 
 do
-  --- @param limit any
-  --- @return integer|nil
-  local function normalize_limit(limit)
-    if not limit then
-      return
-    end
-    if type(limit) ~= "number" then
-      error(string.format('my.buf.search(): "%s" expected number, but got type %s', limit, type(limit)))
-    end
-    return math.floor(limit)
-  end
-
-  --- @param buf integer
-  --- @param start integer|[integer, integer]
-  --- @param finish integer|[integer, integer]|nil
-  --- @param backward boolean
-  --- @return integer, integer, integer, integer
-  local function normalize_range(buf, start, finish, backward)
-    --- @type [integer, integer], [integer, integer]
-    local new_start, new_finish
-    if backward then
-      finish = finish or { 1, 0 }
-      -- stylua: ignore
-      ---@diagnostic disable-next-line: param-type-mismatch
-      new_finish = type(start) == "table" and start or { start, #vim.api.nvim_buf_get_lines(buf, start - 1, start, false)[1] }
-      new_start = type(finish) == "table" and finish or { finish, 0 }
-    else
-      finish = finish or vim.api.nvim_buf_line_count(buf)
-      new_start = type(start) == "table" and start or { start, 0 }
-      -- stylua: ignore
-      ---@diagnostic disable-next-line: param-type-mismatch
-      new_finish = type(finish) == 'table' and finish or { finish, #vim.api.nvim_buf_get_lines(buf, finish - 1, finish, false)[1] }
-    end
-    return math.floor(new_start[1]), math.floor(new_start[2]), math.floor(new_finish[1]), math.floor(new_finish[2])
-  end
-
   --- @class my.buf.search.Opts
   --- @field kind? "char"|"byte" default "byte"
   --- @field strict? boolean default true
@@ -199,26 +163,72 @@ do
   --- @field end_col integer
   --- @field text string
 
+  --- @param limit any
+  --- @return integer|nil
+  local function normalize_limit(limit)
+    if not limit then
+      return
+    end
+    vim.validate("limit", limit, "number")
+    return math.floor(limit)
+  end
+
+  --- @param buf integer
+  --- @param start integer|[integer, integer]
+  --- @param finish integer|[integer, integer]|nil
+  --- @param backward boolean
+  --- @return integer, integer, integer, integer
+  local function normalize_range(buf, start, finish, backward)
+    --- @type [integer, integer], [integer, integer]
+    local new_start, new_finish
+    if backward then
+      finish = finish or { 1, 0 }
+      -- stylua: ignore
+      ---@diagnostic disable-next-line: param-type-mismatch
+      new_finish = type(start) == "table" and start or { start, #vim.api.nvim_buf_get_lines(buf, start - 1, start, false)[1] }
+      new_start = type(finish) == "table" and finish or { finish, 0 }
+    else
+      finish = finish or vim.api.nvim_buf_line_count(buf)
+      new_start = type(start) == "table" and start or { start, 0 }
+      -- stylua: ignore
+      ---@diagnostic disable-next-line: param-type-mismatch
+      new_finish = type(finish) == 'table' and finish or { finish, #vim.api.nvim_buf_get_lines(buf, finish - 1, finish, false)[1] }
+    end
+    return math.floor(new_start[1]), math.floor(new_start[2]), math.floor(new_finish[1]), math.floor(new_finish[2])
+  end
+
   --- @param buf integer
   --- @param opts my.buf.search.Opts
   --- @return my.buf.search.ResolvedOpts
   local function resolve_search_opts(buf, opts)
-    local limit = normalize_limit(opts.limit)
     local backward = opts.backward == true
-    local strict = opts.strict ~= false
-    local kind = opts.kind == "char" and opts.kind or "byte"
     local start_row, start_col, end_row, end_col = normalize_range(buf, opts.start --[[@as any]], opts.finish, backward)
-
     return {
-      strict = strict,
+      strict = opts.strict ~= false,
       start_row = start_row,
       start_col = start_col,
       end_row = end_row,
       end_col = end_col,
-      limit = limit,
-      kind = kind,
+      limit = normalize_limit(opts.limit),
+      kind = opts.kind == "char" and opts.kind or "byte",
       backward = backward,
     }
+  end
+
+  --- @param opts my.buf.search.position.Opts
+  --- @return my.buf.search.position.ResolvedOpts
+  local function resolve_position_opts(opts)
+    return {
+      offset = type(opts.offset) == "function" and opts.offset or function()
+        return 0
+      end,
+    }
+  end
+
+  --- @param opts my.buf.search.word.Opts
+  --- @return my.buf.search.word.ResolvedOpts
+  local function resolve_word_opts(opts)
+    return { blank_as_word = opts.blank_as_word ~= false }
   end
 
   --- @param buf integer
@@ -246,22 +256,17 @@ do
     end
 
     --- @type  my.buf.search.Result[]
-    local matches = {}
+    local results = {}
 
-    local function should_match(line, item)
-      local match_start_col = item.byteidx
-      local match_end_col = match_start_col + #item.text
+    local function is_target(line, item)
+      local scol = item.byteidx
+      local ecol = scol + #item.text
 
       return (
-        (
-          line == start_row
-          and ((strict and match_start_col >= start_col) or (not strict and match_end_col > start_col))
-        ) or line ~= start_row
+        (line == start_row and ((strict and scol >= start_col) or (not strict and ecol > start_col)))
+        or line ~= start_row
       )
-        and (
-          (line == end_row and ((strict and match_end_col <= end_col) or (not strict and match_start_col < end_col)))
-          or line ~= end_row
-        )
+        and ((line == end_row and ((strict and ecol <= end_col) or (not strict and scol < end_col))) or line ~= end_row)
     end
 
     --- @param lnum integer
@@ -279,8 +284,8 @@ do
         list = vim.iter(list):rev():totable()
       end
       for _, item in ipairs(list) do
-        if should_match(lnum, item) then
-          matches[#matches + 1] = {
+        if is_target(lnum, item) then
+          results[#results + 1] = {
             start_row = lnum,
             start_col = item.byteidx,
             end_row = lnum,
@@ -288,7 +293,7 @@ do
             text = item.text,
           }
         end
-        if limit and #matches == limit then
+        if limit and #results == limit then
           return
         end
       end
@@ -301,58 +306,26 @@ do
       match(start_row, end_row, 1)
     end
 
-    return matches
+    return results
   end
 
-  --- @param pattern string
-  --- @param start integer|[integer, integer]
-  --- @param opts? my.buf.search.Opts
-  --- @return my.buf.search.Result[]
-  function M.search(pattern, start, opts)
-    vim.validate("pattern", pattern, "string")
-    vim.validate("start", start, { "number", "table" })
-    vim.validate("opts", opts, "table", true)
-    opts = opts or {}
-    opts.start = start
-    local buf = vim.api.nvim_get_current_buf()
-    return search(buf, pattern, resolve_search_opts(buf, opts))
-  end
-
-  --- @param opts my.buf.search.position.Opts
-  --- @return my.buf.search.position.ResolvedOpts
-  local function resolve_position_opts(opts)
-    return {
-      offset = type(opts.offset) == "function" and opts.offset or function()
-        return 0
-      end,
-    }
-  end
-
-  --- @param pattern string
-  --- @param start integer|[integer, integer]
-  --- @param opts? my.buf.search_position.Opts
+  --- @param searcher fun(opts): my.buf.search.Result[]
+  --- @param opts my.buf.search_position.ResolvedOpts
   --- @return [integer, integer]|nil
-  function M.search_position(pattern, start, opts)
-    vim.validate("pattern", pattern, "string")
-    vim.validate("start", start, { "number", "table" })
-    vim.validate("opts", opts, "table", true)
-    opts = opts or {}
-    opts.start = start
-    local buf = vim.api.nvim_get_current_buf()
-    local resolved_opts = vim.tbl_deep_extend("force", resolve_position_opts(opts), resolve_search_opts(buf, opts)) --[[@as my.buf.search_position.ResolvedOpts]]
-    local strict = resolved_opts.strict
-    local backward = resolved_opts.backward
+  local function search_position(searcher, opts)
+    local strict = opts.strict
+    local backward = opts.backward
     --- @param result my.buf.search.Result
     --- @return integer
     local function compute_col(result)
-      local offset = resolved_opts.offset(result)
+      local offset = opts.offset(result)
       offset = type(offset) == "number" and math.floor(offset) or 0
       offset = math.max(0, offset)
       return result.start_col + #vim.fn.strcharpart(result.text, 0, offset)
     end
 
     if strict then
-      local results = search(buf, pattern, resolved_opts)
+      local results = searcher(opts)
       local last = results[#results]
       if not last then
         return
@@ -360,9 +333,9 @@ do
       return { last.end_row, compute_col(last) }
     end
 
-    local limit = resolved_opts.limit and resolved_opts.limit + 1
-    resolved_opts.limit = limit
-    local results = search(buf, pattern, resolved_opts)
+    local limit = opts.limit and opts.limit + 1
+    opts.limit = limit
+    local results = searcher(opts)
     local last = results[#results]
     if not last then
       return
@@ -370,7 +343,19 @@ do
     if limit and #results == limit then
       local first_match = results[1]
       local col = compute_col(first_match)
-      if (not backward and col > resolved_opts.start_col) or (backward and col < resolved_opts.end_col) then
+      if
+        (
+          not backward
+          and (
+            (opts.start_row == first_match.start_row and col > opts.start_col)
+            or opts.start_row < first_match.start_row
+          )
+        )
+        or (
+          backward
+          and ((opts.end_row == first_match.start_row and col < opts.end_col) or opts.end_row > first_match.start_row)
+        )
+      then
         last = results[#results - 1]
       end
     end
@@ -413,13 +398,13 @@ do
     for i = start_row, end_row, step do
       local line = prepare_line(vim.api.nvim_buf_get_lines(buf, i - 1, i, false)[1])
 
-      if #line == 0 and blank_as_word then
+      if not line:find("%S") and blank_as_word then
         local should_stop = visitor({
           start_row = i,
           start_col = 0,
           end_row = i,
-          end_col = 0,
-          text = "",
+          end_col = #line,
+          text = line,
         })
         if should_stop then
           return
@@ -493,18 +478,16 @@ do
     --- @return boolean
     local function is_target(result)
       local line = result.start_row
-      local match_start_col = result.start_col
-      local match_end_col = result.end_col
+      local scol = result.start_col
+      local ecol = result.end_col
+      if not result.text:find("%S") then
+        return true
+      end
       return (
-        (
-          line == start_row
-          and ((strict and match_start_col >= start_col) or (not strict and match_end_col > start_col))
-        ) or line ~= start_row
+        (line == start_row and ((strict and scol >= start_col) or (not strict and ecol > start_col)))
+        or line ~= start_row
       )
-        and (
-          (line == end_row and ((strict and match_end_col <= end_col) or (not strict and match_start_col < end_col)))
-          or line ~= end_row
-        )
+        and ((line == end_row and ((strict and ecol <= end_col) or (not strict and scol < end_col))) or line ~= end_row)
     end
 
     local results = {}
@@ -521,10 +504,37 @@ do
     return results
   end
 
-  --- @param opts my.buf.search.word.Opts
-  --- @return my.buf.search.word.ResolvedOpts
-  local function resolve_word_opts(opts)
-    return { blank_as_word = opts.blank_as_word ~= false }
+  --- @param pattern string
+  --- @param start integer|[integer, integer]
+  --- @param opts? my.buf.search.Opts
+  --- @return my.buf.search.Result[]
+  function M.search(pattern, start, opts)
+    vim.validate("pattern", pattern, "string")
+    vim.validate("start", start, { "number", "table" })
+    vim.validate("opts", opts, "table", true)
+    opts = opts or {}
+    opts.start = start
+    local buf = vim.api.nvim_get_current_buf()
+    return search(buf, pattern, resolve_search_opts(buf, opts))
+  end
+
+  --- @param pattern string
+  --- @param start integer|[integer, integer]
+  --- @param opts? my.buf.search_position.Opts
+  --- @return [integer, integer]|nil
+  function M.search_position(pattern, start, opts)
+    vim.validate("pattern", pattern, "string")
+    vim.validate("start", start, { "number", "table" })
+    vim.validate("opts", opts, "table", true)
+    opts = opts or {}
+    opts.start = start
+    local buf = vim.api.nvim_get_current_buf()
+    return search_position(
+      function(o)
+        return search(buf, pattern, o)
+      end,
+      vim.tbl_deep_extend("force", resolve_position_opts(opts), resolve_search_opts(buf, opts)) --[[@as my.buf.search_position.ResolvedOpts]]
+    )
   end
 
   --- @param start integer|[integer, integer]
@@ -551,72 +561,26 @@ do
     opts = opts or {}
     opts.start = start
     local buf = vim.api.nvim_get_current_buf()
-    local resolved_opts =
+    return search_position(
+      function(o)
+        return search_word(buf, o)
+      end,
       vim.tbl_deep_extend("force", resolve_search_opts(buf, opts), resolve_word_opts(opts), resolve_position_opts(opts)) --[[@as my.buf.search_word_position.ResolvedOpts]]
-    local strict = resolved_opts.strict
-    local backward = resolved_opts.backward
-    --- @param result my.buf.search.Result
-    --- @return integer
-    local function compute_col(result)
-      local offset = resolved_opts.offset(result)
-      offset = type(offset) == "number" and math.floor(offset) or 0
-      offset = math.max(0, offset)
-      return result.start_col + #vim.fn.strcharpart(result.text, 0, offset)
-    end
-
-    if strict then
-      local results = search_word(buf, resolved_opts)
-      local last = results[#results]
-      if not last then
-        return
-      end
-      return { last.end_row, compute_col(last) }
-    end
-
-    local limit = resolved_opts.limit and resolved_opts.limit + 1
-    resolved_opts.limit = limit
-    local results = search_word(buf, resolved_opts)
-    local last = results[#results]
-    if not last then
-      return
-    end
-    if limit and #results == limit then
-      local first_match = results[1]
-      local col = compute_col(first_match)
-      if
-        (
-          not backward
-          and (
-            (resolved_opts.start_row == first_match.start_row and col > resolved_opts.start_col)
-            or resolved_opts.start_row < first_match.start_row
-          )
-        )
-        or (
-          backward
-          and (
-            (resolved_opts.end_row == first_match.start_row and col < resolved_opts.end_col)
-            or resolved_opts.end_row > first_match.start_row
-          )
-        )
-      then
-        last = results[#results - 1]
-      end
-    end
-    return { last.start_row, compute_col(last) }
+    )
   end
 
   --- @param start integer|[integer, integer]
-  --- @param opts? my.buf.search.Opts
+  --- @param opts? my.buf.search_word.Opts
   --- @return my.buf.search.Result[]
   function M.search_WORD(start, opts)
-    return my.buf.search([[\S\+]], start, opts)
+    return my.buf.search(opts.blank_as_word ~= false and [[\(\S\+\)\|\(^\s*$\)]] or [[\S\+]], start, opts)
   end
 
   --- @param start integer|[integer, integer]
   --- @param opts? my.buf.search_position.Opts
   --- @return [integer, integer]|nil
   function M.search_WORD_position(start, opts)
-    return my.buf.search_position([[\S\+]], start, opts)
+    return my.buf.search_position([[\(\S\+\)\|\(^\s*$\)]], start, opts)
   end
 end
 
