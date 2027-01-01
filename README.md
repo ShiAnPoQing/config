@@ -1,4 +1,4 @@
-# My Neovim Config(仅供参考)
+# My Neovim Config(纯个人偏好，仅供参考)
 
 ## 核心理念: 合理化 → 主动取舍 → 相对合理
 
@@ -215,6 +215,45 @@ feedkeys("iHello<esc>")
   type = "insert",
   undoseq = 1
 }
+```
+
+### `:command`
+
+> 仅个人偏好，优劣参半，无关对错
+
+- `neovim` 认为:
+
+  - 小写字母开头的命令用于内置命令
+  - 内置命令不能覆盖
+  - 小写字母开头非内置命令的的命令禁止使用
+  - 大写字母开头的命令用于用户命令
+
+- 个人认为: 命令平权，用户自由
+
+  - 我认同 `neovim`
+  - 但我希望可以自行覆盖或扩展内置命令(至少处在命令行中可行)
+  - 我希望可以使用小写字母开头非内置命令的的命令(至少处在命令行中可行)
+
+```lua
+my.command.create("pwd", function(ev)
+  if not ev.bange then
+    -- `:pwd`
+    return
+  end
+
+  -- `:pwd!` Used for other things
+end, { bang = true })
+
+my.command.create("ls", function(ev)
+  if not ev.count then
+    -- `:ls`
+    return
+  end
+
+  -- `:0ls` Used for other things
+end, { bang = true, count = true})
+
+my.command.buf_create
 ```
 
 ### window command

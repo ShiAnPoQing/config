@@ -26,7 +26,7 @@ EXPECT:
   2. User command just like `nvim_create_user_command`
 
 LIMITS:
-  1. It will affect built-in commands executed via `feedkeys` (`feedkeys(<Cmd>command<Cr>)`).
+  1. It will affect built-in commands executed via `feedkeys` (`feedkeys(":command<Cr>")`).
       Must manually disable the `proxy` before execution.
   2. No completion, since it’s a proxy command, it’s inherently not well-supported by the command line—meaning.
       It requires support from a corresponding completion system; naturally, such a system isn't readily available, so I’ll have to build it myself.
@@ -115,7 +115,10 @@ local function get_cmd()
   end
   local cmd_name = vim.fn.fullcommand(cmdline)
   if cmd_name == "" then
-    return
+    if vim.fn.fullcommand(get_proxy_cmd(cmdline)) == "" then
+      return
+    end
+    return cmdline
   end
   if not cmd_name:match("%w+") then
     return
@@ -274,6 +277,22 @@ function M.del(name)
   del(false, name)
 end
 
+--- @param name string
+--- @return vim.api.keyset.command_info|nil
+--- @overload fun(): table<string, vim.api.keyset.command_info>
+function M.get(name)
+  vim.validate("name", name, "string", true)
+  local cmds = vim.api.nvim_get_commands()
+  if not name then
+    return cmds
+  end
+  local target = cmds[name]
+  if target then
+    return target
+  end
+  return cmds[COMMAND_PREFIX .. name]
+end
+
 --- @param buf integer
 --- @param name string
 --- @param cmd string|fun(args: my.command.create.command_args)
@@ -286,6 +305,23 @@ end
 --- @param name string
 function M.buf_del(buf, name)
   del(buf, name)
+end
+
+--- @param buf integer
+--- @param name string
+--- @return vim.api.keyset.command_info|nil
+--- @overload fun(buf: integer): table<string, vim.api.keyset.command_info>
+function M.buf_get(buf, name)
+  vim.validate("name", name, "string", true)
+  local cmds = vim.api.nvim_buf_get_commands(buf)
+  if not name then
+    return cmds
+  end
+  local target = cmds[name]
+  if target then
+    return target
+  end
+  return cmds[COMMAND_PREFIX .. name]
 end
 
 return M

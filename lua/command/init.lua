@@ -11,7 +11,7 @@ local function has_local_dir(name)
   end
 end
 
-local function echo_cwd(register)
+local function echo_cwd()
   local current
   local messages = {}
 
@@ -56,13 +56,6 @@ local function echo_cwd(register)
   local last_message = messages[#messages]
   last_message[1] = last_message[1]:gsub("\n", "")
   vim.api.nvim_echo(messages, false)
-  if register then
-    local text = ""
-    for _, message in ipairs(messages) do
-      text = text .. message[1]
-    end
-    vim.fn.setreg(register, text)
-  end
 end
 
 my.command.create("Pwd", echo_cwd, { bar = true })
@@ -249,48 +242,34 @@ end, { bang = true, bar = true })
 
 my.command.create("pwd", function(ev)
   local register = vim.v.register
-  if register ~= "+" then
-    local output = vim.api.nvim_exec2(ev.origin_name, { output = true }).output
-    vim.fn.setreg(register, output)
-  end
+  local get_output
+  local echo_pwd
+
   if not ev.bang then
-    vim.api.nvim_exec2(ev.origin_name)
-    return
+    get_output = function()
+      return vim.api.nvim_exec2(ev.origin_name, { output = true }).output
+    end
+    echo_pwd = function()
+      vim.api.nvim_exec2(ev.origin_name)
+    end
+  else
+    get_output = function()
+      return my.util.output_call(echo_cwd)
+    end
+    echo_pwd = function()
+      echo_cwd()
+    end
   end
-  echo_cwd(register ~= "+" and register)
+
+  if register ~= "+" then
+    vim.fn.setreg(register, get_output())
+  end
+  echo_pwd()
 end, { bang = true, bar = true })
 
--- my.command.create("close", function(ev)
---   -- if cmd_info.count == 0 then
---   --   --
---   -- else
---     -- vim.api.nvim_cmd(vim.api.nvim_parse_cmd(ev.cmdline))
---   -- end
--- end)
-
--- my.command.proxy.create("delete", function(cmd_info)
---   if cmd_info.count == 0 then
---     --
---   else
---     vim.api.nvim_cmd(cmd_info)
---   end
--- end)
-
--- my.command.proxy.create("cnext", function(cmd_info)
---   if cmd_info.count == 0 then
---     --
---   else
---     vim.api.nvim_cmd(cmd_info)
---   end
--- end)
---
--- my.command.proxy.create("cprevious", function(cmd_info)
---   if cmd_info.count == 0 then
---     --
---   else
---     vim.api.nvim_cmd(cmd_info)
---   end
--- end)
+my.command.create("cmdwin", function()
+  vim.api.nvim_feedkeys("q:", "n", false)
+end)
 
 my.command.create("CmdwinClose", function(ev)
   if not vim.list_contains({ ":", "?", "/", "" }, ev.args) then

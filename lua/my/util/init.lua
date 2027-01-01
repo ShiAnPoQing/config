@@ -81,4 +81,16 @@ function M.str_char_reverse(str)
   return table.concat(result)
 end
 
+--- @param fn fun(...)
+--- @return any
+function M.output_call(fn, ...)
+  local params = { ... }
+  vim.api.nvim_create_user_command("MYOUTPUT", function()
+    fn(unpack(params))
+  end)
+  local output = vim.api.nvim_exec2("MYOUTPUT", { output = true }).output
+  vim.api.nvim_del_user_command("MYOUTPUT")
+  return output
+end
+
 return M
