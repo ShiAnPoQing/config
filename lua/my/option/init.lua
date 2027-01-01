@@ -206,6 +206,9 @@ end
 --- @param name string
 --- @return any
 local function get_buf_win_local_value(buf, win, name)
+  if not my.b[buf]._wininfos then
+    return
+  end
   local value = my.b[buf]._wininfos[tostring(win)][local_varname(name)]
   my.util.try(options[name].on_get, name, value, { scope = "local", win = win, buf = buf })
   return value

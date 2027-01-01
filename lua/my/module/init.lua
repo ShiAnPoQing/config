@@ -25,14 +25,14 @@ function M.wrap_with_scope(scope, mod)
   return setmetatable({}, {
     __index = function(t, k)
       if not submodules[k] then
-        local value = mod[k]
-        if type(value) == "function" then
+        local member = mod[k]
+        if type(member) == "function" or getmetatable(member).__call then
           t[k] = function(...)
-            return value(scope, ...)
+            return member(scope, ...)
           end
           return t[k]
         end
-        return value
+        return member
       end
       local config = get_module_config(submodules, k)
       if type(config) == "table" and config.scope then

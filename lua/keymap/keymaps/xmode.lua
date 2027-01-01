@@ -34,59 +34,121 @@ return {
   --- Motion
   ["i"] = {
     function()
-      my.win.cursor.motion.VISUAL.word_start(-vim.v.count1)
+      my.win.cursor.motion.VISUAL.word_start(0, -vim.v.count1)
     end,
     "x",
     desc = "[motion]: backward word start",
   },
+  ["I"] = {
+    function()
+      my.win.cursor.motion.VISUAL.WORD_start(0, -vim.v.count1)
+    end,
+    "x",
+    desc = "[motion]: backward WORD start",
+  },
   ["o"] = {
     function()
-      my.win.cursor.motion.VISUAL.word_end(vim.v.count1)
+      my.win.cursor.motion.VISUAL.word_end(0, vim.v.count1)
     end,
     "x",
     desc = "[motion]: forward word end",
   },
+  ["O"] = {
+    function()
+      my.win.cursor.motion.VISUAL.WORD_end(0, vim.v.count1)
+    end,
+    "x",
+    desc = "[motion]: forward WORD end",
+  },
   ["<space>i"] = {
     function()
-      my.win.cursor.motion.VISUAL.word_end(-vim.v.count1)
+      my.win.cursor.motion.VISUAL.word_end(0, -vim.v.count1)
     end,
     "x",
     desc = "[motion]: backward word end",
   },
+  ["<space>I"] = {
+    function()
+      my.win.cursor.motion.VISUAL.WORD_end(0, -vim.v.count1)
+    end,
+    "x",
+    desc = "[motion]: backward WORD end",
+  },
+  ["<S-space>I"] = {
+    function()
+      my.win.cursor.motion.VISUAL.WORD_end(0, -vim.v.count1)
+    end,
+    "x",
+    desc = "[motion]: backward WORD end",
+  },
   ["<space>o"] = {
     function()
-      my.win.cursor.motion.VISUAL.word_start(vim.v.count1)
+      my.win.cursor.motion.VISUAL.word_start(0, vim.v.count1)
     end,
     "x",
     desc = "[motion]: forward word start",
   },
+  ["<space>O"] = {
+    function()
+      my.win.cursor.motion.VISUAL.WORD_start(0, vim.v.count1)
+    end,
+    "x",
+    desc = "[motion]: forward WORD start",
+  },
+  ["<S-space>O"] = {
+    function()
+      my.win.cursor.motion.VISUAL.WORD_start(0, vim.v.count1)
+    end,
+    "x",
+    desc = "[motion]: forward WORD start",
+  },
   ["<space>j"] = {
     function()
-      my.win.cursor.motion.VISUAL.paragraph_end(vim.v.count1)
+      my.win.cursor.motion.VISUAL.paragraph_end(0, vim.v.count1)
     end,
     "x",
     desc = "[motion]: forward paragraph end",
   },
   ["<space><space>k"] = {
     function()
-      my.win.cursor.motion.VISUAL.paragraph_end(-vim.v.count1)
+      my.win.cursor.motion.VISUAL.paragraph_end(0, -vim.v.count1)
     end,
     "x",
     desc = "[motion]: backward paragraph end",
   },
   ["<space>k"] = {
     function()
-      my.win.cursor.motion.VISUAL.paragraph_start(-vim.v.count1)
+      my.win.cursor.motion.VISUAL.paragraph_start(0, -vim.v.count1)
     end,
     "x",
     desc = "[motion]: backward paragraph start",
   },
   ["<space><space>j"] = {
     function()
-      my.win.cursor.motion.VISUAL.paragraph_start(vim.v.count1)
+      my.win.cursor.motion.VISUAL.paragraph_start(0, vim.v.count1)
     end,
     "x",
     desc = "[motion]: forward paragraph start",
+  },
+  ["<space>h"] = {
+    "<cmd>lua my.win.cursor.motion.VISUAL.non_blank_line_start(0, 0)<cr>",
+    "x",
+    desc = "[motion]: non-blank line start",
+  },
+  ["<space>l"] = {
+    "<cmd>lua my.win.cursor.motion.VISUAL.non_blank_line_end(0, 0)<cr>",
+    "x",
+    desc = "[motion]: non-blank line end",
+  },
+  ["<space><space>h"] = {
+    "<cmd>lua my.win.cursor.motion.VISUAL.line_start(0, 0)<cr>",
+    "x",
+    desc = "[motion]: line start",
+  },
+  ["<space><space>l"] = {
+    "<cmd>lua my.win.cursor.motion.VISUAL.line_end(0, 0)<cr>",
+    "x",
+    desc = "[motion]: line end",
   },
 
   -- Operator
@@ -98,14 +160,14 @@ return {
     expr = true,
     desc = "[operator]: Yank",
   },
-  ["y"] = {
-    function()
-      return my.operator.yank()
-    end,
-    "x",
-    expr = true,
-    desc = "[operator]: yank",
-  },
+  -- ["y"] = {
+  --   function()
+  --     return my.operator.yank()
+  --   end,
+  --   "x",
+  --   expr = true,
+  --   desc = "[operator]: yank",
+  -- },
   ["d"] = {
     function()
       return my.operator.delete()

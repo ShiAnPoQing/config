@@ -59,4 +59,100 @@ function M.del(modes, lhs, opts)
   vim.keymap.del(modes, lhs, opts)
 end
 
+--- @param opts? my.keymap.Opts
+function M.setup(opts)
+  vim.validate("opts", opts, "table", true)
+  opts = vim.deepcopy(opts or {})
+end
+
+-- local pending_keys
+-- local release_count = 0
+-- vim.ui_attach(vim.api.nvim_create_namespace("my_showcmd_watcher"), { ext_messages = true }, function(event, ...)
+--   if event == "msg_showcmd" then
+--     local content = ...
+--     local text = content[1] and content[1][2] or ""
+--     if text:match('^["%d]') then
+--       pending_keys = text
+--     else
+--       release_count = release_count + 1
+--       if release_count == 2 then
+--         pending_keys = nil
+--         release_count = 0
+--       end
+--     end
+--   end
+-- end)
+
+-- local ns = vim.api.nvim_create_namespace("my.esc")
+-- local last_typed
+-- vim.on_key(function(_, t)
+--   last_typed = vim.fn.keytrans(t)
+-- end, ns)
+--
+-- local function normalize_keys(keys)
+--   local _, chords = vim.keycode(keys, true)
+--   keys = ""
+--   for _, chord in ipairs(chords or {}) do
+--     keys = keys .. chord.keys
+--   end
+--   return keys
+-- end
+--
+-- --- @param trigger string
+-- --- @return boolean
+-- function M.cancel(trigger)
+--   if not last_typed then
+--     return false
+--   end
+--   trigger = normalize_keys(trigger)
+--   if #last_typed < #trigger then
+--     return false
+--   end
+--   if not vim.endswith(last_typed, trigger) then
+--     return false
+--   end
+--   if last_typed == trigger then
+--     if vim.v.count > 0 then
+--       return true
+--     end
+--     return false
+--   end
+--   return true
+-- end
+--
+-- _G.a = {}
+-- --- @param trigger string
+-- --- @return boolean
+-- function M.rollback(trigger)
+--   if not last_typed then
+--     return false
+--   end
+--   trigger = normalize_keys(trigger)
+--   if not vim.endswith(last_typed, trigger) then
+--     return false
+--   end
+--   if last_typed == trigger then
+--     table.insert(_G.a, pending_keys)
+--     if pending_keys ~= nil then
+--       local remain_keys = pending_keys:sub(1, -2)
+--       if remain_keys == "" then
+--         pending_keys = nil
+--         release_count = 0
+--         return false
+--       end
+--       vim.api.nvim_feedkeys(remain_keys, "n", false)
+--       return true
+--     end
+--     return false
+--   end
+--   vim.api.nvim_feedkeys(tostring(vim.v.count), "n", false)
+--   local _, chords = vim.keycode(last_typed:sub(1, -#trigger - 1), true)
+--   chords = chords or {}
+--   table.remove(chords, #chords)
+--   for _, chord in ipairs(chords or {}) do
+--     vim.api.nvim_feedkeys(chord.key, "mt", false)
+--   end
+--   return true
+-- end
+
 return M

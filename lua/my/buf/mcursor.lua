@@ -1,3 +1,16 @@
+--[[
+multicursor: work by using cascade
+
+Which will be cascading: As reported by `CmdAtom`
+  1. Actually moved cursor: like `0`(but need actually moved) `nvim_win_set_cursor`
+  2. Actually edited text: ...
+
+出于各种原因(假如主光标就在这呢)，主光标并未移动，将不会导致级联，此时 multicursor 不工作
+
+体育老师让我们站在各自特定的位置(各自起跑点)去跑步，所以，体育老师发送的号令，针对于所有的学生，
+每个人都需要站在各自的起跑点，此时我恰好在我的起点位置玩耍，所以我没动，我看到其他同学陆续归位，等待体育老师吹哨 ...
+--]]
+
 --- @class my.buf.mcursor
 --- @field ns integer
 local M = setmetatable({}, {
@@ -8,9 +21,12 @@ local M = setmetatable({}, {
   end,
 })
 
+--- @param subname? "visual"|"last"|"cursor"
 --- @return integer
-local function mcursor_ns()
-  return vim.api.nvim_create_namespace("nvim.multicursor")
+local function mcursor_ns(subname)
+  return vim.api.nvim_create_namespace(
+    string.format("nvim.multicursor%s", type(subname) == "string" and "." .. subname or "")
+  )
 end
 
 --- @param extmark [integer, integer]
@@ -141,11 +157,16 @@ function M.del_by_id(id)
   vim.api.nvim_buf_del_extmark(vim.api.nvim_get_current_buf(), mcursor_ns(), id)
 end
 
+--- visual mode update mcursor not supported, until the functionality to modify an extmark's selection range was provided
+
 --- @class my.buf.mcursor.update.Opts
 --- @field start? [integer, integer]|integer default 1 [row(1), col(0)]
 --- @field end_? [integer, integer]|integer default -1 [row(1), col(0)]
 --- @field limit? integer default nil
+--- @field mode? "n"|"x" Explicitly indicate the current mode, so there’s no need for an internal `mode()` call.
 
+--- 目前采用删除并新增的方式来更新 multicursor
+--- 直到 neovim 支持通过 extmark id 来更新 multicursor
 --- @param callback fun(cursor: [integer, integer], id: integer): nil|{}|[integer, integer] [row(1), col(0)]
 --- @param opts? my.buf.mcursor.update.Opts
 function M.update(callback, opts)
@@ -157,18 +178,31 @@ function M.update(callback, opts)
     return
   end
   local start, end_ = normalize_range(opts.start, opts.end_)
-  local ns = mcursor_ns()
-  local extmarks = vim.api.nvim_buf_get_extmarks(buf, ns, start, end_, { limit = opts.limit })
+  local mode = opts.mode or "n"
+  local ns
+  local set_extmark
+  local details
+  if mode == "n" then
+    ns = mcursor_ns()
+    set_extmark = function(ns, extmark, cursor)
+      if cursor[1] - 1 == extmark[1] and cursor[2] == extmark[2] then
+        return
+      end
+      vim.api.nvim_buf_set_extmark(buf, ns, cursor[1] - 1, cursor[2], {})
+    end
+  elseif mode == "x" then
+    ns = mcursor_ns("visual")
+    set_extmark = function(ns, extmark, cursor) end
+    details = true
+  end
+  local extmarks = vim.api.nvim_buf_get_extmarks(buf, ns, start, end_, { limit = opts.limit, details = details })
   for _, extmark in ipairs(extmarks) do
     local id = extmark[1]
+    vim.api.nvim_buf_del_extmark(buf, ns, id)
     local cursor = callback(to_cursor(extmark), id)
     if type(cursor) == "table" and type(cursor[1]) == "number" and type(cursor[2]) == "number" then
-      if cursor[1] - 1 == extmark[1] and cursor[2] == extmark[2] then
-        goto continue
-      end
-      vim.api.nvim_buf_set_extmark(buf, ns, cursor[1] - 1, cursor[2], { id = id, ui_watched = true })
+      set_extmark(ns, extmark, cursor)
     end
-    ::continue::
   end
 end
 
@@ -252,24 +286,23 @@ function M.each(callback, opts)
     return
   end
 
-  --- @param idx integer
-  local function iter(idx)
+  local should_update
+  for idx = 1, #extmarks do
     local extmark = extmarks[idx]
-    if not extmark then
-      return
-    end
     local id = extmark[1]
-    if idx ~= 1 then
-      extmark = vim.api.nvim_buf_get_extmark_by_id(buf, ns, id)
-      table.insert(extmark, 1, id)
-    end
-    if #extmark ~= 0 then
-      callback(to_cursor(extmark), id)
-    end
-    iter(idx + 1)
-  end
 
-  iter(1)
+    if should_update then
+      local fetched = vim.api.nvim_buf_get_extmark_by_id(buf, ns, id)
+      if #fetched == 0 then
+        goto continue
+      end
+      table.insert(fetched, 1, id)
+      extmark = fetched
+    end
+    callback(to_cursor(extmark), id)
+    should_update = true
+    ::continue::
+  end
 end
 
 return M

@@ -52,7 +52,7 @@ function M.line_start(count, opts)
   vim.validate("opts", opts, "table", true)
   opts = opts or {}
   local auto_indent = opts.auto_indent ~= false
-  my.win.cursor.motion.NORMAL.line_start(count, { follow = true, smart = false })
+  my.win.cursor.motion.NORMAL.line_start(0, count, { mcursor = true, smart = false })
   if auto_indent and is_current_line_blank() then
     insert_and_auto_indent_blank_line()
   else
@@ -67,7 +67,7 @@ function M.line_end(count, opts)
   vim.validate("opts", opts, "table", true)
   opts = opts or {}
   local auto_indent = opts.auto_indent ~= false
-  my.win.cursor.motion.NORMAL.line_end(count, { follow = true, smart = false })
+  my.win.cursor.motion.NORMAL.line_end(0, count, { follow = true, smart = false })
   if auto_indent and is_current_line_blank() then
     insert_and_auto_indent_blank_line()
   else
@@ -82,7 +82,7 @@ function M.non_blank_line_start(count, opts)
   vim.validate("opts", opts, "table", true)
   opts = opts or {}
   local auto_indent = opts.auto_indent ~= false
-  my.win.cursor.motion.NORMAL.non_blank_line_start(count, { follow = true, smart = false })
+  my.win.cursor.motion.NORMAL.non_blank_line_start(0, count, { follow = true, smart = false })
   if auto_indent and is_current_line_blank() then
     insert_and_auto_indent_blank_line()
   else
@@ -97,7 +97,7 @@ function M.non_blank_line_end(count, opts)
   vim.validate("opts", opts, "table", true)
   opts = opts or {}
   local auto_indent = opts.auto_indent ~= false
-  my.win.cursor.motion.NORMAL.non_blank_line_end(count, { follow = true, smart = false })
+  my.win.cursor.motion.NORMAL.non_blank_line_end(0, count, { follow = true, smart = false })
   if auto_indent and is_current_line_blank() then
     insert_and_auto_indent_blank_line()
   else

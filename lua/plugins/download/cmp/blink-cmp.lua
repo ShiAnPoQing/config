@@ -309,18 +309,26 @@ return {
             },
           },
           providers = {
-            -- cmdline = {
-            -- min_keyword_length = function(ctx)
-            --   --- 手动激活
-            --   if ctx.trigger.initial_kind == "manual" then
-            --     return 0
-            --   end
-            --   if ctx.mode == "cmdline" and string.find(ctx.line, " ") == nil then
-            --     return 3
-            --   end
-            --   return 0
-            -- end,
-            -- },
+            cmdline = {
+              min_keyword_length = function(ctx)
+                --- 手动激活
+                if ctx.trigger.initial_kind == "manual" then
+                  return 0
+                end
+                if ctx.mode == "cmdline" and string.find(ctx.line, " ") == nil then
+                  return 3
+                end
+                return 0
+              end,
+              transform_items = function(_, items)
+                for _, item in ipairs(items) do
+                  if vim.startswith(item.label, "MY") then
+                    item.label = item.label:sub(3)
+                  end
+                end
+                return items
+              end,
+            },
             snippets = {
               transform_items = function(_, items)
                 for _, item in ipairs(items) do

@@ -4,6 +4,41 @@
 
 > 以合理化为目标，主动取舍，达到相对合理
 
+人话： 我目前没能力让 `neovim` 成为我心目中的 `neovim`，所以我主动退步，追求相对合理
+
+我是一个卑鄙的外乡人
+
+## 与 neovim 理念的不同
+
+### 对 **mode** 的理念的不同
+
+`neovim`:
+
+1. `mode` 是特殊的
+
+1. 部分命令在不同的 `mode` 下执行，在非特殊的地方出现非预期结果(因为 `mode` 该死的特殊性)
+
+`my`:
+
+1. `mode` 是特殊的，但**只在需要特殊的地方特殊**
+
+1. 命令在不同的 `mode` 下执行，非特殊的地方应当出现一致的预期结果(因为 `mode` 特殊性只在特殊的地方)
+
+EXAMPE:
+
+1. `neovim` 认为进入 `insert mode` 到离开 `insert mode` 是一个 `session`(特殊性)， \
+   因此 `CmdAtom` 认为 `inesrt session` 是一个完整的原子(这没问题)， \
+   但是它会忽略一些在 `insert session` 中执行的命令的 `atom` \
+   (尽管它在 `normal mode` 执行时有明确的 `atom`)
+
+1. 这使我不得不通过 `stop insert →  exec command →  start insert` 执行命令(当然这是 `neovim` 推荐的做法)
+
+   1. 首先我认为一个命令如果不涉及 `mode` 特殊性，执行应当是一致的，比如一个 `motion`，移动光标到行首，这对于 `insert mode` 和 `normal mode` 完全具有对称性
+      因此通过 `nvim_win_set_cursor` 执行结果相同(的确是相同的)，所以我认为能直接在 `insert mode` 执行的命令，应当在该 `mode` 执行
+   1. 其次我接受 `stop insert →  exec command →  start insert`(主动取舍: 我不可能让 `neovim` 变成我理念当中的 `neovim`，所以我主动退步(在追求合理的同时，主动取舍)，) \
+      做绕一圈做我本不用绕圈的事情，我接受，但我不能接受的是 `neovim` 对内部没有任何的合理化处理，比如 `<esc>0i`，我接受绕圈(我愿意等时间)，但一次 `pending keys`，`neovim` 却给我光标`|██|`的闪烁问题(总是要等待这样的时间的，有必要这样吗)
+   1. 最后，我也接受上述痛点，因为我是卑鄙的外乡人，`<cmd>set guicursor={normal mode shape = insert mode shape}<cr><esc>0i<cmd>set guicursor=old<cr>`
+
 ## Command
 
 1. `command` 应当是抽象原子化的
@@ -185,7 +220,8 @@ feedkeys("iHello<esc>")
 ### window command
 
 ```
-my.win = my.win[0]
+my.win != my.win[0](callable)
+my.win == my.win[0](something)
 my.win[{win}]
 
 my.win.swap
@@ -223,9 +259,6 @@ my.win.cursor
 ```
 
 ```
-my.win.cursor = my.win[0].cursor
-my.win[{win}].cursor
-
 my.win.cursor.update
 my.win.cursor.update_by_id
 my.win.cursor.get

@@ -700,8 +700,8 @@ return {
         },
         preview = {
           border = "none",
-          -- layout = "vertical",
-          vertical = "down:50%",
+          layout = "vertical",
+          vertical = "down:70%",
           -- horizontal = "right:50%",
           scrollbar = false,
         },

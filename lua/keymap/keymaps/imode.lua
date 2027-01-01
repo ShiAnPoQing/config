@@ -49,22 +49,22 @@ return {
   ["<M-space><M-k>"] = { "<up><end>", "i" },
   ["<M-space><M-j>"] = { "<down><end>", "i" },
   ["<M-space><M-h>"] = {
-    "<cmd>lua my.win.cursor.motion.INSERT.non_blank_line_start(0)<cr>",
+    "<cmd>lua my.win.cursor.motion.non_blank_line_start(0, 0)<cr>",
     "i",
     desc = "[motion]: non blank line start",
   },
   ["<M-space><M-l>"] = {
-    "<cmd>lua my.win.cursor.motion.INSERT.non_blank_line_end(0)<cr>",
+    "<cmd>lua my.win.cursor.motion.non_blank_line_end(0, 0)<cr>",
     "i",
     desc = "[motion]: non blank line end",
   },
   ["<M-space><M-space><M-h>"] = {
-    "<Home>",
+    "<cmd>lua my.win.cursor.motion.INSERT.line_start(0, 0)<cr>",
     "i",
     desc = "[motion]: line start",
   },
   ["<M-space><M-space><M-l>"] = {
-    "<End>",
+    "<cmd>lua my.win.cursor.motion.INSERT.line_end(0, 0)<cr>",
     "i",
     desc = "[motion]: line end",
   },
@@ -138,14 +138,14 @@ return {
   },
   ["<M-o>"] = {
     function()
-      my.win.cursor.motion.INSERT.word_end(1)
+      my.win.cursor.motion.INSERT.word_end(0, 1)
     end,
     "i",
     desc = "[motion]: forward word end",
   },
   ["<M-space><M-i>"] = {
     function()
-      my.win.cursor.motion.INSERT.word_end(-1)
+      my.win.cursor.motion.INSERT.word_end(0, -1)
     end,
     "i",
     desc = "[motion]: backward word end",
@@ -157,28 +157,28 @@ return {
   },
   ["<M-S-i>"] = {
     function()
-      my.win.cursor.motion.INSERT.WORD_start(-1)
+      my.win.cursor.motion.INSERT.WORD_start(0, -1)
     end,
     "i",
     desc = "[motion]: backward WORD start",
   },
   ["<M-S-o>"] = {
     function()
-      my.win.cursor.motion.INSERT.WORD_end(1)
+      my.win.cursor.motion.INSERT.WORD_end(0, 1)
     end,
     "i",
     desc = "[motion]: forward WORD end",
   },
   ["<M-space><M-S-i>"] = {
     function()
-      my.win.cursor.motion.INSERT.WORD_end(-1)
+      my.win.cursor.motion.INSERT.WORD_end(0, -1)
     end,
     "i",
     desc = "[motion]: backward WORD end",
   },
   ["<M-S-space><M-S-i>"] = {
     function()
-      my.win.cursor.motion.INSERT.WORD_end(-1)
+      my.win.cursor.motion.INSERT.WORD_end(0, -1)
     end,
     "i",
     desc = "[motion]: backward WORD end",

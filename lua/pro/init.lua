@@ -6,32 +6,26 @@ my.keymap.set("o", "o", "<cmd>lua my.motion.OPERATOR.forward_word_end()<cr>")
 my.keymap.set("o", "<space>i", "<cmd>lua my.motion.OPERATOR.backward_word_end()<cr>")
 my.keymap.set("o", "<space>o", "<cmd>lua my.motion.OPERATOR.forward_word_start()<cr>")
 
-my.keymap.set("x", "I", "<cmd>lua my.motion.VISUAL.backward_WORD_start()<cr>")
 my.keymap.set("o", "I", "<cmd>lua my.motion.OPERATOR.backward_WORD_start()<cr>")
 
-my.keymap.set("x", "O", "<cmd>lua my.motion.VISUAL.forward_WORD_end()<cr>")
 my.keymap.set("o", "O", "<cmd>lua my.motion.OPERATOR.forward_WORD_end()<cr>")
 
-my.keymap.set("x", "<space>I", "<cmd>lua my.motion.VISUAL.backward_WORD_end()<cr>")
 my.keymap.set("o", "<space>I", "<cmd>lua my.motion.OPERATOR.backward_WORD_end()<cr>")
-my.keymap.set("x", "<S-space>I", "<cmd>lua my.motion.VISUAL.backward_WORD_end()<cr>")
 my.keymap.set("o", "<S-space>I", "<cmd>lua my.motion.OPERATOR.backward_WORD_end()<cr>")
 
-my.keymap.set("x", "<space>O", "<cmd>lua my.motion.VISUAL.forward_WORD_start()<cr>")
 my.keymap.set("o", "<space>O", "<cmd>lua my.motion.OPERATOR.forward_WORD_start()<cr>")
-my.keymap.set("x", "<S-space>O", "<cmd>lua my.motion.VISUAL.forward_WORD_start()<cr>")
 my.keymap.set("o", "<S-space>O", "<cmd>lua my.motion.OPERATOR.forward_WORD_start()<cr>")
 
-my.keymap.set("x", "<space>h", "<cmd>lua my.motion.VISUAL.first_non_blank()<cr>")
+-- my.keymap.set("x", "<space>h", "<cmd>lua my.motion.VISUAL.first_non_blank()<cr>")
 my.keymap.set("o", "<space>h", "<cmd>lua my.motion.OPERATOR.first_non_blank()<cr>")
 
-my.keymap.set("x", "<space>l", "<cmd>lua my.motion.VISUAL.last_non_blank()<cr>")
+-- my.keymap.set("x", "<space>l", "<cmd>lua my.motion.VISUAL.last_non_blank()<cr>")
 my.keymap.set("o", "<space>l", "<cmd>lua my.motion.OPERATOR.last_non_blank()<cr>")
 
-my.keymap.set("x", "<space><space>h", "<cmd>lua my.motion.VISUAL.first()<cr>")
+-- my.keymap.set("x", "<space><space>h", "<cmd>lua my.motion.VISUAL.first()<cr>")
 my.keymap.set("o", "<space><space>h", "<cmd>lua my.motion.OPERATOR.first()<cr>")
 
-my.keymap.set("x", "<space><space>l", "<cmd>lua my.motion.VISUAL.last()<cr>")
+-- my.keymap.set("x", "<space><space>l", "<cmd>lua my.motion.VISUAL.last()<cr>")
 my.keymap.set("o", "<space><space>l", "<cmd>lua my.motion.OPERATOR.last()<cr>")
 
 my.keymap.set("x", "<space>e", "<cmd>lua my.insert.VISUAL.last_non_blank()<cr>")

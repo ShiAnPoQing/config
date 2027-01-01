@@ -18,30 +18,38 @@ local M = {}
 local pattern = {
   word = {
     match_prev = function()
-      return my.win.cursor.search_word({ backward = true, limit = 1 })[1]
+      local win = vim.api.nvim_get_current_win()
+      return my.win.cursor.search_word(win, { backward = true, limit = 1 })[1]
     end,
     match_next = function()
-      return my.win.cursor.search_word({ limit = 1 })[1]
+      local win = vim.api.nvim_get_current_win()
+      return my.win.cursor.search_word(win, { limit = 1 })[1]
     end,
     at_match_start = function()
-      return my.win.cursor.at_word_start()
+      local win = vim.api.nvim_get_current_win()
+      return my.win.cursor.at_word_start(win)
     end,
     at_match_end = function()
-      return my.win.cursor.at_word_end()
+      local win = vim.api.nvim_get_current_win()
+      return my.win.cursor.at_word_end(win)
     end,
   },
   WORD = {
     match_prev = function()
-      return my.win.cursor.search_WORD({ backward = true, limit = 1 })[1]
+      local win = vim.api.nvim_get_current_win()
+      return my.win.cursor.search_WORD(win, { backward = true, limit = 1 })[1]
     end,
     match_next = function()
-      return my.win.cursor.search_WORD({ limit = 1 })[1]
+      local win = vim.api.nvim_get_current_win()
+      return my.win.cursor.search_WORD(win, { limit = 1 })[1]
     end,
     at_match_start = function()
-      return my.win.cursor.at_WORD_start()
+      local win = vim.api.nvim_get_current_win()
+      return my.win.cursor.at_WORD_start(win)
     end,
     at_match_end = function()
-      return my.win.cursor.at_WORD_end()
+      local win = vim.api.nvim_get_current_win()
+      return my.win.cursor.at_WORD_end(win)
     end,
   },
 }
@@ -265,6 +273,7 @@ end
 -- :h $
 -- :h g_
 function M.last_non_blank()
+  local win = vim.api.nvim_get_current_win()
   local line = vim.api.nvim_get_current_line()
   local last_non_blank_col = line:reverse():find("%S")
   if not last_non_blank_col then
@@ -283,7 +292,7 @@ function M.last_non_blank()
     end
     return
   end
-  if my.win.cursor.at_word_end() then
+  if my.win.cursor.at_word_end(win) then
     vim.cmd("normal! vg_ol")
     return
   end
@@ -295,6 +304,7 @@ function M.last_non_blank()
 end
 
 function M.first_non_blank()
+  local win = vim.api.nvim_get_current_win()
   local line = vim.api.nvim_get_current_line()
   local first_non_blank_col = line:find("%S")
   if not first_non_blank_col then
@@ -312,7 +322,7 @@ function M.first_non_blank()
     end
     return
   end
-  if my.win.cursor.at_word_start() then
+  if my.win.cursor.at_word_start(win) then
     vim.cmd("normal! ^")
     return
   end
@@ -324,6 +334,7 @@ function M.first_non_blank()
 end
 
 function M.last()
+  local win = vim.api.nvim_get_current_win()
   local line = vim.api.nvim_get_current_line()
   local last_non_blank_col = line:reverse():find("%S")
   if not last_non_blank_col then
@@ -342,7 +353,7 @@ function M.last()
     vim.cmd("normal! lv$h")
     return
   end
-  if my.win.cursor.at_word_end() then
+  if my.win.cursor.at_word_end(win) then
     vim.cmd("normal! v$hol")
     return
   end
@@ -350,6 +361,7 @@ function M.last()
 end
 
 function M.first()
+  local win = vim.api.nvim_get_current_win()
   local line = vim.api.nvim_get_current_line()
   local first_non_blank_col = line:find("%S")
   if not first_non_blank_col then
@@ -367,7 +379,7 @@ function M.first()
     vim.cmd("normal! 0")
     return
   end
-  if my.win.cursor.at_word_start() then
+  if my.win.cursor.at_word_start(win) then
     vim.cmd("normal! 0")
     return
   end

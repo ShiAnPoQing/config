@@ -1,4 +1,3 @@
--- vim.opt.cmdheight = 0
 --- @see ui2
 --- @see messagesopt
 require("vim._core.ui2").enable({
@@ -598,36 +597,119 @@ require("vim._core.ui2").enable({
 -- end
 
 do
-  --- <BS>:
-  ---   1. 处于按键序列等待状态时，回退已输入的按键
-  ---   2. 处于计数序列等待状态时，回退已输入的数字
-  ---   3. 否则，回退原始映射
-  --- 限制:
-  ---   1. command line 不生效
-  local ns = vim.api.nvim_create_namespace("my.bs")
+  local ns = vim.api.nvim_create_namespace("my.count")
   vim.on_key(function(_, t)
     local typed = vim.fn.keytrans(t)
-    if typed:sub(-4) ~= "<BS>" then
-      return
-    end
-    if #typed <= 4 then
+    if typed:sub(-4) == "<F5>" then
       if vim.v.count > 0 and vim.api.nvim_get_mode().mode == "n" then
-        local count = tostring(vim.v.count):sub(1, -2)
-        vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "n", false)
-        if count ~= "" then
-          vim.api.nvim_feedkeys(count, "n", false)
+        local count = vim.v.count - 1
+        vim.api.nvim_feedkeys(vim.keycode("<F2>"), "n", false)
+        if count ~= 0 then
+          vim.schedule(function()
+            vim.api.nvim_feedkeys(tostring(count), "n", false)
+          end)
         end
         return ""
       end
-      return
     end
-    local _, chords = vim.keycode(typed:sub(0, -5), true)
-    chords = vim.list_slice(chords or {}, 2)
-    for _, chord in ipairs(chords or {}) do
-      vim.api.nvim_feedkeys(chord.key, "mt", false)
+    if typed:sub(-4) == "<F6>" then
+      if vim.v.count > 0 and vim.api.nvim_get_mode().mode == "n" then
+        local count = vim.v.count + 1
+        vim.api.nvim_feedkeys(vim.keycode("<F2>"), "n", false)
+        if count ~= 0 then
+          vim.schedule(function()
+            vim.api.nvim_feedkeys(tostring(count), "n", false)
+          end)
+        end
+        return ""
+      end
     end
-    return ""
   end, ns)
+end
+
+do
+  --- <BS>:
+  --- EXPECT:
+  ---   1. 按键序列等待状态，回退已输入的按键
+  ---   2. 计数序列等待状态，回退已输入的数字
+  ---   3. 寄存器序列等待状态，回退已输入的按键
+  ---   4. 否则，回退原始映射
+  ---   5. 上述应当只在非脚本输入工作，不得影响脚本输入
+  --- FEASIBLE:
+  ---   ✓ EXPECT 1 on_key → typed end with <BS>
+  ---   ✓ EXPECT 2 on_key → vim.v.count
+  ---   ✓ EXPECT 3 showcmd → keys
+  ---   ✓ EXPECT 4 none of the above
+  ---   ✓ EXPECT 5 key == typed == <bs> → 脚本输入
+  --- LIMITS:
+  ---     EXPECT 1: 用户某些映射也可能以 <bs> 结尾，必须进行手动排除
+  ---              (不确定 `nvim_get_keymap` 会不会导致性能问题，至少我的 keymaps 特别多，频繁访问不太友好)
+  ---     EXPECT 2: 是否稳定尚未可知
+  ---     EXPECT 3: showcmd 是否稳定尚未可知
+  ---     EXPECT 5: 1. 意味着 <bs> 永远需要 remap
+  ---               2. 意味着 feedkeys(<bs>, m) 永远不会逃离，除非手动关闭
+  ---               2. 也意味着用户可以任意破坏 <bs> remap，(意味着不必要的 <bs> 是否是原本 remap 的检查??)
+  --   local register_keys
+  --   --- 防止 <bs> 释放 register_keys，以便于 <bs> 的 on_key callback 执行时能捕获 register_keys
+  --   --- 因此晚一次释放
+  --   local release_count = 0
+  --   vim.ui_attach(vim.api.nvim_create_namespace("my_showcmd_watcher"), { ext_messages = true }, function(event, ...)
+  --     if event == "msg_showcmd" then
+  --       local content = ...
+  --       local text = content[1] and content[1][2] or ""
+  --       if vim.startswith(text, '"') then
+  --         register_keys = text
+  --       else
+  --         release_count = release_count + 1
+  --         if release_count == 2 then
+  --           register_keys = nil
+  --           release_count = 0
+  --         end
+  --       end
+  --     end
+  --   end)
+  --   local ns = vim.api.nvim_create_namespace("my.bs")
+  --   vim.on_key(function(_, t)
+  --     local typed = vim.fn.keytrans(t)
+  --     if typed:sub(-4) ~= "<BS>" then
+  --       return
+  --     end
+  --     if #typed <= 4 then
+  --       if vim.v.count > 0 then
+  --         local count = tostring(vim.v.count):sub(1, -2)
+  --         vim.api.nvim_feedkeys(vim.keycode("<F2>"), "n", false)
+  --         if count ~= "" then
+  --           vim.schedule(function()
+  --             vim.api.nvim_feedkeys(count, "n", false)
+  --           end)
+  --         end
+  --         return ""
+  --       end
+  --       if register_keys ~= nil then
+  --         vim.api.nvim_feedkeys(vim.keycode("<F2>"), "n", false)
+  --         local reg = register_keys
+  --         if reg:sub(1, -2) == "" then
+  --           -- clear register_keys
+  --           -- 因为 <bs> 已将 register_keys 全部消费
+  --           -- 不释放，后续 <bs> 依旧认为 register_keys 还有
+  --           register_keys = nil
+  --           release_count = 0
+  --           return
+  --         end
+  --         vim.schedule(function()
+  --           vim.api.nvim_feedkeys(reg:sub(1, -2), "n", false)
+  --         end)
+  --         return ""
+  --       end
+  --       return
+  --     end
+  --     local _, chords = vim.keycode(typed:sub(0, -5), true)
+  --     chords = vim.list_slice(chords or {}, 2)
+  --     for _, chord in ipairs(chords or {}) do
+  --       vim.api.nvim_feedkeys(chord.key, "mt", false)
+  --     end
+  --     return ""
+  --   end, ns)
 end
 
 do

@@ -44,6 +44,7 @@
 --- @field mode my.mode
 --- @field cmdwin my.cmdwin
 --- @field ns my.ns
+--- @field context my.context
 _G.my = _G.my
   or {
     [-1] = setmetatable({}, {
@@ -83,6 +84,7 @@ my._submodules = {
   mode = true,
   cmdwin = true,
   ns = true,
+  context = true,
 }
 
 local function accesss_my(paths)
@@ -377,7 +379,8 @@ end
 do
   --- @param WORD boolean|nil
   local function trim_cword_trail(WORD)
-    if (WORD and not my.win.cursor.at_WORD()) or (not WORD and not my.win.cursor.at_word()) then
+    local win = vim.api.nvim_get_current_win()
+    if (WORD and not my.win.cursor.at_WORD(win)) or (not WORD and not my.win.cursor.at_word(win)) then
       return
     end
     local pattern = WORD and [[\S\+]] or [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]
@@ -417,7 +420,8 @@ do
 
   --- @param WORD boolean|nil
   local function trim_cword_lead(WORD)
-    if (WORD and not my.win.cursor.at_WORD()) or (not WORD and not my.win.cursor.at_word()) then
+    local win = vim.api.nvim_get_current_win()
+    if (WORD and not my.win.cursor.at_WORD(win)) or (not WORD and not my.win.cursor.at_word(win)) then
       return
     end
     local pattern = WORD and [[\S\+]] or [[\(\%(\%(\k\)\@!\S\)\+\)\|\(\k\+\)]]

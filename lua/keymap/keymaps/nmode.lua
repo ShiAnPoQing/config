@@ -57,7 +57,7 @@ return {
     desc = "Forword to the end of the WORD and start insert mode",
   },
   ["<space>h"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_start(0)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.non_blank_line_start(0, 0)<Cr>",
     "n",
     desc = "[motion]: non blank line start",
   },
@@ -72,7 +72,7 @@ return {
     desc = "[insert]: non blank line start [count] insert",
   },
   ["<space>l"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.non_blank_line_end(0)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.non_blank_line_end(0, 0)<Cr>",
     "n",
     desc = "[motion]: non blank line end",
   },
@@ -87,7 +87,7 @@ return {
     desc = "[insert]: non blank line end [count] insert",
   },
   ["<space><space>h"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.line_start(0)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.line_start(0, 0)<Cr>",
     "n",
     desc = "[motion]: line start",
   },
@@ -97,7 +97,7 @@ return {
     desc = "[insert]: line start [count] insert",
   },
   ["<space><space>l"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.line_end(0)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.line_end(0, 0)<Cr>",
     "n",
     desc = "[motion]: line end",
   },
@@ -107,81 +107,81 @@ return {
     desc = "[insert]: line end [count] insert",
   },
   ["i"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.word_start(-vim.v.count1)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.word_start(0, -vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: backward word start",
   },
   ["o"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.word_end(vim.v.count1)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.word_end(0, vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: forward word end",
   },
   ["I"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.WORD_start(-vim.v.count1)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.WORD_start(0, -vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: backward WORD start",
   },
   ["O"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.WORD_end(vim.v.count1)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.WORD_end(0, vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: forward WORD end",
   },
   ["<space>i"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.word_end(-vim.v.count1)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.word_end(0, -vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: backward word end",
   },
   ["<space>o"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.word_start(vim.v.count1)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.word_start(0, vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: forward word start",
   },
   ["<space>I"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.WORD_end(-vim.v.count1)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.WORD_end(0, -vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: backward WORD end",
   },
   ["<space>O"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.WORD_start(vim.v.count1)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.WORD_start(0, vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: forward WORD start",
   },
   ["<S-space>I"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.WORD_end(-vim.v.count1)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.WORD_end(0, -vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: backward WORD end",
   },
   ["<S-space>O"] = {
-    "<Cmd>lua my.win.cursor.motion.NORMAL.WORD_start(vim.v.count1)<Cr>",
+    "<Cmd>lua my.win.cursor.motion.WORD_start(0, vim.v.count1)<Cr>",
     "n",
     desc = "[motion]: forward WORD start",
   },
 
   ["<space>k"] = {
     {
-      "<Cmd>lua my.win.cursor.motion.NORMAL.paragraph_start(-vim.v.count1)<Cr>",
+      "<Cmd>lua my.win.cursor.motion.paragraph_start(0, -vim.v.count1)<Cr>",
       "n",
     },
     {
-      "<cmd>lua my.motion.OPERATOR.backward_paragraph_start()<cr>",
+      "<cmd>lua my.motion.OPERATOR.backward_paragraph_start(0)<cr>",
       "o",
     },
     desc = "[motion]: backward paragraph start",
   },
   ["<space>j"] = {
     {
-      "<Cmd>lua my.win.cursor.motion.NORMAL.paragraph_end(vim.v.count1)<Cr>",
+      "<Cmd>lua my.win.cursor.motion.paragraph_end(0, vim.v.count1)<Cr>",
       "n",
     },
     {
-      "<cmd>lua my.motion.OPERATOR.forward_paragraph_end()<cr>",
+      "<cmd>lua my.motion.OPERATOR.forward_paragraph_end(0)<cr>",
       "o",
     },
     desc = "[motion]: forward paragraph end",
   },
   ["<space><space>k"] = {
     {
-      "<Cmd>lua my.win.cursor.motion.NORMAL.paragraph_end(-vim.v.count1)<Cr>",
+      "<Cmd>lua my.win.cursor.motion.paragraph_end(0, -vim.v.count1)<Cr>",
       "n",
     },
     {
@@ -192,7 +192,7 @@ return {
   },
   ["<space><space>j"] = {
     {
-      "<Cmd>lua my.win.cursor.motion.NORMAL.paragraph_start(vim.v.count1)<Cr>",
+      "<Cmd>lua my.win.cursor.motion.paragraph_start(0, vim.v.count1)<Cr>",
       "n",
     },
     {
@@ -226,7 +226,7 @@ return {
   --- Scroll
   ["<C-k>"] = {
     function()
-      my.win.scroll.down(vim.v.count1)
+      my.win.scroll.down(0, vim.v.count1)
     end,
     { "n", "x", "i" },
     desc = "[scroll]: [count] down",
@@ -234,7 +234,7 @@ return {
   ["<ScrollWheelDown>"] = {
     function()
       my.o.scroll_only = true
-      my.win.scroll.down(vim.v.count1)
+      my.win.scroll.down(0, vim.v.count1)
       my.o.scroll_only = false
     end,
     { "n", "x", "i" },
@@ -242,7 +242,7 @@ return {
   },
   ["<C-j>"] = {
     function()
-      my.win.scroll.up(vim.v.count1)
+      my.win.scroll.up(0, vim.v.count1)
     end,
     { "n", "x", "i" },
     desc = "[scroll]: [count] up",
@@ -250,7 +250,7 @@ return {
   ["<ScrollWheelUp>"] = {
     function()
       my.o.scroll_only = true
-      my.win.scroll.up(vim.v.count1)
+      my.win.scroll.up(0, vim.v.count1)
       my.o.scroll_only = false
     end,
     { "n", "x", "i" },
@@ -258,7 +258,7 @@ return {
   },
   ["<C-l>"] = {
     function()
-      my.win.scroll.right(vim.v.count1 * 2)
+      my.win.scroll.right(0, vim.v.count1 * 2)
     end,
     { "n", "x", "i" },
     desc = "[scroll]: [count] right",
@@ -266,7 +266,7 @@ return {
   ["<S-ScrollWheelUp>"] = {
     function()
       my.o.scroll_only = true
-      my.win.scroll.right(vim.v.count1 * 2)
+      my.win.scroll.right(0, vim.v.count1 * 2)
       my.o.scroll_only = false
     end,
     { "n", "x", "i" },
@@ -275,7 +275,7 @@ return {
   ["<C-h>"] = {
     {
       function()
-        my.win.scroll.left(vim.v.count1 * 2)
+        my.win.scroll.left(0, vim.v.count1 * 2)
       end,
       { "n", "x" },
     },
@@ -289,7 +289,7 @@ return {
     {
       function()
         my.o.scroll_only = true
-        my.win.scroll.left(vim.v.count1 * 2)
+        my.win.scroll.left(0, vim.v.count1 * 2)
         my.o.scroll_only = false
       end,
       { "n", "x" },
@@ -302,14 +302,14 @@ return {
   },
   ["<C-u>"] = {
     function()
-      my.win.scroll.half_page_up(vim.v.count1)
+      my.win.scroll.half_page_up(0, vim.v.count1)
     end,
     { "n", "x" },
     desc = "[scroll]: [count] half page up",
   },
   ["<C-d>"] = {
     function()
-      my.win.scroll.half_page_down(vim.v.count1)
+      my.win.scroll.half_page_down(0, vim.v.count1)
     end,
     { "n", "x" },
     desc = "[scroll]: [count] half page down",
@@ -317,13 +317,13 @@ return {
   ["<C-S-k>"] = {
     {
       function()
-        my.win.scroll.page_up(vim.v.count1)
+        my.win.scroll.page_up(0, vim.v.count1)
       end,
       { "n", "x" },
     },
     {
       function()
-        my.win.scroll.page_up(1)
+        my.win.scroll.page_up(0, 1)
       end,
       "i",
     },
@@ -332,13 +332,13 @@ return {
   ["<C-ScrollWheelUp>"] = {
     {
       function()
-        my.win.scroll.page_up(vim.v.count1)
+        my.win.scroll.page_up(0, vim.v.count1)
       end,
       { "n", "x" },
     },
     {
       function()
-        my.win.scroll.page_up(1)
+        my.win.scroll.page_up(0, 1)
       end,
       "i",
     },
@@ -347,13 +347,13 @@ return {
   ["<C-S-j>"] = {
     {
       function()
-        my.win.scroll.page_down(vim.v.count1)
+        my.win.scroll.page_down(0, vim.v.count1)
       end,
       { "n", "x" },
     },
     {
       function()
-        my.win.scroll.page_down(1)
+        my.win.scroll.page_down(0, 1)
       end,
       "i",
     },
@@ -362,13 +362,13 @@ return {
   ["<C-ScrollWheelDown>"] = {
     {
       function()
-        my.win.scroll.page_down(vim.v.count1)
+        my.win.scroll.page_down(0, vim.v.count1)
       end,
       { "n", "x" },
     },
     {
       function()
-        my.win.scroll.page_down(1)
+        my.win.scroll.page_down(0, 1)
       end,
       "i",
     },
@@ -376,14 +376,14 @@ return {
   },
   ["<C-S-l>"] = {
     function()
-      my.win.scroll.page_right(vim.v.count1)
+      my.win.scroll.page_right(0, vim.v.count1)
     end,
     "n",
     desc = "[scroll]: [count] page right",
   },
   ["<C-S-h>"] = {
     function()
-      my.win.scroll.page_left(vim.v.count1)
+      my.win.scroll.page_left(0, vim.v.count1)
     end,
     "n",
     desc = "[scroll]: [count] page left",
@@ -391,7 +391,7 @@ return {
   ["<space><C-j>"] = {
     function()
       my.wo.scroll_only = not my.wo.scroll_only
-      my.win.scroll.up(vim.v.count1)
+      my.win.scroll.up(0, vim.v.count1)
     end,
     { "n", "x" },
     desc = "[scorll]: [count] up(only scroll)",
@@ -399,7 +399,7 @@ return {
   ["<space><C-k>"] = {
     function()
       my.wo.scroll_only = not my.wo.scroll_only
-      my.win.scroll.down(vim.v.count1)
+      my.win.scroll.down(0, vim.v.count1)
     end,
     { "n", "x" },
     desc = "[scroll]: [count] down(only scroll)",
@@ -407,7 +407,7 @@ return {
   ["<space><C-l>"] = {
     function()
       my.wo.scroll_only = not my.wo.scroll_only
-      my.win.scroll.right(vim.v.count1)
+      my.win.scroll.right(0, vim.v.count1)
     end,
     { "n", "x" },
     desc = "[scroll]: [count] right(only scroll)",
@@ -415,7 +415,7 @@ return {
   ["<space><C-h>"] = {
     function()
       my.wo.scroll_only = not my.wo.scroll_only
-      my.win.scroll.left(vim.v.count1)
+      my.win.scroll.left(0, vim.v.count1)
     end,
     { "n", "x" },
     desc = "[scroll]: [count] left(only scroll)",
@@ -565,26 +565,26 @@ return {
   },
 
   --- Operator
-  ["y"] = {
-    {
-      function()
-        return my.operator.yank()
-      end,
-      "n",
-      expr = true,
-      desc = "[operator]: yank",
-    },
-    {
-      function()
-        if my.operator.is_yank_operator() then
-          return "_"
-        end
-        return "<esc>"
-      end,
-      "o",
-      expr = true,
-    },
-  },
+  -- ["y"] = {
+  --   {
+  --     function()
+  --       return my.operator.yank()
+  --     end,
+  --     "n",
+  --     expr = true,
+  --     desc = "[operator]: yank",
+  --   },
+  --   {
+  --     function()
+  --       if my.operator.is_yank_operator() then
+  --         return "_"
+  --       end
+  --       return "<esc>"
+  --     end,
+  --     "o",
+  --     expr = true,
+  --   },
+  -- },
   ["d"] = {
     {
       function()
@@ -1278,14 +1278,14 @@ return {
   },
   ["[c"] = {
     function()
-      my.win.cursor.switch(-vim.v.count1)
+      my.win.cursor.switch(0, -vim.v.count1)
     end,
     "n",
     desc = "[curosr]: switch to [count] previous curosr",
   },
   ["]c"] = {
     function()
-      my.win.cursor.switch(vim.v.count1)
+      my.win.cursor.switch(0, vim.v.count1)
     end,
     "n",
     desc = "[cursor]: switch to [count] next cursor",
@@ -1367,6 +1367,23 @@ return {
   },
 
   --- File
+  ["m%"] = {
+    function()
+      local buf = vim.api.nvim_get_current_buf()
+      local bufname = vim.api.nvim_buf_get_name(buf)
+      if bufname == "" then
+        vim.api.nvim_feedkeys(":e ", "n", false)
+        return
+      end
+      local dir = vim.fs.dirname(bufname)
+      if not vim.fn.isdirectory(dir) then
+        return
+      end
+      vim.api.nvim_feedkeys(":e " .. dir .. "/", "n", false)
+    end,
+    "n",
+    desc = ":e directory[current buffer]",
+  },
   ["<leader>ms"] = {
     function()
       vim.system({ "tree" }, { text = true }, function(out)

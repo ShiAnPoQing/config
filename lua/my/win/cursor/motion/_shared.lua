@@ -219,7 +219,7 @@ function M.create_pattern_motion(pattern, offset, kind)
       limit = math.abs(count),
       strict = false,
     }
-    my.win[win].cursor.update(function(cursor)
+    my.win.cursor.update(win, function(cursor)
       if not wrap then
         search_position_opts.finish = cursor[1]
       end
@@ -228,17 +228,20 @@ function M.create_pattern_motion(pattern, offset, kind)
         return pos
       end
       return cursor
-    end, { mcursor = true })
+    end, { mcursor = true, cursor = true })
   end
 end
 
 --- @param offset fun(result: my.buf.search.Result): integer
 --- @param kind "byte"|"char"
 --- @param big_word? boolean
---- @return fun(count: integer, opts: table)
+--- @return fun(win: integer, count: integer, opts: table)
 function M.create_word_motion(offset, kind, big_word)
   local search_word_position = big_word and my.buf.search_WORD_position or my.buf.search_word_position
-  return function(count, opts)
+  return function(win, count, opts)
+    if vim.v.cascading then
+      return
+    end
     vim.validate("count", count, "number")
     vim.validate("opts", opts, "table", true)
     count = math.floor(count)
@@ -247,7 +250,7 @@ function M.create_word_motion(offset, kind, big_word)
     end
     opts = opts or {}
     local wrap = opts.wrap == nil and my.o.cross_line or opts.wrap
-    local win = vim.api.nvim_get_current_win()
+    local buf = vim.api.nvim_win_get_buf(win)
     --- @type my.buf.search_word_position.Opts
     local search_position_opts = {
       backward = count < 0,
@@ -257,7 +260,7 @@ function M.create_word_motion(offset, kind, big_word)
       strict = false,
       blank_as_word = true,
     }
-    my.win[win].cursor.update(function(cursor)
+    my.win.cursor.update(win, function(cursor)
       if not wrap then
         search_position_opts.finish = cursor[1]
       end
@@ -266,7 +269,58 @@ function M.create_word_motion(offset, kind, big_word)
         return pos
       end
       return cursor
-    end, { mcursor = true })
+    end, { mcursor = vim.bo[buf].follow, cursor = true })
+  end
+end
+
+--- @param config my.win.cursor.motion.create_line_motion.Config|fun(ctx: {win: integer, buf: integer}): my.win.cursor.motion.create_line_motion.Config
+--- @return my.win.cursor.motion.create_line_motion.internal.Config
+local function resolve_config(config)
+  local cfg = {}
+  local prepare = config.prepare
+  if type(prepare) == "function" then
+    cfg.get_ctx = function(ctx)
+      local dt = prepare(ctx)
+      ctx.data = type(dt) == "table" and dt or {}
+      return vim.deepcopy(ctx)
+    end
+  else
+    cfg.get_ctx = function(ctx)
+      ctx.data = prepare
+      return vim.deepcopy(ctx)
+    end
+  end
+  local col = config.col
+  if type(col) == "function" then
+    cfg.get_col = function(item, ctx)
+      return col(item, ctx)
+    end
+  else
+    cfg.get_col = function()
+      return col
+    end
+  end
+  return cfg
+end
+
+--- @param config my.win.cursor.motion.create_line_motion.Config
+--- @return fun(win, count: integer, opts?: my.win.cursor.motion.line.Opts)
+function M.create_line_motion(config)
+  local cfg = resolve_config(config)
+  return function(win, count, opts)
+    vim.validate("win", win, "number")
+    vim.validate("count", count, "number")
+    vim.validate("opts", opts, "table", true)
+    count = math.floor(count)
+    opts = vim.deepcopy(opts or {})
+    opts.smart = opts.smart ~= false
+    local buf = vim.api.nvim_win_get_buf(win)
+    local ctx = cfg.get_ctx({ win = win, buf = buf, opts = opts })
+    my.win.cursor.update(win, function(cursor)
+      local row = cursor[1]
+      local item = { row = row, col = cursor[2], line = vim.api.nvim_buf_get_lines(buf, row - 1, row, false)[1] }
+      return { row, cfg.get_col(item, ctx) }
+    end, { mcursor = opts.mcursor, cursor = opts.cursor })
   end
 end
 

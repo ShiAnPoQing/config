@@ -123,14 +123,15 @@ do
   end
 
   local function delete_to_forward_word_end(name)
-    local cursor = vim.api.nvim_win_get_cursor(0)
+    local win = vim.api.nvim_get_current_win()
+    local cursor = vim.api.nvim_win_get_cursor(win)
     local match_word
     if name == "word" then
       match_word = my.win.cursor.search_word
     elseif name == "WORD" then
       match_word = my.win.cursor.search_WORD
     end
-    local match = match_word({
+    local match = match_word(win, {
       limit = 1,
       strict = false,
       kind = "byte",
@@ -153,14 +154,15 @@ do
   end
 
   local function delete_to_backward_word_start(name)
-    local cursor = vim.api.nvim_win_get_cursor(0)
+    local win = vim.api.nvim_get_current_win()
+    local cursor = vim.api.nvim_win_get_cursor(win)
     local match_word
     if name == "word" then
       match_word = my.win.cursor.search_word
     else
       match_word = my.win.cursor.search_WORD
     end
-    local match = match_word({
+    local match = match_word(win, {
       backward = true,
       limit = 1,
       strict = false,
@@ -291,7 +293,8 @@ do
     vim.validate("regname", regname, "string", true)
     count = normalize_nonzero_count(count)
     regname = regname or my.util.get_yank_default_regname()
-    my.win.cursor.each(function(cursor)
+    local win = vim.api.nvim_get_current_win()
+    my.win.cursor.each(win, function(cursor)
       yank_to_pattern_pos(word_pattern, get_pattern_start, cursor, count, regname)
     end)
   end
@@ -303,7 +306,8 @@ do
     vim.validate("regname", regname, "string", true)
     count = normalize_nonzero_count(count)
     regname = regname or my.util.get_yank_default_regname()
-    my.win.cursor.each(function(cursor)
+    local win = vim.api.nvim_get_current_win()
+    my.win.cursor.each(win, function(cursor)
       yank_to_pattern_pos(WORD_pattern, get_pattern_start, cursor, count, regname)
     end)
   end
@@ -327,7 +331,8 @@ do
     vim.validate("regname", regname, "string", true)
     count = normalize_nonzero_count(count)
     regname = regname or my.util.get_yank_default_regname()
-    my.win.cursor.each(function(cursor)
+    local win = vim.api.nvim_get_current_win()
+    my.win.cursor.each(win, function(cursor)
       yank_to_pattern_pos(WORD_pattern, get_pattern_end, cursor, count, regname)
     end)
   end

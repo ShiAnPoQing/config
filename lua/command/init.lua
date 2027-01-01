@@ -1,3 +1,111 @@
+local function has_local_dir(name)
+  if name == "b" then
+    local output = vim.api.nvim_exec2("verb pwd", { output = true }).output
+    return output:find("^%[buffer%]") and true
+  end
+  if name == "l" then
+    return vim.fn.haslocaldir(0) == 1
+  end
+  if name == "t" then
+    return vim.fn.haslocaldir(-1, 0) == 1
+  end
+end
+
+local function echo_cwd()
+  local current
+  if has_local_dir("b") then
+    local b = vim.fn.getcwd()
+    vim.api.nvim_echo({ { "[buffer] " .. b } }, false)
+    current = b
+  end
+  if has_local_dir("l") then
+    local l = vim.fn.getcwd(0)
+    vim.api.nvim_echo({ { "[window] " .. l } }, false)
+    current = current or l
+  end
+  if has_local_dir("t") then
+    local t = vim.fn.getcwd(-1, 0)
+    vim.api.nvim_echo({ { "[tabpage] " .. t } }, false)
+    current = current or t
+  end
+  local g = vim.fn.getcwd(-1, -1)
+  if not current or current ~= g then
+    vim.api.nvim_echo({ { "[global] " .. g } }, false)
+  end
+end
+my.command.create("Pwd", echo_cwd, { bar = true })
+
+my.command.create("Gedit", function(args)
+  if args.args == "" then
+    vim.cmd("e")
+    return
+  end
+  local cd_path = vim.fn.getcwd(-1, -1)
+  vim.cmd("e " .. cd_path .. "/" .. args.args)
+end, {
+  nargs = "?",
+  bar = true,
+  complete = function(arg_lead)
+    local cd_path = vim.fn.getcwd(-1, -1)
+    local full_lead = cd_path .. "/" .. arg_lead
+    local candidates = vim.fn.getcompletion(full_lead, "file")
+    local relative_candidates = {}
+    for _, cand in ipairs(candidates) do
+      local rel = cand:sub(#cd_path + 2)
+      table.insert(relative_candidates, rel)
+    end
+    return relative_candidates
+  end,
+})
+
+my.command.create("Ledit", function(args)
+  if args.args == "" then
+    vim.cmd("e")
+    return
+  end
+  local cd_path = vim.fn.getcwd(0)
+  vim.cmd("e " .. cd_path .. "/" .. args.args)
+end, {
+  nargs = "?",
+  bar = true,
+  complete = function(arg_lead)
+    local cd_path = vim.fn.getcwd(0)
+    local full_lead = cd_path .. "/" .. arg_lead
+    local candidates = vim.fn.getcompletion(full_lead, "file")
+    local relative_candidates = {}
+    for _, cand in ipairs(candidates) do
+      local rel = cand:sub(#cd_path + 2)
+      table.insert(relative_candidates, rel)
+    end
+    return relative_candidates
+  end,
+})
+
+my.command.create("Tedit", function(args)
+  if args.args == "" then
+    vim.cmd("e")
+    return
+  end
+  local cd_path = vim.fn.getcwd(-1, 0)
+  vim.cmd("e " .. cd_path .. "/" .. args.args)
+end, {
+  nargs = "?",
+  bar = true,
+  complete = function(arg_lead)
+    local cd_path = vim.fn.getcwd(-1, 0)
+    local full_lead = cd_path .. "/" .. arg_lead
+    local candidates = vim.fn.getcompletion(full_lead, "file")
+    local relative_candidates = {}
+    for _, cand in ipairs(candidates) do
+      if cand ~= cd_path .. "/" then
+        local rel = cand:sub(#cd_path + 2)
+        table.insert(relative_candidates, rel)
+      end
+    end
+    return relative_candidates
+  end,
+})
+
 my.command.create("Put", function(args)
   local result = vim.api.nvim_exec2(args.args, { output = true })
   vim.api.nvim_put(vim.split(result.output, "\n", { plain = true }), "l", args.bang and true or false, false)
@@ -99,13 +207,20 @@ local function cmd_to_reg(cmd, cmdinfo)
 end
 
 my.command.proxy.create("buffers", function(cmdinfo)
-  cmd_to_reg("buffers", cmdinfo)
+  vim.schedule(function()
+    cmd_to_reg("buffers", cmdinfo)
+  end)
 end)
 
-my.command.proxy.create("pwd", function(cmdinfo)
+my.command.proxy.create("pwd", function(cmd)
   vim.schedule(function()
-    cmd_to_reg("pwd", cmdinfo)
+    echo_cwd()
   end)
+  if cmd.nextcmd ~= "" then
+    vim.schedule(function()
+      vim.cmd(cmd.nextcmd)
+    end)
+  end
 end)
 
 my.command.proxy.create("close", function(cmd_info)
