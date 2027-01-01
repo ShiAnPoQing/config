@@ -191,69 +191,67 @@ vim.api.nvim_create_user_command("Insert", function()
   end
 end, {})
 
-my.command.proxy.create("global", function(cmd_info)
-  my.var.set("in_global_cmd", true)
-  vim.api.nvim_cmd(cmd_info)
-  my.var.set("in_global_cmd", nil)
-end)
+-- my.command.proxy.create("global", function(cmd_info)
+--   my.var.set("in_global_cmd", true)
+--   vim.api.nvim_cmd(cmd_info)
+--   my.var.set("in_global_cmd", nil)
+-- end)
 
-local function cmd_to_reg(cmd, cmdinfo)
+local function cmd_to_reg(cmd)
   if vim.v.register ~= "+" then
     local output = vim.api.nvim_exec2(cmd, { output = true }).output
     vim.fn.setreg(vim.v.register, output)
   else
-    vim.api.nvim_cmd(cmdinfo)
+    vim.api.nvim_exec2(cmd)
   end
 end
 
-my.command.proxy.create("buffers", function(cmdinfo)
-  vim.schedule(function()
-    cmd_to_reg("buffers", cmdinfo)
-  end)
+my.command.create("buffers", function(ev)
+  cmd_to_reg(ev.origin_cmd)
 end)
 
-my.command.proxy.create("pwd", function(cmd)
-  vim.schedule(function()
+my.command.create("pwd", function(ev)
+  if ev.bang then
     echo_cwd()
-  end)
-  if cmd.nextcmd ~= "" then
-    vim.schedule(function()
-      vim.cmd(cmd.nextcmd)
-    end)
-  end
-end)
-
-my.command.proxy.create("close", function(cmd_info)
-  if cmd_info.count == 0 then
-    --
   else
-    vim.api.nvim_cmd(cmd_info)
   end
-end)
+  local info = vim.api.nvim_parse_cmd(ev.cmd)
+  if info.nextcmd ~= "" then
+    vim.cmd(info.nextcmd)
+  end
+end, { bang = true, bar = true })
 
-my.command.proxy.create("delete", function(cmd_info)
-  if cmd_info.count == 0 then
-    --
-  else
-    vim.api.nvim_cmd(cmd_info)
-  end
-end)
+-- my.command.create("close", function(ev)
+--   -- if cmd_info.count == 0 then
+--   --   --
+--   -- else
+--     -- vim.api.nvim_cmd(vim.api.nvim_parse_cmd(ev.cmdline))
+--   -- end
+-- end)
 
-my.command.proxy.create("cnext", function(cmd_info)
-  if cmd_info.count == 0 then
-    --
-  else
-    vim.api.nvim_cmd(cmd_info)
-  end
-end)
+-- my.command.proxy.create("delete", function(cmd_info)
+--   if cmd_info.count == 0 then
+--     --
+--   else
+--     vim.api.nvim_cmd(cmd_info)
+--   end
+-- end)
 
-my.command.proxy.create("cprevious", function(cmd_info)
-  if cmd_info.count == 0 then
-    --
-  else
-    vim.api.nvim_cmd(cmd_info)
-  end
-end)
+-- my.command.proxy.create("cnext", function(cmd_info)
+--   if cmd_info.count == 0 then
+--     --
+--   else
+--     vim.api.nvim_cmd(cmd_info)
+--   end
+-- end)
+--
+-- my.command.proxy.create("cprevious", function(cmd_info)
+--   if cmd_info.count == 0 then
+--     --
+--   else
+--     vim.api.nvim_cmd(cmd_info)
+--   end
+-- end)
 
 my.command.create("CmdwinClose", function(ev)
   if not vim.list_contains({ ":", "?", "/", "" }, ev.args) then
