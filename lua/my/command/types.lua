@@ -1,3 +1,4 @@
 --- @class my.command.create.command_args: vim.api.keyset.create_user_command.command_args
 --- @field cmd? string
 --- @field origin_cmd? string
+--- @field origin_name? string

@@ -42,7 +42,6 @@ local VIRTUAL_COMMAND = 2
 
 local enabled
 local current_cmd
-local current_origin_cmd
 
 --- @param name string
 --- @return -1|0|1|2
@@ -143,13 +142,8 @@ local function listen_cmdline(ns)
     if not cmd then
       return
     end
-    vim.schedule(function()
-      current_origin_cmd = cmd
-      current_cmd = get_proxy_cmd(cmd)
-      vim.api.nvim_exec2(current_cmd)
-    end)
-    vim.api.nvim_feedkeys(vim.keycode("<esc>"), "t", true)
-    return ""
+    current_cmd = get_proxy_cmd(cmd)
+    vim.fn.setcmdline(current_cmd:sub(2))
   end, ns)
 end
 
@@ -208,11 +202,14 @@ local function create(scope, name, cmd, opts)
     if type(cmd) == "function" then
       local _cmd = cmd
       cmd = function(ev)
+        local origin_cmd = current_cmd:gsub("MY", "")
         ev.cmd = current_cmd
-        ev.origin_cmd = current_origin_cmd
+        ev.origin_cmd = origin_cmd
+        ev.origin_name = ev.name:gsub("MY", "")
         current_cmd = nil
-        current_origin_cmd = nil
         _cmd(ev)
+        vim.fn.histdel(":", -1)
+        vim.fn.histadd(":", origin_cmd:sub(2))
       end
     end
     create_user_command(COMMAND_PREFIX .. name, cmd, opts)

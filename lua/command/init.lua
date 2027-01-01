@@ -11,28 +11,60 @@ local function has_local_dir(name)
   end
 end
 
-local function echo_cwd()
+local function echo_cwd(register)
   local current
+  local messages = {}
+
+  local function format_title(name, hl)
+    return { string.format("[%s]", name), hl }
+  end
+
+  local function format_path(path, hl)
+    return { string.format("%s\n", path), hl }
+  end
+
+  local function append_message(name, hl1, path, hl2)
+    local t, g, p = format_title(name, hl1), { " " }, format_path(path, hl2)
+    table.insert(messages, t)
+    table.insert(messages, g)
+    table.insert(messages, p)
+  end
+
   if has_local_dir("b") then
     local b = vim.fn.getcwd()
-    vim.api.nvim_echo({ { "[buffer] " .. b } }, false)
+    append_message("buffer", "Title", b)
     current = b
   end
+
   if has_local_dir("l") then
     local l = vim.fn.getcwd(0)
-    vim.api.nvim_echo({ { "[window] " .. l } }, false)
+    append_message("window", "Title", l)
     current = current or l
   end
+
   if has_local_dir("t") then
     local t = vim.fn.getcwd(-1, 0)
-    vim.api.nvim_echo({ { "[tabpage] " .. t } }, false)
+    append_message("tabpage", "Title", t)
     current = current or t
   end
+
   local g = vim.fn.getcwd(-1, -1)
   if not current or current ~= g then
-    vim.api.nvim_echo({ { "[global] " .. g } }, false)
+    append_message("global", "Title", g)
+  end
+
+  local last_message = messages[#messages]
+  last_message[1] = last_message[1]:gsub("\n", "")
+  vim.api.nvim_echo(messages, false)
+  if register then
+    local text = ""
+    for _, message in ipairs(messages) do
+      text = text .. message[1]
+    end
+    vim.fn.setreg(register, text)
   end
 end
+
 my.command.create("Pwd", echo_cwd, { bar = true })
 
 my.command.create("Gedit", function(args)
@@ -197,6 +229,7 @@ end, {})
 --   my.var.set("in_global_cmd", nil)
 -- end)
 
+--- @param cmd string
 local function cmd_to_reg(cmd)
   if vim.v.register ~= "+" then
     local output = vim.api.nvim_exec2(cmd, { output = true }).output
@@ -207,18 +240,24 @@ local function cmd_to_reg(cmd)
 end
 
 my.command.create("buffers", function(ev)
-  cmd_to_reg(ev.origin_cmd)
-end)
+  cmd_to_reg(ev.origin_name .. (ev.bang and "!" or ""))
+end, { bang = true, bar = true })
+
+my.command.create("ls", function(ev)
+  cmd_to_reg(ev.origin_name .. (ev.bang and "!" or ""))
+end, { bang = true, bar = true })
 
 my.command.create("pwd", function(ev)
-  if ev.bang then
-    echo_cwd()
-  else
+  local register = vim.v.register
+  if register ~= "+" then
+    local output = vim.api.nvim_exec2(ev.origin_name, { output = true }).output
+    vim.fn.setreg(register, output)
   end
-  local info = vim.api.nvim_parse_cmd(ev.cmd)
-  if info.nextcmd ~= "" then
-    vim.cmd(info.nextcmd)
+  if not ev.bang then
+    vim.api.nvim_exec2(ev.origin_name)
+    return
   end
+  echo_cwd(register ~= "+" and register)
 end, { bang = true, bar = true })
 
 -- my.command.create("close", function(ev)
